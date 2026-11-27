@@ -105,6 +105,29 @@ export class NoteImagesService {
     }
   }
 
+  /** Storage keys for all images of the given notes (trash purge). */
+  async storageKeysForNotes(noteIds: string[]): Promise<string[]> {
+    if (noteIds.length === 0) return [];
+    const rows = await this.prisma.noteImage.findMany({
+      where: { noteId: { in: noteIds } },
+      select: { storageKey: true },
+    });
+    return rows.map((row) => row.storageKey);
+  }
+
+  /** Best-effort object removal after the DB rows were deleted. */
+  async removeObjects(storageKeys: string[]): Promise<void> {
+    for (const key of storageKeys) {
+      try {
+        await this.storage.remove(key);
+      } catch (error) {
+        this.logger.warn(
+          `failed to remove object ${key} while emptying the recycle bin: ${(error as Error).message}`,
+        );
+      }
+    }
+  }
+
   async file(userId: string, imageId: string): Promise<{
     stream: NodeJS.ReadableStream;
     size: number;

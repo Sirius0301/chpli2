@@ -8,6 +8,7 @@ import type {
   NoteSummaryDto,
   NoteVersionDto,
   TagCountDto,
+  TrashNoteDto,
   UpdateNoteDto,
 } from '@chpli2/shared';
 import { authFetchHeaders, handleAuthFailure } from '@chpli2/shared';
@@ -113,6 +114,20 @@ export function updateNote(id: string, body: UpdateNoteDto): Promise<NoteDto> {
 
 export function deleteNote(id: string): Promise<void> {
   return request(`/api/notes/${id}`, { method: 'DELETE' });
+}
+
+// -- Recycle bin (N-01) --------------------------------------------------------
+
+export function listTrashNotes(): Promise<TrashNoteDto[]> {
+  return request('/api/notes/trash');
+}
+
+export function restoreTrashedNote(id: string): Promise<NoteDto> {
+  return request(`/api/notes/${id}/restore`, { method: 'POST' });
+}
+
+export function emptyTrash(): Promise<void> {
+  return request('/api/notes/trash', { method: 'DELETE' });
 }
 
 // -- N2: backlinks, versions, images -------------------------------------------

@@ -9,6 +9,7 @@ import type {
   NotePublishStatus,
   NoteSummaryDto,
   NoteVersionDto,
+  TrashNoteDto,
   TagCountDto,
   UpdateNoteDto,
 } from '@chpli2/shared';
@@ -27,6 +28,7 @@ import {
   noteExcerpt,
 } from '@chpli2/shared';
 import { PrismaService } from '../shared/prisma.service';
+import { NoteImagesService } from './note-images.service';
 import {
   conflictException,
   notFoundException,
@@ -57,7 +59,10 @@ export function wikiLinkToken(noteId: string): string {
 
 @Injectable()
 export class NotesService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(NoteImagesService) private readonly noteImages: NoteImagesService,
+  ) {}
 
   /**
    * Lists the user's notes: pinned first, then most recently updated
@@ -93,6 +98,50 @@ export class NotesService {
       orderBy: [{ pinned: 'desc' }, { updatedAt: 'desc' }],
     });
     return rows.map((row) => this.toDto(row));
+  }
+
+  /** Recycle bin: soft-deleted notes, newest deletion first (N-01). */
+  async listTrash(userId: string): Promise<TrashNoteDto[]> {
+    const rows = await this.prisma.note.findMany({
+      where: { userId, deletedAt: { not: null } },
+      orderBy: { deletedAt: 'desc' },
+    });
+    return rows.map((row) => this.toTrashDto(row));
+  }
+
+  /**
+   * Restores a soft-deleted note. Idempotent: restoring an already active
+   * note returns its normal DTO instead of failing a double click.
+   */
+  async restore(userId: string, id: string): Promise<NoteDto> {
+    const note = await this.prisma.note.findFirst({ where: { id, userId } });
+    if (!note) {
+      throw notFoundException(ERROR_CODES.NOTE_NOT_FOUND, 'note not found');
+    }
+    if (!note.deletedAt) return this.toDto(note);
+    const restored = await this.prisma.note.update({
+      where: { id },
+      data: { deletedAt: null },
+    });
+    return this.toDto(restored);
+  }
+
+  /**
+   * Permanently deletes every trashed note and its object-storage images.
+   * Returns the number of rows removed. No automatic purge: the user must
+   * explicitly clear the bin (confirmed N-01 decision).
+   */
+  async emptyTrash(userId: string): Promise<number> {
+    const rows = await this.prisma.note.findMany({
+      where: { userId, deletedAt: { not: null } },
+      select: { id: true },
+    });
+    if (rows.length === 0) return 0;
+    const ids = rows.map((row) => row.id);
+    const storageKeys = await this.noteImages.storageKeysForNotes(ids);
+    const result = await this.prisma.note.deleteMany({ where: { id: { in: ids } } });
+    await this.noteImages.removeObjects(storageKeys);
+    return result.count;
   }
 
   /** Notes whose body links to the given note (N2 D2), latest first. */
@@ -505,6 +554,19 @@ export class NotesService {
       throw notFoundException(ERROR_CODES.NOTE_NOT_FOUND, 'note not found');
     }
     return note;
+  }
+
+  private toTrashDto(note: Note): TrashNoteDto {
+    return {
+      id: note.id,
+      title: note.title,
+      body: note.body,
+      tags: note.tags,
+      category: note.category,
+      createdAt: note.createdAt.toISOString(),
+      updatedAt: note.updatedAt.toISOString(),
+      deletedAt: note.deletedAt!.toISOString(),
+    };
   }
 
   toDto(note: Note): NoteDto {

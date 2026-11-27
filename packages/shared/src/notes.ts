@@ -104,6 +104,19 @@ export interface NoteSummaryDto {
   title: string;
 }
 
+/** A soft-deleted note in the recycle-bin view (N-01). */
+export interface TrashNoteDto {
+  id: string;
+  title: string;
+  body: string;
+  tags: string[];
+  category: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** When the note was moved to the recycle bin. */
+  deletedAt: string;
+}
+
 /** Metadata for an uploaded note image; the file itself lives in object storage (N2 D6). */
 export interface NoteImageDto {
   id: string;

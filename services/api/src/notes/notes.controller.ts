@@ -36,6 +36,7 @@ import type {
   NoteSummaryDto,
   NoteVersionDto,
   TagCountDto,
+  TrashNoteDto,
 } from '@chpli2/shared';
 import {
   ERROR_CODES,
@@ -57,6 +58,7 @@ import {
   NoteSummaryDtoSchema,
   NoteVersionDtoSchema,
   TagCountDtoSchema,
+  TrashNoteDtoSchema,
   UpdateNoteBody,
 } from './notes.dto';
 
@@ -206,6 +208,21 @@ export class NotesController {
     return this.notesService.homeCards(user.userId);
   }
 
+  @Get('trash')
+  @ApiOperation({ summary: "List the user's recycle bin, newest deletion first (N-01)" })
+  @ApiOkResponse({ type: [TrashNoteDtoSchema] })
+  listTrash(@CurrentUser() user: AuthPrincipal): Promise<TrashNoteDto[]> {
+    return this.notesService.listTrash(user.userId);
+  }
+
+  @Delete('trash')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Permanently delete every note in the recycle bin (N-01)' })
+  @ApiNoContentResponse({ description: 'Recycle bin emptied' })
+  async emptyTrash(@CurrentUser() user: AuthPrincipal): Promise<void> {
+    await this.notesService.emptyTrash(user.userId);
+  }
+
   @Post()
   @ApiOperation({ summary: 'Create a note (idempotent on the client-generated id, E79)' })
   @ApiCreatedResponse({ type: NoteDtoSchema })
@@ -232,6 +249,14 @@ export class NotesController {
     @ValidatedBody(UpdateNoteBody) body: UpdateNoteBody,
   ): Promise<NoteDto> {
     return this.notesService.update(user.userId, id, body);
+  }
+
+  @Post(':id/restore')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Restore one note from the recycle bin (N-01, idempotent)' })
+  @ApiOkResponse({ type: NoteDtoSchema })
+  restoreNote(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<NoteDto> {
+    return this.notesService.restore(user.userId, id);
   }
 
   @Delete(':id')

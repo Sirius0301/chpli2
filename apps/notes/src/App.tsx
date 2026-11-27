@@ -3,18 +3,21 @@ import './styles.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Loading, Workspace, useStoredWidth } from '@chpli2/ui';
-import type { NoteDto, NoteImageDto, NotePriority, NotePublishStatus, NoteSummaryDto, NoteVersionDto, TagCountDto } from '@chpli2/shared';
+import type { NoteDto, NoteImageDto, NotePriority, NotePublishStatus, NoteSummaryDto, NoteVersionDto, TagCountDto, TrashNoteDto } from '@chpli2/shared';
 import { MEMO_PRIORITIES } from '@chpli2/shared';
 import {
   ApiError,
   createNote,
   deleteNote,
+  emptyTrash,
   getNote,
   listBacklinks,
   listNoteCategories,
   listNoteTags,
   listNotes,
+  listTrashNotes,
   listVersions,
+  restoreTrashedNote,
   restoreVersion,
   updateNote,
 } from './api';
@@ -23,6 +26,7 @@ import NoteEditor from './components/NoteEditor';
 import NotesSidebar from './components/NotesSidebar';
 import type { NoteFiltersState } from './components/NoteFilters';
 import NotesHome from './components/NotesHome';
+import NotesTrash from './components/NotesTrash';
 
 const FILTERS_STORAGE_KEY = 'chpli2-notes-filters';
 const AUTOSAVE_DEBOUNCE_MS = 1_500;
@@ -154,6 +158,10 @@ export default function NotesApp() {
   const [publishing, setPublishing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  /** Main-area mode: normal notes or the recycle bin (N-01). */
+  const [view, setView] = useState<'home' | 'trash'>('home');
+  const [trashNotes, setTrashNotes] = useState<TrashNoteDto[] | null>(null);
+  const [trashError, setTrashError] = useState<string | null>(null);
 
   // 选中笔记优先从未过滤全集查找：筛选条件把当前笔记筛掉时编辑器不卸载。
   const selected = useMemo(
@@ -190,6 +198,30 @@ export default function NotesApp() {
     const [tags, categories] = await Promise.all([listNoteTags(), listNoteCategories()]);
     setTagCounts(tags);
     setCategoryCounts(categories);
+  }, []);
+
+  const refreshTrash = useCallback(async () => {
+    const rows = await listTrashNotes();
+    setTrashNotes(rows);
+    setTrashError(null);
+    return rows;
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    listTrashNotes()
+      .then((rows) => {
+        if (!cancelled) {
+          setTrashNotes(rows);
+          setTrashError(null);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setTrashError(error instanceof ApiError ? error.errorCode : 'UNKNOWN');
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const reload = useCallback(async () => {
@@ -372,6 +404,7 @@ export default function NotesApp() {
     (note: NoteDto) => {
       // Flush a dirty draft on the previously selected note before switching.
       if (dirtyRef.current && selectedRef.current) void persist();
+      setView('home');
       setSelectedId(note.id);
       // A stranded local backup wins over the server copy (it is newer work
       // that never got autosaved); keep it dirty so it re-uploads.
@@ -389,6 +422,23 @@ export default function NotesApp() {
     },
     [persist],
   );
+
+  const openTrash = useCallback(() => {
+    // Flush the open editor before leaving it; trash is a separate view and
+    // never keeps a note selected.
+    if (dirtyRef.current) void persist();
+    setSelectedId(null);
+    setReadingFor(null);
+    setView('trash');
+    refreshTrash().catch((error: unknown) => {
+      setTrashError(error instanceof ApiError ? error.errorCode : 'UNKNOWN');
+    });
+  }, [persist, refreshTrash]);
+
+  const showHome = useCallback(() => {
+    setView('home');
+    setSelectedId(null);
+  }, []);
 
   /** Opens a note by id even when it is outside the current filter/search. */
   const openNoteById = useCallback(
@@ -423,6 +473,7 @@ export default function NotesApp() {
   }, [openNoteById]);
 
   const handleCreate = async () => {
+    setView('home');
     const created = await createNote({
       id: crypto.randomUUID(),
       title: t('notes.untitled'),
@@ -449,6 +500,17 @@ export default function NotesApp() {
     setSaveState('saved');
     void refreshAllNotes().catch(() => {});
     void refreshAggregates().catch(() => {});
+    void refreshTrash().catch(() => {});
+  };
+
+  const handleRestoreFromTrash = async (id: string) => {
+    await restoreTrashedNote(id);
+    await Promise.all([refreshTrash(), refreshAllNotes(), reload(), refreshAggregates()]);
+  };
+
+  const handleEmptyTrash = async () => {
+    await emptyTrash();
+    await Promise.all([refreshTrash(), refreshAllNotes(), reload(), refreshAggregates()]);
   };
 
   const reloadCurrent = async () => {
@@ -575,10 +637,21 @@ export default function NotesApp() {
           filters={filters}
           onFiltersChange={setFilters}
           onCreate={() => void handleCreate()}
+          trashCount={trashNotes?.length ?? 0}
+          trashActive={view === 'trash'}
+          onOpenTrash={openTrash}
         />
       }
     >
-      {selected ? (
+      {view === 'trash' ? (
+        <NotesTrash
+          notes={trashNotes}
+          error={trashError}
+          onBack={showHome}
+          onRestore={handleRestoreFromTrash}
+          onEmpty={handleEmptyTrash}
+        />
+      ) : selected ? (
         <NoteEditor
           note={selected}
           draft={draft}
@@ -606,6 +679,7 @@ export default function NotesApp() {
           readingFor={readingFor}
           onClose={() => {
             if (dirtyRef.current) void persist();
+            setView('home');
             setSelectedId(null);
           }}
         />

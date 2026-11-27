@@ -217,6 +217,32 @@ export class NoteSummaryDtoSchema {
   title!: string;
 }
 
+export class TrashNoteDtoSchema {
+  @ApiProperty({ type: 'string', format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ type: 'string' })
+  title!: string;
+
+  @ApiProperty({ type: 'string', description: 'Markdown source (restored unchanged)' })
+  body!: string;
+
+  @ApiProperty({ type: 'array', items: { type: 'string' } })
+  tags!: string[];
+
+  @ApiPropertyOptional({ type: 'string', nullable: true })
+  category!: string | null;
+
+  @ApiProperty({ type: 'string' })
+  createdAt!: string;
+
+  @ApiProperty({ type: 'string' })
+  updatedAt!: string;
+
+  @ApiProperty({ type: 'string', description: 'When the note was moved to the recycle bin' })
+  deletedAt!: string;
+}
+
 export class NoteVersionDtoSchema {
   @ApiProperty({ type: 'integer' })
   seq!: number;

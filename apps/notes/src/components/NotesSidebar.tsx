@@ -11,6 +11,9 @@ export interface NotesSidebarProps {
   filters: NoteFiltersState;
   onFiltersChange: (filters: NoteFiltersState) => void;
   onCreate: () => void;
+  trashCount: number;
+  trashActive: boolean;
+  onOpenTrash: () => void;
 }
 
 /**
@@ -25,6 +28,9 @@ export default function NotesSidebar({
   filters,
   onFiltersChange,
   onCreate,
+  trashCount,
+  trashActive,
+  onOpenTrash,
 }: NotesSidebarProps) {
   const { t } = useTranslation();
 
@@ -50,6 +56,18 @@ export default function NotesSidebar({
         filters={filters}
         onChange={onFiltersChange}
       />
+      <Button
+        block
+        variant="text"
+        className={trashActive ? 'notes-side__trash notes-side__trash--active' : 'notes-side__trash'}
+        aria-current={trashActive ? 'page' : undefined}
+        onClick={onOpenTrash}
+      >
+        <span>{t('notes.trash.title')}</span>
+        <span className="notes-side__trash-count" data-testid="notes-trash-count">
+          {trashCount}
+        </span>
+      </Button>
     </aside>
   );
 }

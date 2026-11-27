@@ -979,6 +979,44 @@
         ]
       }
     },
+    "/api/notes/trash": {
+      "get": {
+        "operationId": "NotesController_listTrash",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrashNoteDtoSchema"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the user's recycle bin, newest deletion first (N-01)",
+        "tags": [
+          "notes"
+        ]
+      },
+      "delete": {
+        "operationId": "NotesController_emptyTrash",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Recycle bin emptied"
+          }
+        },
+        "summary": "Permanently delete every note in the recycle bin (N-01)",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
     "/api/notes/{id}": {
       "get": {
         "operationId": "NotesController_getNote",
@@ -1029,6 +1067,28 @@
           }
         },
         "summary": "Delete a note (soft delete)",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/notes/{id}/restore": {
+      "post": {
+        "operationId": "NotesController_restoreNote",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Restore one note from the recycle bin (N-01, idempotent)",
         "tags": [
           "notes"
         ]
@@ -2869,6 +2929,51 @@
           "title",
           "excerpt",
           "publishedAt"
+        ]
+      },
+      "TrashNoteDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "description": "Markdown source (restored unchanged)"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "deletedAt": {
+            "type": "string",
+            "description": "When the note was moved to the recycle bin"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "tags",
+          "createdAt",
+          "updatedAt",
+          "deletedAt"
         ]
       },
       "NoteSummaryDtoSchema": {
