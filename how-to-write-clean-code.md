@@ -154,15 +154,16 @@
 
 | 日期 | 范围 | 发现的问题 | 优化 | 验证 | 对应原则 |
 |---|---|---|---|---|---|
-| 2026-11-27 | UI 基座 + Memo/Notes 首次迁移 | 每个 app 各写工作区壳、右侧面板、字段、标签输入、Tabs、筛选行；`label + span + error` 重复 7 处；`NoteFiltersState` 反向依赖 `App.tsx` | 新增/接入 `Workspace`、`SidePanel`、`Field`、`TagInput`、`FilterRow`、`Tabs`、`Alert`、`Loading`；`Modal`/`Chip` 可访问标签必填；`Modal` 补焦点陷阱、body 滚动锁和焦点归还；新增 `NotesSidebar`，迁移 `NoteFilters` 类型；Calendar 提取 `detailPanel` 变量 | `pnpm verify:test` 448；UI 30；Calendar 28；Notes 33；Memo+Notes e2e 48；Travel+user-journey 10 | DRY、SRP、依赖方向、显式契约 |
-| 2026-11-27 | 布局、抽屉与阅读体验 | 侧栏/抽屉固定宽度无持久化；Notes 抽屉自定义 absolute 样式且窄宽度溢出；阅读层无 portal/焦点管理/滚动锁；截断标题/tag 无法查看全文；Memo 窄屏工具栏标题挤成多行 | 新增 `ResizeHandle` + `useStoredWidth`（受控宽度 + 防抖持久化）；Notes 抽屉改 contained `SidePanel`（版本换行/图片自适应/反链断行）；抽取 `NoteReading`（portal、焦点陷阱、滚动锁、焦点归还）；新增 `Tooltip`/`OverflowTooltip`（portal、仅溢出显示、自动翻转）；Memo 工具栏 nav+tabs 一行、标题整行 | e2e 48（含 390px 工具栏、tooltip、拖拽持久化、阅读视图、Mermaid、回收站）；桌面/窄屏截图 | SRP、可访问性、响应式、可读性 |
+| 2026-11-27 | UI 基座 + Memo/Notes 首次迁移 | 每个 app 各写工作区壳、右侧面板、字段、标签输入、Tabs、筛选行；`label + span + error` 重复 7 处；`NoteFiltersState` 反向依赖 `App.tsx` | 新增/接入 `Workspace`、`SidePanel`、`Field`、`TagInput`、`FilterRow`、`Tabs`、`Alert`、`Loading`；`Modal`/`Chip` 可访问标签必填；`Modal` 补焦点陷阱、body 滚动锁和焦点归还；新增 `NotesSidebar`，迁移 `NoteFilters` 类型；Calendar 提取 `detailPanel` 变量 | `pnpm verify:test` 448；UI 30；Calendar 28；Notes 33；Memo+Notes e2e 50；Travel+user-journey 10 | DRY、SRP、依赖方向、显式契约 |
+| 2026-11-27 | 布局、抽屉与阅读体验 | 侧栏/抽屉固定宽度无持久化；Notes 抽屉自定义 absolute 样式且窄宽度溢出；阅读层无 portal/焦点管理/滚动锁；截断标题/tag 无法查看全文；Memo 窄屏工具栏标题挤成多行 | 新增 `ResizeHandle` + `useStoredWidth`（受控宽度 + 防抖持久化）；Notes 抽屉改 contained `SidePanel`（版本换行/图片自适应/反链断行）；抽取 `NoteReading`（portal、焦点陷阱、滚动锁、焦点归还）；新增 `Tooltip`/`OverflowTooltip`（portal、仅溢出显示、自动翻转）；Memo 工具栏 nav+tabs 一行、标题整行 | e2e 50（含 390px 工具栏、tooltip、拖拽持久化、阅读视图、Mermaid、回收站、通知深链接）；桌面/窄屏截图 | SRP、可访问性、响应式、可读性 |
 | 2026-11-27 | Memo 日视图 Notes 模块 | 日视图右侧空白；Notes 只能手动切换；无按创建日的查询 | 新增 `DayNotes` 卡片列表；Notes API 增加 `createdFrom/createdTo`（左闭右开）；点击经 sessionStorage 信箱 + `chpli2-navigate` 打开编辑视图，不 import 另一 Remote | API 244；e2e `memo-day-notes` 43 全套；`createdAt` 窗口集成测试 | 模块边界、可追溯、幂等入口 |
 | 2026-11-27 | P0 测试稳定性 | e2e 依赖 `cal-main`、`detail-panel`、`tag-editor` 等私有类名；新 spec 也复制 class 定位 | 保留兼容类名；补 `calendar-app`/`notes-app`/`workspace-main`/`side-panel`/`side-panel-panel` 等稳定钩子；新增选择器基线与 `check:e2e-selectors` 守卫，新 spec 改为 role/testid | 选择器守卫 246 存量且不增加；e2e 43 | 可测试性、渐进迁移 |
 | 2026-11-27 | Notes Mermaid 图表 | 笔记无法插入图表/思维导图；Mermaid 体积大，不能在编辑器首屏加载 | 新增 `MermaidDiagram` 懒加载 + strict 安全渲染；Markdown 代码块识别 mermaid；新增 8 类模板选择器；错误回退保留源码 | Notes 33；e2e 3（mindmap/picker/error）；`pnpm verify:test` 444；`pnpm build` 成功 | 按需加载、安全、可扩展、单一事实源 |
 | 2026-11-27 | Notes 回收站（N-01） | 删除是软删但无恢复入口；清空会漏删对象存储 | 左侧栏底部“回收站 + 数量”入口；`NotesTrash` 视图；`listTrash/restore/empty` API；恢复幂等；清空二次确认并先收集图片键再删对象；普通查询继续过滤已删除 | API 248；Notes 33；e2e 48；`pnpm verify:test` 448 | SRP、数据安全、可追溯、可测试 |
+| 2026-11-27 | Memo 通知深链接（M-03） | 通知点击只聚焦窗口，用户仍需自己找实例 | 通知带 `memoId/date`；点击直达日视图/编辑面板；已挂载时直接打开并清理信箱，未挂载时经 `chpli2-pending-open` + `chpli2-navigate` 由挂载 mailbox 恢复；保留未保存草稿保护 | e2e 50（直接点击 + 跨模块）；`pnpm verify:test` 448；`pnpm build` 成功 | 可追溯、跨模块边界、可测试 |
 | 2026-11-27 | 验证基础设施 | `resetDatabase()` 与开发库冲突；e2e 私有 class 无门禁；i18n 只靠人工 | 新增 `verify:test` / `test:e2e:test`（隔离库）；selector 基线与 `check:e2e-selectors`；`check:i18n`；GitHub Actions CI | `pnpm verify:test` 448；selector 246 不增加；i18n parity OK | 可测试性、反馈闭环 |
 
-验证口径：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（448 tests，未触碰开发库）；另运行 `pnpm typecheck`、`packages/ui` 30、`apps/calendar` 28、`apps/notes` 33、Memo+Notes e2e 48、Travel+user-journey e2e 10。未运行全量 e2e 的其余模块（Bookmarks/Growth/LifeFolder 等），本次改动未直接触及它们。具体数字以命令输出为准。
+验证口径：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（448 tests，未触碰开发库）；另运行 `pnpm typecheck`、`packages/ui` 30、`apps/calendar` 28、`apps/notes` 33、Memo+Notes e2e 50、Travel+user-journey e2e 10。未运行全量 e2e 的其余模块（Bookmarks/Growth/LifeFolder 等），本次改动未直接触及它们。具体数字以命令输出为准。
 
 ---
 

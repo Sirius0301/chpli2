@@ -54,11 +54,17 @@ function notificationStubInitScript(page: Page): void {
         return 'granted';
       }
       onclick: (() => void) | null = null;
-      constructor(title: string, options?: { body?: string }) {
+      data: unknown;
+      constructor(title: string, options?: { body?: string; data?: unknown }) {
+        this.data = options?.data;
+        (window as unknown as { __m4_last_notification: unknown }).__m4_last_notification = this;
         const raw = localStorage.getItem(storageKey);
         const shows: { title: string; body?: string }[] = raw ? JSON.parse(raw) : [];
         shows.push({ title, body: options?.body });
         localStorage.setItem(storageKey, JSON.stringify(shows));
+      }
+      close() {
+        (window as unknown as { __m4_last_notification: unknown }).__m4_last_notification = null;
       }
     }
     (window as unknown as { Notification: unknown }).Notification = FakeNotification;
@@ -154,6 +160,71 @@ test('browser notification fires once per due instance per session (A61/E68, sim
 function chipStable(page: Page) {
   return page.getByTestId('due-card').locator('.memo-due__item', { hasText: 'M4-notify-me' });
 }
+
+test('clicking a notification opens the exact memo instance (M-03)', async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  notificationStubInitScript(page);
+  await page.addInitScript(() => localStorage.setItem('chpli2-language', 'en'));
+
+  const token = await signIn(page, `e2e-m4-${Date.now()}-d`);
+  await createDueTodayMemo(page, 'M4-deep-link', token);
+  await openCalendar(page);
+  await expect
+    .poll(async () => (await notifiedShows(page)).length, { timeout: 20_000 })
+    .toBe(1);
+
+  // Switch away so the click must choose the memo's day and open its editor.
+  await page.getByRole('tab', { name: 'Month', exact: true }).click();
+  await page.evaluate(() => {
+    const notice = (window as unknown as { __m4_last_notification: { onclick: (() => void) | null } })
+      .__m4_last_notification;
+    notice.onclick?.();
+  });
+
+  await expect(page.getByRole('tab', { name: 'Day', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  const panel = page.getByTestId('side-panel-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole('textbox', { name: 'Title' })).toHaveValue('M4-deep-link');
+
+  await context.close();
+});
+
+test('notification click returns from another module and opens the memo (M-03)', async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  notificationStubInitScript(page);
+  await page.addInitScript(() => localStorage.setItem('chpli2-language', 'en'));
+
+  const token = await signIn(page, `e2e-m4-${Date.now()}-e`);
+  await createDueTodayMemo(page, 'M4-cross-module', token);
+  await openCalendar(page);
+  await expect
+    .poll(async () => (await notifiedShows(page)).length, { timeout: 20_000 })
+    .toBe(1);
+
+  // Calendar unmounts; the pending notification must still navigate back.
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await expect(page.getByTestId('notes-sidebar')).toBeVisible();
+  await page.evaluate(() => {
+    const notice = (window as unknown as { __m4_last_notification: { onclick: (() => void) | null } })
+      .__m4_last_notification;
+    notice.onclick?.();
+  });
+
+  await expect(page.getByRole('tab', { name: 'Day', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  const panel = page.getByTestId('side-panel-panel');
+  await expect(panel.getByRole('textbox', { name: 'Title' })).toHaveValue('M4-cross-module');
+  await context.close();
+});
 
 test('degrades silently without notification permission (E65/E66)', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('chpli2-language', 'en'));

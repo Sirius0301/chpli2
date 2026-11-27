@@ -143,6 +143,9 @@ export default function CalendarApp() {
   // Unsaved-edit guard (bugfix): switching memos with a dirty edit panel
   // asks whether to save first; `pendingOpen` holds the deferred action.
   const panelRef = useRef<DetailPanelHandle>(null);
+  /** Notification click handlers outlive a Host view switch; don't set
+   *  state on an unmounted Calendar remote (the mailbox handles remount). */
+  const mountedRef = useRef(true);
   const [panelDirty, setPanelDirty] = useState(false);
   const [pendingOpen, setPendingOpen] = useState<{ run: () => void } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -152,6 +155,13 @@ export default function CalendarApp() {
     const timer = setTimeout(() => setToast(null), 3000);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const guardDirty = useCallback(
     (run: () => void) => {
@@ -283,6 +293,17 @@ export default function CalendarApp() {
     };
   }, [refreshDue]);
 
+  const openDueInstance = useCallback(
+    (instance: DisplayMemoInstance) => {
+      guardDirty(() => {
+        setAnchor(dateFromKey(instance.date));
+        setView('day');
+        setPanel({ kind: 'edit', instance });
+      });
+    },
+    [setView, guardDirty],
+  );
+
   // Notifications fire once per due instance per session (M4 D2/D3/D4).
   useEffect(() => {
     if (!dueState.todayKey) return;
@@ -305,29 +326,43 @@ export default function CalendarApp() {
                 day: 'numeric',
               }),
             }),
+            // Clicking the notification should open this exact instance, not
+            // just focus the window (M-03).
+            data: { memoId: instance.memoId, date: instance.date },
           });
-          notice.onclick = () => window.focus();
+          notice.onclick = () => {
+            window.focus();
+            try {
+              sessionStorage.setItem(
+                'chpli2-pending-open',
+                JSON.stringify({ module: 'memos', id: instance.memoId, date: instance.date }),
+              );
+            } catch {
+              /* mailbox unavailable; in-page navigation still works */
+            }
+            // If Calendar is mounted, open directly; otherwise the Host
+            // switches here and the mount mailbox opens it.
+            window.dispatchEvent(new CustomEvent('chpli2-navigate', { detail: { view: 'calendar' } }));
+            if (mountedRef.current) {
+              openDueInstance(instance);
+              try {
+                sessionStorage.removeItem('chpli2-pending-open');
+              } catch {
+                /* ignore */
+              }
+            }
+            notice.close();
+          };
         } catch {
           /* some platforms throw on construction; the card still shows it */
         }
       }
     }
-  }, [dueState, notifySupport, t, i18n.language]);
+  }, [dueState, notifySupport, t, i18n.language, openDueInstance]);
 
   const enableNotify = useCallback(() => {
     void requestNotificationPermission().then(setNotifySupport);
   }, []);
-
-  const openDueInstance = useCallback(
-    (instance: DisplayMemoInstance) => {
-      guardDirty(() => {
-        setAnchor(dateFromKey(instance.date));
-        setView('day');
-        setPanel({ kind: 'edit', instance });
-      });
-    },
-    [setView, guardDirty],
-  );
 
   const dueBadges = useMemo(
     () => dueTodayKeys(dueState.window, dueState.todayKey || dayKey(new Date())),
