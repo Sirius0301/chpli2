@@ -1,10 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../cx';
 import { Tooltip } from './Tooltip';
 import styles from './OverflowTooltip.module.css';
 
 export interface OverflowTooltipProps {
   text: string;
+  /** Optional rich content (e.g. highlighted title); tooltip still uses `text`. */
+  children?: ReactNode;
   className?: string;
   placement?: 'top' | 'bottom';
   delay?: number;
@@ -17,6 +19,7 @@ export interface OverflowTooltipProps {
  */
 export function OverflowTooltip({
   text,
+  children,
   className,
   placement = 'top',
   delay = 150,
@@ -39,7 +42,7 @@ export function OverflowTooltip({
       observer?.disconnect();
       window.removeEventListener('resize', check);
     };
-  }, [text]);
+  }, [text, children]);
 
   return (
     <Tooltip
@@ -51,7 +54,7 @@ export function OverflowTooltip({
       className={cx(styles.trigger, className)}
     >
       <span ref={textRef} className={styles.text}>
-        {text}
+        {children ?? text}
       </span>
     </Tooltip>
   );

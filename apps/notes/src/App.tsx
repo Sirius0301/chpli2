@@ -779,6 +779,7 @@ export default function NotesApp() {
         <NotesHome
           notes={notes ?? []}
           total={allNoteRows.length}
+          searchQuery={query}
           onOpen={selectNote}
         />
       )}

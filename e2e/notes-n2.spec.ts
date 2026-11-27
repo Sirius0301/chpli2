@@ -45,17 +45,23 @@ test('full-text search across title, body and tags (A76)', async ({ page }) => {
 
   // Title hit.
   await page.getByLabel('Search title, body, tags…').fill('grocery');
-  await expect(page.locator('.notes-home__card', { hasText: 'Grocery list' })).toBeVisible();
+  const grocery = page.locator('.notes-home__card', { hasText: 'Grocery list' });
+  await expect(grocery).toBeVisible();
+  await expect(grocery.locator('mark')).toContainText('Grocery');
   await expect(page.locator('.notes-home__card', { hasText: 'Alpha hub' })).toHaveCount(0);
 
   // Body hit (case-insensitive).
   await page.getByLabel('Search title, body, tags…').fill('CORE');
-  await expect(page.locator('.notes-home__card', { hasText: 'Alpha hub' })).toBeVisible();
+  const alpha = page.locator('.notes-home__card', { hasText: 'Alpha hub' });
+  await expect(alpha).toBeVisible();
+  await expect(alpha.locator('mark').first()).toContainText('core');
   await expect(page.locator('.notes-home__card', { hasText: 'Grocery list' })).toHaveCount(0);
 
   // Tag hit.
   await page.getByLabel('Search title, body, tags…').fill('personal');
-  await expect(page.locator('.notes-home__card', { hasText: 'Grocery list' })).toBeVisible();
+  const personal = page.locator('.notes-home__card', { hasText: 'Grocery list' });
+  await expect(personal).toBeVisible();
+  await expect(personal.locator('mark')).toContainText('personal');
   await expect(page.locator('.notes-home__card', { hasText: 'Alpha hub' })).toHaveCount(0);
 });
 

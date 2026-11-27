@@ -1336,3 +1336,23 @@
   font: inherit;
   font-size: var(--chpli-font-sm);
 }
+
+/* -- Search highlight (N-03) -------------------------------------------------- */
+
+.notes-search-mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--chpli-warning-bg);
+  color: inherit;
+}
+
+.notes-home__match-tag {
+  padding: 0 6px;
+  border: 1px solid var(--chpli-warning-border);
+  border-radius: 999px;
+  background: var(--chpli-warning-bg);
+}
+
+.notes-home__match-tag .notes-search-mark {
+  background: transparent;
+}

@@ -14,6 +14,7 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 - `memo-m4.spec.ts`（M-03 追加）：通知点击直达实例，以及 Calendar 未挂载时从其他模块返回并打开。
 - `memo-search.spec.ts`（M-01）：标题/备注/标签全局搜索、已完成弱化、结果跳转与清除。
 - `notes-taxonomy.spec.ts`（N-02）：标签/分类内联重命名、合并、两次确认删除与草稿/筛选同步。
+- `notes-n2.spec.ts`（N-03 追加）：全量搜索时标题/摘要/命中标签的 `<mark>` 高亮。
 
 单规格文件 `trip-calendar.spec.ts`：
 

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, OverflowTooltip, Select } from '@chpli2/ui';
 import type { NoteDto } from '@chpli2/shared';
-import { noteExcerpt } from '@chpli2/shared';
+import { searchSnippet } from '../search';
+import SearchHighlight from './SearchHighlight';
 
 const PAGE_SIZE = 20;
 const PREFS_KEY = 'chpli2-notes-home-prefs';
@@ -40,6 +41,8 @@ interface NotesHomeProps {
   notes: NoteDto[];
   /** Unfiltered total: distinguishes "no notes" from "no match". */
   total: number;
+  /** Active debounced search query, used for highlighting/snippets. */
+  searchQuery?: string;
   onOpen: (note: NoteDto) => void;
 }
 
@@ -49,7 +52,7 @@ interface NotesHomeProps {
  * 按日期/按名称/按分类排序（书签主页同款交互，偏好持久化），
  * 卡片点击进入编辑视图。
  */
-export default function NotesHome({ notes, total, onOpen }: NotesHomeProps) {
+export default function NotesHome({ notes, total, searchQuery = '', onOpen }: NotesHomeProps) {
   const { t, i18n } = useTranslation();
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [prefs, setPrefs] = useState<HomePrefs>(readPrefs);
@@ -98,34 +101,50 @@ export default function NotesHome({ notes, total, onOpen }: NotesHomeProps) {
     return <p className="notes-home__empty">{t('notes.home.noMatch')}</p>;
   }
 
-  const meta = (note: NoteDto) => (
-    <span className="notes-home__card-meta">
-      {note.category && <span className="notes-home__chip">{note.category}</span>}
-      {note.publishStatus !== 'draft' && (
-        <span className={`notes-list__status notes-list__status--${note.publishStatus}`}>
-          {t(`notes.filter.status.${note.publishStatus}`)}
-        </span>
-      )}
-      <time>
-        {new Date(note.updatedAt).toLocaleString(i18n.language, {
-          month: 'short',
-          day: 'numeric',
-        })}
-      </time>
-    </span>
-  );
+  const meta = (note: NoteDto) => {
+    const matchedTags = searchQuery
+      ? note.tags.filter((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()))
+      : [];
+    return (
+      <span className="notes-home__card-meta">
+        {note.category && <span className="notes-home__chip">{note.category}</span>}
+        {matchedTags.map((tag) => (
+          <span key={tag} className="notes-home__match-tag">
+            <SearchHighlight text={tag} query={searchQuery} />
+          </span>
+        ))}
+        {note.publishStatus !== 'draft' && (
+          <span className={`notes-list__status notes-list__status--${note.publishStatus}`}>
+            {t(`notes.filter.status.${note.publishStatus}`)}
+          </span>
+        )}
+        <time>
+          {new Date(note.updatedAt).toLocaleString(i18n.language, {
+            month: 'short',
+            day: 'numeric',
+          })}
+        </time>
+      </span>
+    );
+  };
 
   const card = (note: NoteDto) => (
     <button type="button" key={note.id} className="notes-home__card" onClick={() => onOpen(note)}>
-      <OverflowTooltip text={note.title} className="notes-home__card-title" />
-      <span className="notes-home__card-excerpt">{noteExcerpt(note.body, 80) || '—'}</span>
+      <OverflowTooltip text={note.title} className="notes-home__card-title">
+        <SearchHighlight text={note.title} query={searchQuery} />
+      </OverflowTooltip>
+      <span className="notes-home__card-excerpt">
+        <SearchHighlight text={searchSnippet(note.body, searchQuery, 100) || '—'} query={searchQuery} />
+      </span>
       {meta(note)}
     </button>
   );
 
   const row = (note: NoteDto) => (
     <button type="button" key={note.id} className="notes-home__row-item" onClick={() => onOpen(note)}>
-      <OverflowTooltip text={note.title} className="notes-home__card-title" />
+      <OverflowTooltip text={note.title} className="notes-home__card-title">
+        <SearchHighlight text={note.title} query={searchQuery} />
+      </OverflowTooltip>
       {meta(note)}
     </button>
   );
