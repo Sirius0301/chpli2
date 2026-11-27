@@ -80,6 +80,32 @@ export class MemoService {
   }
 
   /**
+   * Global memo search (M-01): title + note + tags, active memos only,
+   * independent of the current calendar window. Completed memos remain in
+   * the result set so the client can render them weakly.
+   */
+  async search(userId: string, q: string, filters: MemoFilters = {}): Promise<MemoDto[]> {
+    const term = q.trim();
+    if (!term) return [];
+    const rows = await this.prisma.memo.findMany({
+      where: {
+        userId,
+        deletedAt: null,
+        ...(filters.tags?.length ? { tags: { hasEvery: filters.tags } } : {}),
+        ...(filters.priorities?.length ? { priority: { in: filters.priorities } } : {}),
+        OR: [
+          { title: { contains: term, mode: 'insensitive' as const } },
+          { note: { contains: term, mode: 'insensitive' as const } },
+          { tags: { has: term } },
+        ],
+      },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      include: { completions: true },
+    });
+    return rows.map((row) => this.toDto(row, row.completions));
+  }
+
+  /**
    * Tag aggregate across ALL of the user's active memos (not the view
    * window), so the filter-sidebar candidates never shrink under filtering
    * (M2 D5). Sorted by count desc, tag asc.

@@ -76,6 +76,14 @@ export function listMemos(from: string, to: string, filters: MemoListFilters = {
   return request(`/api/memos?${params.toString()}`);
 }
 
+/** Global memo search across title/note/tags (M-01); ignores view window. */
+export function searchMemos(q: string, filters: MemoListFilters = {}): Promise<MemoDto[]> {
+  const params = new URLSearchParams({ q });
+  if (filters.tags?.length) params.set('tags', filters.tags.join(','));
+  if (filters.priorities?.length) params.set('priorities', filters.priorities.join(','));
+  return request(`/api/memos?${params.toString()}`);
+}
+
 /** Tag aggregate for the filter sidebar candidates (M2 D5). */
 export function listMemoTags(): Promise<TagCountDto[]> {
   return request('/api/memos/tags');

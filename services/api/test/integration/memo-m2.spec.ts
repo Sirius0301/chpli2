@@ -222,3 +222,77 @@ describe('tag management (rename/delete)', () => {
     }
   });
 });
+
+describe('memo search (M-01)', () => {
+  it('searches title, note and tags; includes completed but excludes deleted memos', async () => {
+    const byTitle = await createMemo({
+      id: crypto.randomUUID(),
+      title: 'Search needle title',
+      date: '2026-11-20',
+      note: 'nothing here',
+    });
+    const byNote = await createMemo({
+      id: crypto.randomUUID(),
+      title: 'Note match',
+      date: '2026-11-21',
+      note: 'contains a NEEDLE in the note',
+    });
+    const byTag = await createMemo({
+      id: crypto.randomUUID(),
+      title: 'Tag match',
+      date: '2026-11-22',
+      tags: ['needle'],
+    });
+    const deleted = await createMemo({
+      id: crypto.randomUUID(),
+      title: 'Deleted needle',
+      date: '2026-11-23',
+    });
+    const completed = await createMemo({
+      id: crypto.randomUUID(),
+      title: 'Completed needle',
+      date: '2026-11-24',
+    });
+
+    await api(app).put(`/api/memos/${completed.id}/completion`).send({
+      date: '2026-11-24',
+      completed: true,
+    });
+    await api(app).delete(`/api/memos/${deleted.id}`);
+
+    const res = await api(app).get('/api/memos?q=needle');
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const rows = res.body as { id: string; title: string; completedAt: string | null }[];
+    const ids = rows.map((row) => row.id);
+    expect(ids).toContain(byTitle.id);
+    expect(ids).toContain(byNote.id);
+    expect(ids).toContain(byTag.id);
+    expect(ids).toContain(completed.id);
+    expect(ids).not.toContain(deleted.id);
+    expect(rows.find((row) => row.id === completed.id)?.completedAt).not.toBeNull();
+  });
+
+  it('combines search with tag/priority filters and rejects an oversized query', async () => {
+    await createMemo({
+      id: crypto.randomUUID(),
+      title: 'Filtered needle',
+      date: '2026-11-25',
+      priority: 'high',
+      tags: ['search-filter'],
+    });
+    await createMemo({
+      id: crypto.randomUUID(),
+      title: 'Filtered needle low',
+      date: '2026-11-26',
+      priority: 'low',
+      tags: ['search-filter'],
+    });
+
+    const res = await api(app).get('/api/memos?q=needle&tags=search-filter&priorities=high');
+    expect(res.status).toBe(200);
+    expect((res.body as { title: string }[]).map((row) => row.title)).toEqual(['Filtered needle']);
+
+    const tooLong = await api(app).get(`/api/memos?q=${'x'.repeat(129)}`);
+    expect(tooLong.status).toBe(400);
+  });
+});

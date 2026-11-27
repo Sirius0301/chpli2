@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, FilterRow, OverflowTooltip } from '@chpli2/ui';
+import { Button, FilterRow, Input, OverflowTooltip } from '@chpli2/ui';
 import type { MemoPriority, TagCountDto } from '@chpli2/shared';
 import { MEMO_PRIORITIES, MEMO_TAG_MAX_LENGTH } from '@chpli2/shared';
 import { daysUntil } from '../due';
@@ -16,6 +16,8 @@ export interface MemoFilters {
 }
 
 interface SidebarProps {
+  search: string;
+  onSearchChange: (value: string) => void;
   tags: TagCountDto[];
   filters: MemoFilters;
   onChange: (filters: MemoFilters) => void;
@@ -140,6 +142,8 @@ function TagRow({
 
 /** Filter sidebar with the due-soon card on top (M2 filters, M4 due card). */
 export default function Sidebar({
+  search,
+  onSearchChange,
   tags,
   filters,
   onChange,
@@ -179,6 +183,14 @@ export default function Sidebar({
 
   return (
     <aside className="memo-sidebar" data-testid="memo-sidebar">
+      <Input
+        type="search"
+        className="memo-sidebar__search"
+        placeholder={t('memo.searchPlaceholder')}
+        aria-label={t('memo.searchPlaceholder')}
+        value={search}
+        onChange={(event) => onSearchChange(event.target.value)}
+      />
       <div className="memo-sidebar__section memo-due" data-testid="due-card">
         <h3 className="memo-sidebar__heading">
           {t('memo.due.title')}

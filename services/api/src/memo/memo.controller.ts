@@ -26,7 +26,7 @@ import {
   ApiPropertyOptional,
   ApiTags,
 } from '@nestjs/swagger';
-import { IsOptional, IsString, IsUUID, Matches } from 'class-validator';
+import { IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import { Readable } from 'node:stream';
 import type { MemoDto, MemoPriority, TagCountDto } from '@chpli2/shared';
 import { ERROR_CODES, MEMO_IMAGE_MAX_BYTES, MEMO_PRIORITIES } from '@chpli2/shared';
@@ -74,6 +74,16 @@ export class ListMemosQuery {
   @IsOptional()
   @IsString()
   tags?: string;
+
+  @ApiPropertyOptional({
+    type: 'string',
+    example: 'rent',
+    description: 'Global search across title/note/tags (active memos; ignores the view window)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  q?: string;
 
   @ApiPropertyOptional({
     type: 'string',
@@ -142,6 +152,9 @@ export class MemoController {
     @CurrentUser() user: AuthPrincipal,
     @ValidatedQuery(ListMemosQuery) query: ListMemosQuery,
   ): Promise<MemoDto[]> {
+    if (query.q?.trim()) {
+      return this.memoService.search(user.userId, query.q, parseFilters(query));
+    }
     return this.memoService.list(
       user.userId,
       query.from ?? new Date(Date.now() - 31 * 86_400_000).toISOString().slice(0, 10),

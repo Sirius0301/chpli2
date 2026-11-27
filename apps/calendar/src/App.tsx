@@ -14,6 +14,7 @@ import {
   listMemos,
   listNotesCreatedBetween,
   renameMemoTag,
+  searchMemos,
   setMemoCompletion,
   updateMemo,
 } from './api';
@@ -33,12 +34,14 @@ import DayNotes from './components/DayNotes';
 import MonthView from './components/MonthView';
 import WeekView, { DayView } from './components/WeekView';
 import DetailPanel, { type DetailPanelHandle, type MemoFormValues } from './components/DetailPanel';
+import MemoSearchResults from './components/MemoSearchResults';
 
 /** View-mode preference persistence (M1 D5). */
 const VIEW_STORAGE_KEY = 'chpli2-memo-view';
 const ANCHOR_STORAGE_KEY = 'chpli2-memo-anchor';
 /** Two-level filter persistence (M2 D6). */
 const FILTERS_STORAGE_KEY = 'chpli2-memo-filters';
+const SEARCH_DEBOUNCE_MS = 300;
 
 const VIEW_MODES: readonly ViewMode[] = ['month', 'week', 'day'];
 
@@ -135,6 +138,10 @@ export default function CalendarApp() {
   const [memos, setMemos] = useState<MemoDto[] | null>(null);
   const [tagCounts, setTagCounts] = useState<TagCountDto[]>([]);
   const [filters, setFiltersState] = useState<MemoFilters>(() => readStoredFilters());
+  const [searchInput, setSearchInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<MemoDto[] | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [panel, setPanel] = useState<PanelState>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [dayNotes, setDayNotes] = useState<NoteDto[] | null>(null);
@@ -189,6 +196,32 @@ export default function CalendarApp() {
       /* storage unavailable; filters just won't persist */
     }
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearchQuery(searchInput.trim()), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    if (!searchQuery) {
+      setSearchResults(null);
+      setSearchError(null);
+      return;
+    }
+    let cancelled = false;
+    setSearchResults(null);
+    setSearchError(null);
+    searchMemos(searchQuery, filters)
+      .then((rows) => {
+        if (!cancelled) setSearchResults(rows);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setSearchError(error instanceof ApiError ? error.errorCode : 'UNKNOWN');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [searchQuery, filters]);
 
   const setView = useCallback((next: ViewMode) => {
     setViewState(next);
@@ -303,6 +336,30 @@ export default function CalendarApp() {
     },
     [setView, guardDirty],
   );
+
+  const openSearchResult = useCallback(
+    (memo: MemoDto) => {
+      const instance = buildInstances([memo], memo.date, memo.date)[0];
+      if (!instance) return;
+      guardDirty(() => {
+        setSearchInput('');
+        setSearchQuery('');
+        setSearchResults(null);
+        setSearchError(null);
+        setAnchor(dateFromKey(memo.date));
+        setView('day');
+        setPanel({ kind: 'edit', instance });
+      });
+    },
+    [guardDirty, setView],
+  );
+
+  const clearSearch = useCallback(() => {
+    setSearchInput('');
+    setSearchQuery('');
+    setSearchResults(null);
+    setSearchError(null);
+  }, []);
 
   // Notifications fire once per due instance per session (M4 D2/D3/D4).
   useEffect(() => {
@@ -632,6 +689,8 @@ export default function CalendarApp() {
         }
         sidebar={
           <Sidebar
+            search={searchInput}
+            onSearchChange={setSearchInput}
             tags={tagCounts}
             filters={filters}
             onChange={setFilters}
@@ -653,6 +712,16 @@ export default function CalendarApp() {
         mainScroll="hidden"
         mainClassName="cal-main"
       >
+        {searchQuery ? (
+          <MemoSearchResults
+            query={searchQuery}
+            results={searchResults}
+            error={searchError}
+            onOpen={openSearchResult}
+            onClear={clearSearch}
+          />
+        ) : (
+          <>
         {view === 'month' && (
           <MonthView
             days={days}
@@ -696,6 +765,8 @@ export default function CalendarApp() {
               />
             }
           />
+        )}
+          </>
         )}
       </Workspace>
 

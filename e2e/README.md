@@ -12,6 +12,7 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 - `notes-mermaid.spec.ts`（2026-11-27）：Mermaid 思维导图/流程图渲染、图表模板插入、解析失败回退源码。
 - `notes-trash.spec.ts`（2026-11-27）：Notes 回收站入口、恢复、清空二次确认与永久删除。
 - `memo-m4.spec.ts`（M-03 追加）：通知点击直达实例，以及 Calendar 未挂载时从其他模块返回并打开。
+- `memo-search.spec.ts`（M-01）：标题/备注/标签全局搜索、已完成弱化、结果跳转与清除。
 
 单规格文件 `trip-calendar.spec.ts`：
 
