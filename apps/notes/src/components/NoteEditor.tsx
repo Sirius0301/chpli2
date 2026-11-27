@@ -10,6 +10,9 @@ import {
   boldTransform,
   buildTocMarkdown,
   codeBlockTransform,
+  diagramTemplate,
+  DIAGRAM_KINDS,
+  type DiagramKind,
   EMPTY_LIST_ITEM_RE,
   inlineCodeTransform,
   linkTransform,
@@ -334,6 +337,11 @@ export default function NoteEditor({
     if (toc) insertAtCursor(`${toc}\n`);
   };
 
+  const insertDiagram = (kind: DiagramKind) => {
+    if (richMode) return;
+    insertAtCursor(`\n${diagramTemplate(kind, t('notes.diagram.root'))}\n`);
+  };
+
   // -- image upload (toolbar / drag-drop / paste) ------------------------------
 
   const insertImageSyntax = useCallback(
@@ -635,6 +643,21 @@ export default function NoteEditor({
       {/* wiki-link insert picker (N2 D1) — markdown mode only */}
       {!richMode && (
         <div className="note-editor__wikiselect">
+          <Select
+            value=""
+            aria-label={t('notes.diagram.insert')}
+            onChange={(event) => {
+              if (event.target.value) insertDiagram(event.target.value as DiagramKind);
+              event.target.value = '';
+            }}
+          >
+            <option value="">{t('notes.diagram.insert')}</option>
+            {DIAGRAM_KINDS.map((kind) => (
+              <option key={kind} value={kind}>
+                {t(`notes.diagram.${kind}`)}
+              </option>
+            ))}
+          </Select>
           <Select
             value=""
             aria-label={t('notes.insertLink')}

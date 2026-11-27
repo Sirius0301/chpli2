@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   applyTextareaTransform,
   boldTransform,
+  diagramTemplate,
+  DIAGRAM_KINDS,
   buildTocMarkdown,
   EMPTY_LIST_ITEM_RE,
   headingAnchor,
@@ -14,6 +16,22 @@ import {
   tableTransform,
   taskListTransform,
 } from '../editor-utils';
+
+describe('diagramTemplate', () => {
+  it('emits a fenced Mermaid mindmap with the supplied root label', () => {
+    const block = diagramTemplate('mindmap', 'CHPLI');
+    expect(block.startsWith('```mermaid\n')).toBe(true);
+    expect(block).toContain('root((CHPLI))');
+    expect(block.endsWith('```')).toBe(true);
+  });
+
+  it('covers every offered diagram kind', () => {
+    expect(DIAGRAM_KINDS).toHaveLength(8);
+    expect(diagramTemplate('flowchart')).toContain('flowchart TD');
+    expect(diagramTemplate('sequence')).toContain('sequenceDiagram');
+    expect(diagramTemplate('gantt')).toContain('gantt');
+  });
+});
 
 describe('applyTextareaTransform', () => {
   it('wraps the selection and places the cursor after it', () => {

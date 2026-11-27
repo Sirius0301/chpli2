@@ -104,6 +104,43 @@ export const linkTransform = (selected: string) => {
   };
 };
 
+/** Mermaid diagram kinds offered by the insert picker. */
+export type DiagramKind =
+  | 'mindmap'
+  | 'flowchart'
+  | 'sequence'
+  | 'class'
+  | 'state'
+  | 'er'
+  | 'gantt'
+  | 'pie';
+
+export const DIAGRAM_KINDS: readonly DiagramKind[] = [
+  'mindmap',
+  'flowchart',
+  'sequence',
+  'class',
+  'state',
+  'er',
+  'gantt',
+  'pie',
+];
+
+/** Markdown fenced block for a starter Mermaid diagram. */
+export function diagramTemplate(kind: DiagramKind, root = 'Topic'): string {
+  const templates: Record<DiagramKind, string> = {
+    mindmap: `mindmap\n  root((${root}))\n    Branch A\n      Leaf A1\n    Branch B`,
+    flowchart: `flowchart TD\n  A[Start] --> B{Decision}\n  B -->|Yes| C[Done]\n  B -->|No| A`,
+    sequence: `sequenceDiagram\n  participant A as User\n  participant B as System\n  A->>B: Request\n  B-->>A: Response`,
+    class: `classDiagram\n  class Note {\n    +String title\n    +save()\n  }`,
+    state: `stateDiagram-v2\n  [*] --> Draft\n  Draft --> Published: publish\n  Published --> [*]`,
+    er: `erDiagram\n  NOTE ||--o{ TAG : has\n  NOTE {\n    string id\n    string title\n  }`,
+    gantt: `gantt\n  title Plan\n  dateFormat  YYYY-MM-DD\n  section Phase 1\n  Task 1 :a1, 2026-01-01, 7d`,
+    pie: `pie title Distribution\n  "A" : 50\n  "B" : 50`,
+  };
+  return `\`\`\`mermaid\n${templates[kind]}\n\`\`\``;
+}
+
 /** TeX: wraps the selection in $$…$$ (display math). */
 export const texTransform = (selected: string) => ({
   text: `$$\n${selected}\n$$`,

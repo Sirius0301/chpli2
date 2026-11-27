@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { isValidElement, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import type { Components } from 'react-markdown';
@@ -10,6 +10,7 @@ import type { NoteSummaryDto } from '@chpli2/shared';
 import { preprocessWikiLinks, isWikiHref, noteIdFromWikiHref, WIKI_HREF_PREFIX } from '../wiki';
 import { isNoteImageSrc, noteImageIdFromSrc } from '../editor-utils';
 import { noteImageUrl } from '../api';
+import MermaidDiagram from './MermaidDiagram';
 
 interface MarkdownPreviewProps {
   /** Raw markdown source. */
@@ -51,6 +52,18 @@ export default function MarkdownPreview({ body, allNotes, math, onOpenNote }: Ma
       return <a href={href}>{children}</a>;
     },
     img: ({ src, alt }) => <NoteImage src={src ?? ''} alt={alt ?? ''} />,
+    pre: ({ children }) => {
+      const code = Array.isArray(children) ? children[0] : children;
+      if (
+        isValidElement<{ className?: string; children?: ReactNode }>(code) &&
+        typeof code.props.className === 'string' &&
+        code.props.className.split(/\s+/).includes('language-mermaid')
+      ) {
+        const chart = String(code.props.children ?? '').replace(/\n$/, '');
+        return <MermaidDiagram chart={chart} />;
+      }
+      return <pre>{children}</pre>;
+    },
   };
 
   // Wiki hrefs are internal; note-image:// refs are resolved by the custom

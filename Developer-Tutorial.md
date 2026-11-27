@@ -57,7 +57,7 @@ chpli2/
 | Host | `apps/host` | React 18 + Rsbuild | 应用外壳：导航、语言切换、认证、Portal 集成、按需加载 6 个 Remote | ✅ 可用 |
 | Travel | `apps/travel` | React 18 + Rsbuild | 行程（Trip）与交通段（Transport）的完整增删改查 | ✅ 可用 |
 | Calendar | `apps/calendar` | React 18 + Rsbuild | 备忘录化日历：月/周/日三视图、重复规则（含自定义按星期、按实例完成/删除）、标签筛选、农历、到期提醒 | ✅ 可用（当前形态已达标） |
-| Notes | `apps/notes` | React 18 + Rsbuild | Markdown 笔记（博客园风格编辑器）：自动保存+本地兜底、双链/反链、版本历史、附件、全文搜索、发布表单与阅读视图 | ✅ 可用（当前形态已达标） |
+| Notes | `apps/notes` | React 18 + Rsbuild | Markdown 笔记（博客园风格编辑器）：自动保存+本地兜底、双链/反链、版本历史、附件、全文搜索、Mermaid 图表/思维导图、发布表单与阅读视图 | ✅ 可用（当前形态已达标） |
 | Bookmarks | `apps/bookmarks` | React 18 + Rsbuild | 书签：分类、封面、卡片/列表视图、点击统计、不活跃降级 | ✅ 可用 |
 | Growth | `apps/growth` | React 18 + Rsbuild | 成长与职业：目标/里程碑/技能/学习资源/实践证据/定期回顾 | ✅ 可用 |
 | LifeFolder | `apps/lifefolder` | React 18 + Rsbuild | 人生文件夹：分类体系、模板推荐、对象存储、敏感文件默认私有 | ✅ 可用 |

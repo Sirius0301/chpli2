@@ -274,6 +274,8 @@
 .note-editor__wikiselect {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .note-editor__wikiselect select {
@@ -538,6 +540,50 @@
 
 .markdown-body a {
   color: var(--chpli-primary);
+}
+
+/* Mermaid diagrams (Notes): the markdown fence remains the source of truth. */
+.mermaid-diagram {
+  margin: 0.75em 0;
+  padding: 10px;
+  border: 1px solid var(--chpli-border-secondary);
+  border-radius: 8px;
+  background: var(--chpli-surface);
+  overflow-x: auto;
+}
+
+.mermaid-diagram__canvas svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.mermaid-diagram__loading {
+  display: block;
+  padding: 12px;
+  color: var(--chpli-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.mermaid-diagram__error {
+  color: var(--chpli-danger);
+  font-size: 12px;
+}
+
+.mermaid-diagram__error p {
+  margin: 0 0 6px;
+}
+
+.mermaid-diagram__detail {
+  color: var(--chpli-muted);
+  overflow-wrap: anywhere;
+}
+
+.mermaid-diagram__error pre {
+  text-align: left;
+  color: var(--chpli-text);
 }
 
 /* -- N2: search, wiki links, panels, images -------------------------------------- */
