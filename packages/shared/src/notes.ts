@@ -105,6 +105,12 @@ export interface NoteSummaryDto {
 }
 
 /** A soft-deleted note in the recycle-bin view (N-01). */
+/** One paginated slice of the NotesHome feed (server-side infinite scroll). */
+export interface NotePageDto {
+  items: NoteDto[];
+  total: number;
+}
+
 export interface TrashNoteDto {
   id: string;
   title: string;

@@ -3,6 +3,7 @@ import type {
   CreateNoteDto,
   NoteDto,
   NoteImageDto,
+  NotePageDto,
   NotePriority,
   NotePublishStatus,
   NoteSummaryDto,
@@ -89,6 +90,20 @@ export function listNotes(filters: NoteListFilters = {}): Promise<NoteDto[]> {
   if (filters.createdTo) params.set('createdTo', filters.createdTo);
   const suffix = params.size ? `?${params.toString()}` : '';
   return request(`/api/notes${suffix}`);
+}
+
+export function listNotesPage(
+  filters: NoteListFilters,
+  limit: number,
+  offset: number,
+): Promise<NotePageDto> {
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (filters.tags?.length) params.set('tags', filters.tags.join(','));
+  if (filters.priorities?.length) params.set('priorities', filters.priorities.join(','));
+  if (filters.categories?.length) params.set('categories', filters.categories.join(','));
+  if (filters.publishStatuses?.length) params.set('publishStatuses', filters.publishStatuses.join(','));
+  if (filters.q) params.set('q', filters.q);
+  return request(`/api/notes/page?${params.toString()}`);
 }
 
 export function listNoteTags(): Promise<TagCountDto[]> {

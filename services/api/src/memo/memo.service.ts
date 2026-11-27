@@ -84,7 +84,13 @@ export class MemoService {
    * independent of the current calendar window. Completed memos remain in
    * the result set so the client can render them weakly.
    */
-  async search(userId: string, q: string, filters: MemoFilters = {}): Promise<MemoDto[]> {
+  async search(
+    userId: string,
+    q: string,
+    filters: MemoFilters = {},
+    limit = 20,
+    offset = 0,
+  ): Promise<MemoDto[]> {
     const term = q.trim();
     if (!term) return [];
     const rows = await this.prisma.memo.findMany({
@@ -100,6 +106,8 @@ export class MemoService {
         ],
       },
       orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      take: limit,
+      skip: offset,
       include: { completions: true },
     });
     return rows.map((row) => this.toDto(row, row.completions));

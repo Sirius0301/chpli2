@@ -6,11 +6,13 @@
   border-right: 1px solid var(--chpli-border);
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  min-height: 0;
+  overflow: hidden; /* sections own their vertical scrollbars */
 }
 
 .notes-side__head {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
@@ -35,11 +37,43 @@
   padding: 8px 12px;
   border-bottom: 1px solid var(--chpli-border);
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 4px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.notes-filter-section {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.notes-filter-section__list {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.notes-filters__meta {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+.notes-filters__footer {
+  flex-shrink: 0;
+  padding-top: 2px;
 }
 
 .notes-filters__heading {
+  flex-shrink: 0;
   margin: 4px 0 2px;
   font-size: 11px;
   color: var(--chpli-muted);
@@ -589,7 +623,14 @@
 /* -- N2: search, wiki links, panels, images -------------------------------------- */
 
 .notes-search {
+  flex-shrink: 0;
   margin: 8px 12px 0;
+  box-sizing: border-box;
+}
+
+/* Shared Input is width:100%; scope this override to win the cascade. */
+.notes-side .notes-search {
+  width: calc(100% - 24px);
 }
 
 .note-editor__linkselect {
@@ -1279,27 +1320,44 @@
   }
 }
 
-/* -- Tag/category management rows (N-02) -------------------------------------- */
+/* -- Tag/category edit rows + modal (N-02) ------------------------------------ */
 
 .notes-taxonomy-row {
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
+  padding: 1px 2px;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
-.notes-taxonomy-row__filter {
-  flex: 1;
-  min-width: 0;
+.notes-taxonomy-row:hover {
+  background: var(--chpli-hover);
 }
 
-.notes-taxonomy-row__actions {
-  display: flex;
-  gap: 2px;
+.notes-taxonomy-row__check {
+  display: inline-flex;
   flex-shrink: 0;
 }
 
-.notes-taxonomy-row__action {
+.notes-taxonomy-row__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--chpli-font-sm);
+}
+
+.notes-taxonomy-row__count {
+  flex-shrink: 0;
+  color: var(--chpli-muted);
+  font-size: var(--chpli-font-sm);
+}
+
+.notes-taxonomy-row__edit {
+  flex-shrink: 0;
   width: 22px;
   height: 22px;
   padding: 0;
@@ -1312,29 +1370,15 @@
   cursor: pointer;
 }
 
-.notes-taxonomy-row__action:hover {
+.notes-taxonomy-row__edit:hover {
   background: var(--chpli-hover);
   color: var(--chpli-primary);
 }
 
-.notes-taxonomy-row__action--confirm {
-  color: var(--chpli-danger);
-}
-
-.notes-taxonomy-row--editing {
-  padding: 2px 0;
-}
-
-.notes-taxonomy-row__input {
-  flex: 1;
-  min-width: 0;
-  padding: 2px 6px;
-  border: 1px solid var(--chpli-primary);
-  border-radius: 4px;
-  background: var(--chpli-surface);
-  color: var(--chpli-text);
-  font: inherit;
-  font-size: var(--chpli-font-sm);
+.notes-taxonomy-modal__hint {
+  margin: 0 0 8px;
+  color: var(--chpli-muted);
+  font-size: 12px;
 }
 
 /* -- Search highlight (N-03) -------------------------------------------------- */

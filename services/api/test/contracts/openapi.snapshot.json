@@ -1113,6 +1113,28 @@
         ]
       }
     },
+    "/api/notes/page": {
+      "get": {
+        "operationId": "NotesController_listPage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotePageDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Paginated NotesHome feed (N-03 pagination)",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
     "/api/notes/{id}": {
       "get": {
         "operationId": "NotesController_getNote",
@@ -3070,6 +3092,24 @@
           "createdAt",
           "updatedAt",
           "deletedAt"
+        ]
+      },
+      "NotePageDtoSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteDtoSchema"
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "NoteSummaryDtoSchema": {

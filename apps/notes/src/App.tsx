@@ -17,6 +17,7 @@ import {
   listNoteCategories,
   listNoteTags,
   listNotes,
+  listNotesPage,
   listTrashNotes,
   listVersions,
   renameNoteCategory,
@@ -28,11 +29,13 @@ import {
 import { clearLocalDraft, readLocalDraft, writeLocalDraft } from './editor-utils';
 import NoteEditor from './components/NoteEditor';
 import NotesSidebar from './components/NotesSidebar';
-import type { NoteFiltersState } from './components/NoteFilters';
+import type { NoteFiltersState, TaxonomyKind } from './components/NoteFilters';
 import NotesHome from './components/NotesHome';
+import NotesTaxonomyModal from './components/NotesTaxonomyModal';
 import NotesTrash from './components/NotesTrash';
 
 const FILTERS_STORAGE_KEY = 'chpli2-notes-filters';
+const PAGE_SIZE = 20;
 const AUTOSAVE_DEBOUNCE_MS = 1_500;
 const SEARCH_DEBOUNCE_MS = 300;
 /** Debounce for the localStorage draft backup (自动备份兜底). */
@@ -128,6 +131,10 @@ export default function NotesApp() {
     max: 560,
   });
   const [notes, setNotes] = useState<NoteDto[] | null>(null);
+  const [notesTotal, setNotesTotal] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  /** Ignore stale page responses after a mutation/filter change. */
+  const pageRequestRef = useRef(0);
   const [tagCounts, setTagCounts] = useState<TagCountDto[]>([]);
   /** Category filter candidates (aggregate, unaffected by filtering, N3). */
   const [categoryCounts, setCategoryCounts] = useState<TagCountDto[]>([]);
@@ -162,7 +169,7 @@ export default function NotesApp() {
   const [publishing, setPublishing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [taxonomyError, setTaxonomyError] = useState<string | null>(null);
+  const [taxonomyEdit, setTaxonomyEdit] = useState<{ kind: TaxonomyKind; value: string } | null>(null);
   /** Main-area mode: normal notes or the recycle bin (N-01). */
   const [view, setView] = useState<'home' | 'trash'>('home');
   const [trashNotes, setTrashNotes] = useState<TrashNoteDto[] | null>(null);
@@ -230,27 +237,32 @@ export default function NotesApp() {
   }, []);
 
   const reload = useCallback(async () => {
-    const [rows, tags, categories] = await Promise.all([
-      listNotes(filters),
+    const request = ++pageRequestRef.current;
+    const [page, tags, categories] = await Promise.all([
+      listNotesPage({ ...filters, q: query || undefined }, PAGE_SIZE, 0),
       listNoteTags(),
       listNoteCategories(),
     ]);
-    setNotes(rows);
+    if (request !== pageRequestRef.current) return;
+    setNotes(page.items);
+    setNotesTotal(page.total);
     setTagCounts(tags);
     setCategoryCounts(categories);
-  }, [filters]);
+  }, [filters, query]);
 
   useEffect(() => {
     let cancelled = false;
+    const request = ++pageRequestRef.current;
     (async () => {
       try {
-        const [rows, tags, categories] = await Promise.all([
-          listNotes({ ...filters, q: query || undefined }),
+        const [page, tags, categories] = await Promise.all([
+          listNotesPage({ ...filters, q: query || undefined }, PAGE_SIZE, 0),
           listNoteTags(),
           listNoteCategories(),
         ]);
-        if (!cancelled) {
-          setNotes(rows);
+        if (!cancelled && request === pageRequestRef.current) {
+          setNotes(page.items);
+          setNotesTotal(page.total);
           setTagCounts(tags);
           setCategoryCounts(categories);
           setLoadError(null);
@@ -265,6 +277,24 @@ export default function NotesApp() {
       cancelled = true;
     };
   }, [filtersKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const loadMore = useCallback(async () => {
+    if (loadingMore || notes === null || notes.length >= notesTotal) return;
+    const request = pageRequestRef.current;
+    setLoadingMore(true);
+    try {
+      const page = await listNotesPage(
+        { ...filters, q: query || undefined },
+        PAGE_SIZE,
+        notes.length,
+      );
+      if (request !== pageRequestRef.current) return;
+      setNotes((current) => [...(current ?? []), ...page.items]);
+      setNotesTotal(page.total);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [filters, query, notes, notesTotal, loadingMore]);
 
   // Search input debounce (N2 D3).
   useEffect(() => {
@@ -286,87 +316,62 @@ export default function NotesApp() {
     }
   }, []);
 
-  const taxonomyFailure = (error: unknown): never => {
-    setTaxonomyError(error instanceof ApiError ? error.errorCode : 'UNKNOWN');
-    throw error;
-  };
-
   const handleRenameTag = async (from: string, to: string) => {
-    try {
-      const counts = await renameNoteTag(from, to);
-      setTagCounts(counts);
-      setTaxonomyError(null);
-      setDraft((current) => ({
-        ...current,
-        tags: [...new Set(current.tags.map((tag) => (tag === from ? to : tag)))],
-      }));
-      if (filters.tags.includes(from)) {
-        setFilters({
-          ...filters,
-          tags: [...new Set(filters.tags.map((tag) => (tag === from ? to : tag)))],
-        });
-      }
-      await Promise.all([refreshAllNotes(), reload(), refreshTrash()]);
-    } catch (error) {
-      taxonomyFailure(error);
+    const counts = await renameNoteTag(from, to);
+    setTagCounts(counts);
+    setDraft((current) => ({
+      ...current,
+      tags: [...new Set(current.tags.map((tag) => (tag === from ? to : tag)))],
+    }));
+    if (filters.tags.includes(from)) {
+      setFilters({
+        ...filters,
+        tags: [...new Set(filters.tags.map((tag) => (tag === from ? to : tag)))],
+      });
     }
+    await Promise.all([refreshAllNotes(), reload(), refreshTrash()]).catch(() => {});
   };
 
   const handleDeleteTag = async (tag: string) => {
-    try {
-      const counts = await deleteNoteTag(tag);
-      setTagCounts(counts);
-      setTaxonomyError(null);
-      setDraft((current) => ({ ...current, tags: current.tags.filter((t) => t !== tag) }));
-      if (filters.tags.includes(tag)) {
-        setFilters({ ...filters, tags: filters.tags.filter((t) => t !== tag) });
-      }
-      await Promise.all([refreshAllNotes(), reload(), refreshTrash()]);
-    } catch (error) {
-      taxonomyFailure(error);
+    const counts = await deleteNoteTag(tag);
+    setTagCounts(counts);
+    setDraft((current) => ({ ...current, tags: current.tags.filter((t) => t !== tag) }));
+    if (filters.tags.includes(tag)) {
+      setFilters({ ...filters, tags: filters.tags.filter((t) => t !== tag) });
     }
+    await Promise.all([refreshAllNotes(), reload(), refreshTrash()]).catch(() => {});
   };
 
   const handleRenameCategory = async (from: string, to: string) => {
-    try {
-      const counts = await renameNoteCategory(from, to);
-      setCategoryCounts(counts);
-      setTaxonomyError(null);
-      setDraft((current) => ({
-        ...current,
-        category: current.category === from ? to : current.category,
-      }));
-      if (filters.categories.includes(from)) {
-        setFilters({
-          ...filters,
-          categories: [...new Set(filters.categories.map((c) => (c === from ? to : c)))],
-        });
-      }
-      await Promise.all([refreshAllNotes(), reload(), refreshTrash()]);
-    } catch (error) {
-      taxonomyFailure(error);
+    const counts = await renameNoteCategory(from, to);
+    setCategoryCounts(counts);
+    setDraft((current) => ({
+      ...current,
+      category: current.category === from ? to : current.category,
+    }));
+    if (filters.categories.includes(from)) {
+      setFilters({
+        ...filters,
+        categories: [...new Set(filters.categories.map((c) => (c === from ? to : c)))],
+      });
     }
+    await Promise.all([refreshAllNotes(), reload(), refreshTrash()]).catch(() => {});
   };
 
   const handleDeleteCategory = async (category: string) => {
-    try {
-      const counts = await deleteNoteCategory(category);
-      setCategoryCounts(counts);
-      setTaxonomyError(null);
-      setDraft((current) => ({
-        ...current,
-        category: current.category === category ? null : current.category,
-      }));
-      if (filters.categories.includes(category)) {
-        setFilters({
-          ...filters,
-          categories: filters.categories.filter((c) => c !== category),
-        });
-      }
-      await Promise.all([refreshAllNotes(), reload(), refreshTrash()]);
-    } catch (error) {
-      taxonomyFailure(error);
+    const counts = await deleteNoteCategory(category);
+    setCategoryCounts(counts);
+    setDraft((current) => ({
+      ...current,
+      category: current.category === category ? null : current.category,
+    }));
+    if (filters.categories.includes(category)) {
+      setFilters({
+        ...filters,
+        categories: filters.categories.filter((c) => c !== category),
+      });
     }
+    await Promise.all([refreshAllNotes(), reload(), refreshTrash()]).catch(() => {});
   };
 
   // 所有写操作串行化：防抖自动保存与发布按钮的 PATCH 并发同版本会 409，
@@ -568,8 +573,10 @@ export default function NotesApp() {
       body: '',
     });
     setNotes((prev) => [created, ...(prev ?? [])]);
+    setNotesTotal((prev) => prev + 1);
     void refreshAllNotes().catch(() => {});
     void refreshAggregates().catch(() => {});
+    void reload().catch(() => {});
     selectNote(created);
   };
 
@@ -583,6 +590,7 @@ export default function NotesApp() {
     setConfirmingDelete(false);
     await deleteNote(note.id);
     setNotes((prev) => (prev ?? []).filter((n) => n.id !== note.id));
+    setNotesTotal((prev) => Math.max(0, prev - 1));
     setSelectedId(null);
     dirtyRef.current = false;
     setSaveState('saved');
@@ -705,6 +713,7 @@ export default function NotesApp() {
   }
 
   return (
+    <>
     <Workspace
       className="notes-app"
       testId="notes-app"
@@ -724,10 +733,7 @@ export default function NotesApp() {
           categories={categoryCounts}
           filters={filters}
           onFiltersChange={setFilters}
-          onRenameTag={handleRenameTag}
-          onDeleteTag={handleDeleteTag}
-          onRenameCategory={handleRenameCategory}
-          onDeleteCategory={handleDeleteCategory}
+          onEditTaxonomy={(kind, value) => setTaxonomyEdit({ kind, value })}
           onCreate={() => void handleCreate()}
           trashCount={trashNotes?.length ?? 0}
           trashActive={view === 'trash'}
@@ -779,11 +785,33 @@ export default function NotesApp() {
         <NotesHome
           notes={notes ?? []}
           total={allNoteRows.length}
+          count={notesTotal}
           searchQuery={query}
+          hasMore={(notes?.length ?? 0) < notesTotal}
+          loadingMore={loadingMore}
+          onLoadMore={() => void loadMore()}
           onOpen={selectNote}
         />
       )}
     </Workspace>
+    {taxonomyEdit && (
+      <NotesTaxonomyModal
+        kind={taxonomyEdit.kind}
+        value={taxonomyEdit.value}
+        onClose={() => setTaxonomyEdit(null)}
+        onSave={(from, to) =>
+          taxonomyEdit.kind === 'tag'
+            ? handleRenameTag(from, to)
+            : handleRenameCategory(from, to)
+        }
+        onDelete={() =>
+          taxonomyEdit.kind === 'tag'
+            ? handleDeleteTag(taxonomyEdit.value)
+            : handleDeleteCategory(taxonomyEdit.value)
+        }
+      />
+    )}
+    </>
   );
 }
 

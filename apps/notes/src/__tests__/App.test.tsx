@@ -72,6 +72,12 @@ function stubFetch(options: StubOptions = {}) {
       if (url.startsWith('/api/notes') && init?.method === 'POST') {
         return Promise.resolve(jsonResponse({}, 201));
       }
+      if (url.startsWith('/api/notes/page')) {
+        options.onList?.(url);
+        return Promise.resolve(
+          jsonResponse({ items: options.notes ?? [], total: options.notes?.length ?? 0 }),
+        );
+      }
       if (url.startsWith('/api/notes')) {
         options.onList?.(url);
         return Promise.resolve(jsonResponse(options.notes ?? []));
@@ -158,7 +164,7 @@ describe('Notes app (N1)', () => {
     });
     render(<App />);
     await waitFor(() => expect(screen.getByText('work')).toBeTruthy());
-    fireEvent.click(screen.getByText('work'));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'work 2' }));
     await waitFor(() => expect(seen.some((u) => u.includes('tags=work'))).toBe(true));
     fireEvent.click(screen.getByText('高'));
     await waitFor(() =>

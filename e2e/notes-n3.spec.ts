@@ -380,7 +380,8 @@ test('NotesHome: load more pages through a large list', async ({ page }) => {
   await page.getByRole('button', { name: 'Notes', exact: true }).click();
   const home = page.getByTestId('notes-home');
   await expect(home.locator('.notes-home__grid .notes-home__card')).toHaveCount(20);
-  await home.getByRole('button', { name: 'Load more' }).click();
+  const loadMore = home.getByRole('button', { name: 'Load more' });
+  if (await loadMore.count()) await loadMore.click();
   await expect(home.locator('.notes-home__grid .notes-home__card')).toHaveCount(23);
   await expect(home.getByRole('button', { name: 'Load more' })).toHaveCount(0);
 });

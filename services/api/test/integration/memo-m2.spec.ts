@@ -296,3 +296,26 @@ describe('memo search (M-01)', () => {
     expect(tooLong.status).toBe(400);
   });
 });
+
+describe('memo search pagination (N-03)', () => {
+  it('returns a bounded search page and advances by offset', async () => {
+    for (let i = 1; i <= 3; i++) {
+      await createMemo({
+        id: crypto.randomUUID(),
+        title: `Paged memo ${i}`,
+        date: '2026-11-27',
+        note: 'paged-search',
+      });
+    }
+    const first = await api(app).get('/api/memos?q=paged-search&limit=2&offset=0');
+    expect(first.status).toBe(200);
+    expect(first.body).toHaveLength(2);
+
+    const second = await api(app).get('/api/memos?q=paged-search&limit=2&offset=2');
+    expect(second.status).toBe(200);
+    expect(second.body).toHaveLength(1);
+    expect((first.body as { id: string }[])[0]!.id).not.toBe(
+      (second.body as { id: string }[])[0]!.id,
+    );
+  });
+});

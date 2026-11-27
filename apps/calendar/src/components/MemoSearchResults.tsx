@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Loading, OverflowTooltip } from '@chpli2/ui';
 import type { MemoDto } from '@chpli2/shared';
@@ -6,6 +7,9 @@ interface MemoSearchResultsProps {
   query: string;
   results: MemoDto[] | null;
   error: string | null;
+  hasMore: boolean;
+  loadingMore: boolean;
+  onLoadMore: () => void;
   onOpen: (memo: MemoDto) => void;
   onClear: () => void;
 }
@@ -22,10 +26,26 @@ export default function MemoSearchResults({
   query,
   results,
   error,
+  hasMore,
+  loadingMore,
+  onLoadMore,
   onOpen,
   onClear,
 }: MemoSearchResultsProps) {
   const { t, i18n } = useTranslation();
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!hasMore || !sentinelRef.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) onLoadMore();
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(sentinelRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, onLoadMore]);
 
   return (
     <div className="memo-search" data-testid="memo-search">
@@ -92,6 +112,12 @@ export default function MemoSearchResults({
             );
           })}
         </div>
+      )}
+      <div ref={sentinelRef} aria-hidden />
+      {hasMore && (
+        <Button size="sm" onClick={onLoadMore} disabled={loadingMore}>
+          {loadingMore ? t('common.loading') : t('memo.searchLoadMore')}
+        </Button>
       )}
     </div>
   );

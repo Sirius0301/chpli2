@@ -206,3 +206,31 @@ describe('notes user isolation (N1 E80)', () => {
     expect(owner.status).toBe(200);
   });
 });
+
+describe('notes paged feed (N-03)', () => {
+  it('returns items + total and supports offset pagination', async () => {
+    for (let i = 1; i <= 3; i++) {
+      await createNote({ id: crypto.randomUUID(), title: `Paged ${i}`, tags: ['paged'] });
+    }
+    const first = await api(app).get('/api/notes/page?q=paged&limit=2&offset=0');
+    expect(first.status, JSON.stringify(first.body)).toBe(200);
+    expect(first.body.items).toHaveLength(2);
+    expect(first.body.total).toBe(3);
+
+    const second = await api(app).get('/api/notes/page?q=paged&limit=2&offset=2');
+    expect(second.body.items).toHaveLength(1);
+    expect(second.body.total).toBe(3);
+    expect(second.body.items[0].id).not.toBe(first.body.items[0].id);
+  });
+
+  it('validates limit bounds and keeps user isolation', async () => {
+    expect((await api(app).get('/api/notes/page?limit=0')).status).toBe(400);
+    expect((await api(app).get('/api/notes/page?limit=101')).status).toBe(400);
+
+    await registerTestUser(app, 'notes-page-intruder');
+    const other = await api(app).get('/api/notes/page?q=paged');
+    expect(other.status).toBe(200);
+    expect(other.body.total).toBe(0);
+    setAuthToken(tokenA);
+  });
+});

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Input } from '@chpli2/ui';
 import type { TagCountDto } from '@chpli2/shared';
-import NoteFilters, { type NoteFiltersState } from './NoteFilters';
+import NoteFilters, { type NoteFiltersState, type TaxonomyKind } from './NoteFilters';
 
 export interface NotesSidebarProps {
   search: string;
@@ -10,10 +10,7 @@ export interface NotesSidebarProps {
   categories: TagCountDto[];
   filters: NoteFiltersState;
   onFiltersChange: (filters: NoteFiltersState) => void;
-  onRenameTag: (from: string, to: string) => Promise<void>;
-  onDeleteTag: (tag: string) => Promise<void>;
-  onRenameCategory: (from: string, to: string) => Promise<void>;
-  onDeleteCategory: (category: string) => Promise<void>;
+  onEditTaxonomy: (kind: TaxonomyKind, value: string) => void;
   onCreate: () => void;
   trashCount: number;
   trashActive: boolean;
@@ -31,10 +28,7 @@ export default function NotesSidebar({
   categories,
   filters,
   onFiltersChange,
-  onRenameTag,
-  onDeleteTag,
-  onRenameCategory,
-  onDeleteCategory,
+  onEditTaxonomy,
   onCreate,
   trashCount,
   trashActive,
@@ -63,10 +57,7 @@ export default function NotesSidebar({
         categories={categories}
         filters={filters}
         onChange={onFiltersChange}
-        onRenameTag={onRenameTag}
-        onDeleteTag={onDeleteTag}
-        onRenameCategory={onRenameCategory}
-        onDeleteCategory={onDeleteCategory}
+        onEditTaxonomy={onEditTaxonomy}
       />
       <Button
         block

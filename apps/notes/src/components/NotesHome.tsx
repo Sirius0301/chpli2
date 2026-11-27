@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, OverflowTooltip, Select } from '@chpli2/ui';
 import type { NoteDto } from '@chpli2/shared';
 import { searchSnippet } from '../search';
 import SearchHighlight from './SearchHighlight';
 
-const PAGE_SIZE = 20;
 const PREFS_KEY = 'chpli2-notes-home-prefs';
 
 type ViewMode = 'card' | 'list';
@@ -41,8 +40,13 @@ interface NotesHomeProps {
   notes: NoteDto[];
   /** Unfiltered total: distinguishes "no notes" from "no match". */
   total: number;
+  /** Filtered count for the section badge. */
+  count: number;
   /** Active debounced search query, used for highlighting/snippets. */
   searchQuery?: string;
+  hasMore: boolean;
+  loadingMore: boolean;
+  onLoadMore: () => void;
   onOpen: (note: NoteDto) => void;
 }
 
@@ -52,10 +56,19 @@ interface NotesHomeProps {
  * 按日期/按名称/按分类排序（书签主页同款交互，偏好持久化），
  * 卡片点击进入编辑视图。
  */
-export default function NotesHome({ notes, total, searchQuery = '', onOpen }: NotesHomeProps) {
+export default function NotesHome({
+  notes,
+  total,
+  count,
+  searchQuery = '',
+  hasMore,
+  loadingMore,
+  onLoadMore,
+  onOpen,
+}: NotesHomeProps) {
   const { t, i18n } = useTranslation();
-  const [visible, setVisible] = useState(PAGE_SIZE);
   const [prefs, setPrefs] = useState<HomePrefs>(readPrefs);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   const setPref = <K extends keyof HomePrefs>(key: K, value: HomePrefs[K]) => {
     const next = { ...prefs, [key]: value };
@@ -68,8 +81,16 @@ export default function NotesHome({ notes, total, searchQuery = '', onOpen }: No
   };
 
   useEffect(() => {
-    setVisible(PAGE_SIZE);
-  }, [prefs.sort, prefs.view]);
+    if (!hasMore || !sentinelRef.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) onLoadMore();
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(sentinelRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, onLoadMore]);
 
   const { pinned, rest } = useMemo(() => {
     const byUpdated = [...notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -162,7 +183,7 @@ export default function NotesHome({ notes, total, searchQuery = '', onOpen }: No
           <h3 className="notes-home__heading">
             {t('notes.home.all')}
             <span className="notes-home__count" data-testid="notes-home-count">
-              {rest.length}
+              {count}
             </span>
           </h3>
           <div className="notes-home__controls">
@@ -203,11 +224,12 @@ export default function NotesHome({ notes, total, searchQuery = '', onOpen }: No
           className={prefs.view === 'card' ? 'notes-home__grid' : 'notes-home__list'}
           data-testid="notes-home-list"
         >
-          {sorted.slice(0, visible).map(prefs.view === 'card' ? card : row)}
+          {sorted.map(prefs.view === 'card' ? card : row)}
         </div>
-        {rest.length > visible && (
-          <Button size="sm" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
-            {t('notes.home.loadMore')}
+        <div ref={sentinelRef} className="notes-home__sentinel" aria-hidden />
+        {hasMore && (
+          <Button size="sm" onClick={onLoadMore} disabled={loadingMore}>
+            {loadingMore ? t('common.loading') : t('notes.home.loadMore')}
           </Button>
         )}
       </section>

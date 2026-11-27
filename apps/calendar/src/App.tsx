@@ -42,6 +42,7 @@ const ANCHOR_STORAGE_KEY = 'chpli2-memo-anchor';
 /** Two-level filter persistence (M2 D6). */
 const FILTERS_STORAGE_KEY = 'chpli2-memo-filters';
 const SEARCH_DEBOUNCE_MS = 300;
+const SEARCH_PAGE_SIZE = 20;
 
 const VIEW_MODES: readonly ViewMode[] = ['month', 'week', 'day'];
 
@@ -145,6 +146,8 @@ export default function CalendarApp() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<MemoDto[] | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchHasMore, setSearchHasMore] = useState(false);
+  const [searchLoadingMore, setSearchLoadingMore] = useState(false);
   const [panel, setPanel] = useState<PanelState>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [dayNotes, setDayNotes] = useState<NoteDto[] | null>(null);
@@ -226,9 +229,12 @@ export default function CalendarApp() {
     let cancelled = false;
     setSearchResults(null);
     setSearchError(null);
-    searchMemos(searchQuery, filters)
+    searchMemos(searchQuery, filters, SEARCH_PAGE_SIZE, 0)
       .then((rows) => {
-        if (!cancelled) setSearchResults(rows);
+        if (!cancelled) {
+          setSearchResults(rows);
+          setSearchHasMore(rows.length === SEARCH_PAGE_SIZE);
+        }
       })
       .catch((error: unknown) => {
         if (!cancelled) setSearchError(error instanceof ApiError ? error.errorCode : 'UNKNOWN');
@@ -352,6 +358,23 @@ export default function CalendarApp() {
     [setView, guardDirty],
   );
 
+  const loadMoreSearch = useCallback(async () => {
+    if (!searchQuery || searchLoadingMore || !searchHasMore || searchResults === null) return;
+    setSearchLoadingMore(true);
+    try {
+      const rows = await searchMemos(
+        searchQuery,
+        filters,
+        SEARCH_PAGE_SIZE,
+        searchResults.length,
+      );
+      setSearchResults((current) => [...(current ?? []), ...rows]);
+      setSearchHasMore(rows.length === SEARCH_PAGE_SIZE);
+    } finally {
+      setSearchLoadingMore(false);
+    }
+  }, [searchQuery, filters, searchLoadingMore, searchHasMore, searchResults]);
+
   const openSearchResult = useCallback(
     (memo: MemoDto) => {
       const instance = buildInstances([memo], memo.date, memo.date)[0];
@@ -374,6 +397,8 @@ export default function CalendarApp() {
     setSearchQuery('');
     setSearchResults(null);
     setSearchError(null);
+    setSearchHasMore(false);
+    setSearchLoadingMore(false);
   }, []);
 
   // Notifications fire once per due instance per session (M4 D2/D3/D4).
@@ -759,6 +784,9 @@ export default function CalendarApp() {
             query={searchQuery}
             results={searchResults}
             error={searchError}
+            hasMore={searchHasMore}
+            loadingMore={searchLoadingMore}
+            onLoadMore={() => void loadMoreSearch()}
             onOpen={openSearchResult}
             onClear={clearSearch}
           />

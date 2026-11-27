@@ -198,6 +198,14 @@ export class NoteDtoSchema {
   updatedAt!: string;
 }
 
+export class NotePageDtoSchema {
+  @ApiProperty({ type: [NoteDtoSchema] })
+  items!: NoteDtoSchema[];
+
+  @ApiProperty({ type: 'integer' })
+  total!: number;
+}
+
 export class NoteHomeCardDtoSchema {
   @ApiProperty({ type: 'string', format: 'uuid' })
   id!: string;

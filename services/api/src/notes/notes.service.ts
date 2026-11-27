@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { randomBytes, scryptSync } from 'node:crypto';
-import type { Note, NoteVersion } from '@prisma/client';
+import type { Note, NoteVersion, Prisma } from '@prisma/client';
 import type {
   CreateNoteDto,
   NoteDto,
@@ -70,34 +70,58 @@ export class NotesService {
    */
   async list(userId: string, filters: NoteFilters = {}): Promise<NoteDto[]> {
     const rows = await this.prisma.note.findMany({
-      where: {
-        userId,
-        deletedAt: null,
-        ...(filters.tags?.length ? { tags: { hasEvery: filters.tags } } : {}),
-        ...(filters.priorities?.length ? { priority: { in: filters.priorities } } : {}),
-        ...(filters.categories?.length ? { category: { in: filters.categories } } : {}),
-        ...(filters.publishStatuses?.length ? { publishStatus: { in: filters.publishStatuses } } : {}),
-        ...(filters.q
-          ? {
-              OR: [
-                { title: { contains: filters.q, mode: 'insensitive' as const } },
-                { body: { contains: filters.q, mode: 'insensitive' as const } },
-                { tags: { has: filters.q } },
-              ],
-            }
-          : {}),
-        ...(filters.createdFrom || filters.createdTo
-          ? {
-              createdAt: {
-                ...(filters.createdFrom ? { gte: filters.createdFrom } : {}),
-                ...(filters.createdTo ? { lt: filters.createdTo } : {}),
-              },
-            }
-          : {}),
-      },
+      where: this.whereFor(userId, filters),
       orderBy: [{ pinned: 'desc' }, { updatedAt: 'desc' }],
     });
     return rows.map((row) => this.toDto(row));
+  }
+
+  /** One page of the NotesHome feed + the total matching count. */
+  async listPage(
+    userId: string,
+    filters: NoteFilters,
+    limit: number,
+    offset: number,
+  ): Promise<{ items: NoteDto[]; total: number }> {
+    const where = this.whereFor(userId, filters);
+    const [rows, total] = await Promise.all([
+      this.prisma.note.findMany({
+        where,
+        orderBy: [{ pinned: 'desc' }, { updatedAt: 'desc' }],
+        take: limit,
+        skip: offset,
+      }),
+      this.prisma.note.count({ where }),
+    ]);
+    return { items: rows.map((row) => this.toDto(row)), total };
+  }
+
+  private whereFor(userId: string, filters: NoteFilters): Prisma.NoteWhereInput {
+    return {
+      userId,
+      deletedAt: null,
+      ...(filters.tags?.length ? { tags: { hasEvery: filters.tags } } : {}),
+      ...(filters.priorities?.length ? { priority: { in: filters.priorities } } : {}),
+      ...(filters.categories?.length ? { category: { in: filters.categories } } : {}),
+      ...(filters.publishStatuses?.length ? { publishStatus: { in: filters.publishStatuses } } : {}),
+      ...(filters.q
+        ? {
+            OR: [
+              { title: { contains: filters.q, mode: 'insensitive' as const } },
+              { body: { contains: filters.q, mode: 'insensitive' as const } },
+              { tags: { has: filters.q } },
+            ],
+          }
+        : {}),
+      ...(filters.createdFrom || filters.createdTo
+        ? {
+            createdAt: {
+              ...(filters.createdFrom ? { gte: filters.createdFrom } : {}),
+              ...(filters.createdTo ? { lt: filters.createdTo } : {}),
+            },
+          }
+        : {}),
+    };
   }
 
   /** Recycle bin: soft-deleted notes, newest deletion first (N-01). */

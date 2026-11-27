@@ -58,6 +58,12 @@ function stubFetch(options: StubOptions = {}) {
       }
       if (url.endsWith('/versions')) return Promise.resolve(jsonResponse(options.versions ?? []));
       if (url.endsWith('/backlinks')) return Promise.resolve(jsonResponse(options.backlinks ?? []));
+      if (url.startsWith('/api/notes/page')) {
+        options.onList?.(url);
+        return Promise.resolve(
+          jsonResponse({ items: options.notes ?? [], total: options.notes?.length ?? 0 }),
+        );
+      }
       if (url.startsWith('/api/notes')) {
         options.onList?.(url);
         // GET /api/notes/<uuid> fetches a single note; the bare path lists.

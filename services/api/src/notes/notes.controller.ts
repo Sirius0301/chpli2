@@ -25,12 +25,14 @@ import {
   ApiPropertyOptional,
   ApiTags,
 } from '@nestjs/swagger';
-import { IsISO8601, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsISO8601, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { Readable } from 'node:stream';
 import type {
   NoteDto,
   NoteHomeCardDto,
   NoteImageDto,
+  NotePageDto,
   NotePriority,
   NotePublishStatus,
   NoteSummaryDto,
@@ -55,6 +57,7 @@ import {
   NoteDtoSchema,
   NoteImageDtoSchema,
   NoteHomeCardDtoSchema,
+  NotePageDtoSchema,
   NoteSummaryDtoSchema,
   NoteVersionDtoSchema,
   RenameTaxonomyBody,
@@ -107,6 +110,23 @@ export class ListNotesQuery {
   @IsOptional()
   @IsISO8601({ strict: true })
   createdTo?: string;
+}
+
+export class PageNotesQuery extends ListNotesQuery {
+  @ApiPropertyOptional({ type: 'integer', minimum: 1, maximum: 100, default: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
+
+  @ApiPropertyOptional({ type: 'integer', minimum: 0, default: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  offset?: number;
 }
 
 export class UploadNoteImageBody {
@@ -262,6 +282,21 @@ export class NotesController {
     @Param('category') category: string,
   ): Promise<TagCountDto[]> {
     return this.notesService.removeCategory(user.userId, category);
+  }
+
+  @Get('page')
+  @ApiOperation({ summary: 'Paginated NotesHome feed (N-03 pagination)' })
+  @ApiOkResponse({ type: NotePageDtoSchema })
+  listPage(
+    @CurrentUser() user: AuthPrincipal,
+    @ValidatedQuery(PageNotesQuery) query: PageNotesQuery,
+  ): Promise<NotePageDto> {
+    return this.notesService.listPage(
+      user.userId,
+      parseFilters(query),
+      Math.min(Math.max(query.limit ?? 20, 1), 100),
+      Math.max(query.offset ?? 0, 0),
+    );
   }
 
   @Post()

@@ -26,7 +26,8 @@ import {
   ApiPropertyOptional,
   ApiTags,
 } from '@nestjs/swagger';
-import { IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 import { Readable } from 'node:stream';
 import type { MemoDto, MemoPriority, TagCountDto } from '@chpli2/shared';
 import { ERROR_CODES, MEMO_IMAGE_MAX_BYTES, MEMO_PRIORITIES } from '@chpli2/shared';
@@ -84,6 +85,21 @@ export class ListMemosQuery {
   @IsString()
   @MaxLength(128)
   q?: string;
+
+  @ApiPropertyOptional({ type: 'integer', minimum: 1, maximum: 100, default: 20, description: 'Search page size' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
+
+  @ApiPropertyOptional({ type: 'integer', minimum: 0, default: 0, description: 'Search offset' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  offset?: number;
 
   @ApiPropertyOptional({
     type: 'string',
@@ -153,7 +169,13 @@ export class MemoController {
     @ValidatedQuery(ListMemosQuery) query: ListMemosQuery,
   ): Promise<MemoDto[]> {
     if (query.q?.trim()) {
-      return this.memoService.search(user.userId, query.q, parseFilters(query));
+      return this.memoService.search(
+        user.userId,
+        query.q,
+        parseFilters(query),
+        query.limit ?? 20,
+        query.offset ?? 0,
+      );
     }
     return this.memoService.list(
       user.userId,
