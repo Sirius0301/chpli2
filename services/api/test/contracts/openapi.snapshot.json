@@ -927,6 +927,29 @@
         "tags": [
           "notes"
         ]
+      },
+      "patch": {
+        "operationId": "NotesController_renameTag",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagCountDtoSchema"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rename a tag across all of the user's notes (N-02)",
+        "tags": [
+          "notes"
+        ]
       }
     },
     "/api/notes/categories": {
@@ -949,6 +972,29 @@
           }
         },
         "summary": "Category aggregate across all of the user's notes (filter sidebar candidates, N3)",
+        "tags": [
+          "notes"
+        ]
+      },
+      "patch": {
+        "operationId": "NotesController_renameCategory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagCountDtoSchema"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rename a category across all notes; merging is allowed (N-02)",
         "tags": [
           "notes"
         ]
@@ -1012,6 +1058,56 @@
           }
         },
         "summary": "Permanently delete every note in the recycle bin (N-01)",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/notes/tags/{tag}": {
+      "delete": {
+        "operationId": "NotesController_removeTag",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagCountDtoSchema"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove a tag from all of the user's notes (N-02)",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/notes/categories/{category}": {
+      "delete": {
+        "operationId": "NotesController_removeCategory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagCountDtoSchema"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove a category from all notes (sets them uncategorized, N-02)",
         "tags": [
           "notes"
         ]

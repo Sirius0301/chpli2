@@ -1278,3 +1278,61 @@
     flex-direction: column;
   }
 }
+
+/* -- Tag/category management rows (N-02) -------------------------------------- */
+
+.notes-taxonomy-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.notes-taxonomy-row__filter {
+  flex: 1;
+  min-width: 0;
+}
+
+.notes-taxonomy-row__actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.notes-taxonomy-row__action {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--chpli-muted);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.notes-taxonomy-row__action:hover {
+  background: var(--chpli-hover);
+  color: var(--chpli-primary);
+}
+
+.notes-taxonomy-row__action--confirm {
+  color: var(--chpli-danger);
+}
+
+.notes-taxonomy-row--editing {
+  padding: 2px 0;
+}
+
+.notes-taxonomy-row__input {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--chpli-primary);
+  border-radius: 4px;
+  background: var(--chpli-surface);
+  color: var(--chpli-text);
+  font: inherit;
+  font-size: var(--chpli-font-sm);
+}

@@ -57,6 +57,7 @@ import {
   NoteHomeCardDtoSchema,
   NoteSummaryDtoSchema,
   NoteVersionDtoSchema,
+  RenameTaxonomyBody,
   TagCountDtoSchema,
   TrashNoteDtoSchema,
   UpdateNoteBody,
@@ -221,6 +222,46 @@ export class NotesController {
   @ApiNoContentResponse({ description: 'Recycle bin emptied' })
   async emptyTrash(@CurrentUser() user: AuthPrincipal): Promise<void> {
     await this.notesService.emptyTrash(user.userId);
+  }
+
+  @Patch('tags')
+  @ApiOperation({ summary: "Rename a tag across all of the user's notes (N-02)" })
+  @ApiOkResponse({ type: [TagCountDtoSchema] })
+  renameTag(
+    @CurrentUser() user: AuthPrincipal,
+    @ValidatedBody(RenameTaxonomyBody) body: RenameTaxonomyBody,
+  ): Promise<TagCountDto[]> {
+    return this.notesService.renameTag(user.userId, body.from, body.to);
+  }
+
+  @Delete('tags/:tag')
+  @ApiOperation({ summary: "Remove a tag from all of the user's notes (N-02)" })
+  @ApiOkResponse({ type: [TagCountDtoSchema] })
+  removeTag(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('tag') tag: string,
+  ): Promise<TagCountDto[]> {
+    return this.notesService.removeTag(user.userId, tag);
+  }
+
+  @Patch('categories')
+  @ApiOperation({ summary: "Rename a category across all notes; merging is allowed (N-02)" })
+  @ApiOkResponse({ type: [TagCountDtoSchema] })
+  renameCategory(
+    @CurrentUser() user: AuthPrincipal,
+    @ValidatedBody(RenameTaxonomyBody) body: RenameTaxonomyBody,
+  ): Promise<TagCountDto[]> {
+    return this.notesService.renameCategory(user.userId, body.from, body.to);
+  }
+
+  @Delete('categories/:category')
+  @ApiOperation({ summary: "Remove a category from all notes (sets them uncategorized, N-02)" })
+  @ApiOkResponse({ type: [TagCountDtoSchema] })
+  removeCategory(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('category') category: string,
+  ): Promise<TagCountDto[]> {
+    return this.notesService.removeCategory(user.userId, category);
   }
 
   @Post()

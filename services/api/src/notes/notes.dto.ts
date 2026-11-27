@@ -134,6 +134,20 @@ export class UpdateNoteBody extends PublishFields {
   publishAt?: string | null;
 }
 
+export class RenameTaxonomyBody {
+  @ApiProperty({ type: 'string', maxLength: MEMO_TAG_MAX_LENGTH })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(MEMO_TAG_MAX_LENGTH)
+  from!: string;
+
+  @ApiProperty({ type: 'string', maxLength: MEMO_TAG_MAX_LENGTH })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(MEMO_TAG_MAX_LENGTH)
+  to!: string;
+}
+
 export class NoteDtoSchema {
   @ApiProperty({ type: 'string', format: 'uuid' })
   id!: string;

@@ -9,6 +9,8 @@ import {
   ApiError,
   createNote,
   deleteNote,
+  deleteNoteCategory,
+  deleteNoteTag,
   emptyTrash,
   getNote,
   listBacklinks,
@@ -17,6 +19,8 @@ import {
   listNotes,
   listTrashNotes,
   listVersions,
+  renameNoteCategory,
+  renameNoteTag,
   restoreTrashedNote,
   restoreVersion,
   updateNote,
@@ -158,6 +162,7 @@ export default function NotesApp() {
   const [publishing, setPublishing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [taxonomyError, setTaxonomyError] = useState<string | null>(null);
   /** Main-area mode: normal notes or the recycle bin (N-01). */
   const [view, setView] = useState<'home' | 'trash'>('home');
   const [trashNotes, setTrashNotes] = useState<TrashNoteDto[] | null>(null);
@@ -280,6 +285,89 @@ export default function NotesApp() {
       /* filters just won't persist */
     }
   }, []);
+
+  const taxonomyFailure = (error: unknown): never => {
+    setTaxonomyError(error instanceof ApiError ? error.errorCode : 'UNKNOWN');
+    throw error;
+  };
+
+  const handleRenameTag = async (from: string, to: string) => {
+    try {
+      const counts = await renameNoteTag(from, to);
+      setTagCounts(counts);
+      setTaxonomyError(null);
+      setDraft((current) => ({
+        ...current,
+        tags: [...new Set(current.tags.map((tag) => (tag === from ? to : tag)))],
+      }));
+      if (filters.tags.includes(from)) {
+        setFilters({
+          ...filters,
+          tags: [...new Set(filters.tags.map((tag) => (tag === from ? to : tag)))],
+        });
+      }
+      await Promise.all([refreshAllNotes(), reload(), refreshTrash()]);
+    } catch (error) {
+      taxonomyFailure(error);
+    }
+  };
+
+  const handleDeleteTag = async (tag: string) => {
+    try {
+      const counts = await deleteNoteTag(tag);
+      setTagCounts(counts);
+      setTaxonomyError(null);
+      setDraft((current) => ({ ...current, tags: current.tags.filter((t) => t !== tag) }));
+      if (filters.tags.includes(tag)) {
+        setFilters({ ...filters, tags: filters.tags.filter((t) => t !== tag) });
+      }
+      await Promise.all([refreshAllNotes(), reload(), refreshTrash()]);
+    } catch (error) {
+      taxonomyFailure(error);
+    }
+  };
+
+  const handleRenameCategory = async (from: string, to: string) => {
+    try {
+      const counts = await renameNoteCategory(from, to);
+      setCategoryCounts(counts);
+      setTaxonomyError(null);
+      setDraft((current) => ({
+        ...current,
+        category: current.category === from ? to : current.category,
+      }));
+      if (filters.categories.includes(from)) {
+        setFilters({
+          ...filters,
+          categories: [...new Set(filters.categories.map((c) => (c === from ? to : c)))],
+        });
+      }
+      await Promise.all([refreshAllNotes(), reload(), refreshTrash()]);
+    } catch (error) {
+      taxonomyFailure(error);
+    }
+  };
+
+  const handleDeleteCategory = async (category: string) => {
+    try {
+      const counts = await deleteNoteCategory(category);
+      setCategoryCounts(counts);
+      setTaxonomyError(null);
+      setDraft((current) => ({
+        ...current,
+        category: current.category === category ? null : current.category,
+      }));
+      if (filters.categories.includes(category)) {
+        setFilters({
+          ...filters,
+          categories: filters.categories.filter((c) => c !== category),
+        });
+      }
+      await Promise.all([refreshAllNotes(), reload(), refreshTrash()]);
+    } catch (error) {
+      taxonomyFailure(error);
+    }
+  };
 
   // 所有写操作串行化：防抖自动保存与发布按钮的 PATCH 并发同版本会 409，
   // 重负载下表现为"保存/定时发布静默失败"（e2e 全套确定性复现）。
@@ -636,6 +724,10 @@ export default function NotesApp() {
           categories={categoryCounts}
           filters={filters}
           onFiltersChange={setFilters}
+          onRenameTag={handleRenameTag}
+          onDeleteTag={handleDeleteTag}
+          onRenameCategory={handleRenameCategory}
+          onDeleteCategory={handleDeleteCategory}
           onCreate={() => void handleCreate()}
           trashCount={trashNotes?.length ?? 0}
           trashActive={view === 'trash'}

@@ -55,6 +55,13 @@ test('tabs, toolbar transforms, TOC and autosave status label', async ({ page })
   await expect(source).toHaveValue('| 列1 | 列2 |\n| --- | --- |\n|  |  |\n');
 
   // TOC collects the document headings.
+  // After the table transform the rAF selection restore can still be in
+  // flight; clear explicitly before filling to avoid a known fill/selection
+  // race (harness trap #15).
+  await source.click();
+  await source.press('ControlOrMeta+a');
+  await source.press('Delete');
+  await expect(source).toHaveValue('');
   await source.fill('# Part one\n\ntext\n\n## Sub section\n');
   await expect(source).toHaveValue('# Part one\n\ntext\n\n## Sub section\n');
   await page.getByRole('button', { name: 'Table of contents' }).click();

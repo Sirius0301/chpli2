@@ -175,6 +175,94 @@ export class NotesService {
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
   }
 
+  /** Renames a tag across all of the user's notes (including trash). */
+  async renameTag(userId: string, from: string, to: string): Promise<TagCountDto[]> {
+    const source = from.trim();
+    const target = to.trim();
+    if (!source || !target || source.length > MEMO_TAG_MAX_LENGTH || target.length > MEMO_TAG_MAX_LENGTH) {
+      throw unprocessableException(
+        ERROR_CODES.VALIDATION_ERROR,
+        `tags must be 1..${MEMO_TAG_MAX_LENGTH} characters`,
+      );
+    }
+    if (source === target) return this.tagCounts(userId);
+    const rows = await this.prisma.note.findMany({
+      where: { userId, tags: { has: source } },
+      select: { id: true, tags: true },
+    });
+    if (rows.length) {
+      await this.prisma.$transaction(
+        rows.map((row) =>
+          this.prisma.note.update({
+            where: { id: row.id },
+            data: { tags: [...new Set(row.tags.map((tag) => (tag === source ? target : tag)))] },
+          }),
+        ),
+      );
+    }
+    return this.tagCounts(userId);
+  }
+
+  /** Removes a tag from all of the user's notes (including trash). */
+  async removeTag(userId: string, tag: string): Promise<TagCountDto[]> {
+    const source = tag.trim();
+    if (!source || source.length > MEMO_TAG_MAX_LENGTH) {
+      throw unprocessableException(
+        ERROR_CODES.VALIDATION_ERROR,
+        `tag must be 1..${MEMO_TAG_MAX_LENGTH} characters`,
+      );
+    }
+    const rows = await this.prisma.note.findMany({
+      where: { userId, tags: { has: source } },
+      select: { id: true, tags: true },
+    });
+    if (rows.length) {
+      await this.prisma.$transaction(
+        rows.map((row) =>
+          this.prisma.note.update({
+            where: { id: row.id },
+            data: { tags: row.tags.filter((existing) => existing !== source) },
+          }),
+        ),
+      );
+    }
+    return this.tagCounts(userId);
+  }
+
+  /** Renames a category across all notes; merging into an existing one is allowed. */
+  async renameCategory(userId: string, from: string, to: string): Promise<TagCountDto[]> {
+    const source = from.trim();
+    const target = to.trim();
+    if (!source || !target || source.length > NOTE_CATEGORY_MAX_LENGTH || target.length > NOTE_CATEGORY_MAX_LENGTH) {
+      throw unprocessableException(
+        ERROR_CODES.VALIDATION_ERROR,
+        `categories must be 1..${NOTE_CATEGORY_MAX_LENGTH} characters`,
+      );
+    }
+    if (source === target) return this.categoryCounts(userId);
+    await this.prisma.note.updateMany({
+      where: { userId, category: source },
+      data: { category: target },
+    });
+    return this.categoryCounts(userId);
+  }
+
+  /** Removes a category from all notes, leaving them uncategorized. */
+  async removeCategory(userId: string, category: string): Promise<TagCountDto[]> {
+    const source = category.trim();
+    if (!source || source.length > NOTE_CATEGORY_MAX_LENGTH) {
+      throw unprocessableException(
+        ERROR_CODES.VALIDATION_ERROR,
+        `category must be 1..${NOTE_CATEGORY_MAX_LENGTH} characters`,
+      );
+    }
+    await this.prisma.note.updateMany({
+      where: { userId, category: source },
+      data: { category: null },
+    });
+    return this.categoryCounts(userId);
+  }
+
   /**
    * Home-page cards (N3 首页展示): published notes flagged showOnHome,
    * pinned first then newest publishedAt; excerpt falls back to the body

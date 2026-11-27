@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button, FilterRow } from '@chpli2/ui';
+import NotesManageableFilterRow from './NotesManageableFilterRow';
 import type { NotePriority, NotePublishStatus, TagCountDto } from '@chpli2/shared';
 import { MEMO_PRIORITIES } from '@chpli2/shared';
 
@@ -20,6 +21,10 @@ interface NoteFiltersProps {
   categories: TagCountDto[];
   filters: NoteFiltersState;
   onChange: (filters: NoteFiltersState) => void;
+  onRenameTag: (from: string, to: string) => Promise<void>;
+  onDeleteTag: (tag: string) => Promise<void>;
+  onRenameCategory: (from: string, to: string) => Promise<void>;
+  onDeleteCategory: (category: string) => Promise<void>;
 }
 
 function toggle<T extends string>(list: T[], value: T): T[] {
@@ -31,7 +36,16 @@ function toggle<T extends string>(list: T[], value: T): T[] {
  * priorities (OR), dimensions ANDed together (Memo M2 pattern, N3 adds the
  * last two dimensions).
  */
-export default function NoteFilters({ tags, categories, filters, onChange }: NoteFiltersProps) {
+export default function NoteFilters({
+  tags,
+  categories,
+  filters,
+  onChange,
+  onRenameTag,
+  onDeleteTag,
+  onRenameCategory,
+  onDeleteCategory,
+}: NoteFiltersProps) {
   const { t } = useTranslation();
 
   const active =
@@ -47,12 +61,15 @@ export default function NoteFilters({ tags, categories, filters, onChange }: Not
         <p className="notes-filters__empty">{t('notes.filter.noTags')}</p>
       ) : (
         tags.map(({ tag, count }) => (
-          <FilterRow
+          <NotesManageableFilterRow
             key={tag}
+            kind="tag"
+            value={tag}
+            count={count}
             checked={filters.tags.includes(tag)}
             onToggle={() => onChange({ ...filters, tags: toggle(filters.tags, tag) })}
-            label={tag}
-            count={count}
+            onRename={onRenameTag}
+            onDelete={onDeleteTag}
           />
         ))
       )}
@@ -62,12 +79,15 @@ export default function NoteFilters({ tags, categories, filters, onChange }: Not
         <p className="notes-filters__empty">{t('notes.filter.noCategories')}</p>
       ) : (
         categories.map(({ tag, count }) => (
-          <FilterRow
+          <NotesManageableFilterRow
             key={tag}
+            kind="category"
+            value={tag}
+            count={count}
             checked={filters.categories.includes(tag)}
             onToggle={() => onChange({ ...filters, categories: toggle(filters.categories, tag) })}
-            label={tag}
-            count={count}
+            onRename={onRenameCategory}
+            onDelete={onDeleteCategory}
           />
         ))
       )}

@@ -100,6 +100,24 @@ export function listNoteCategories(): Promise<TagCountDto[]> {
   return request('/api/notes/categories');
 }
 
+// -- Tag/category management (N-02) -------------------------------------------
+
+export function renameNoteTag(from: string, to: string): Promise<TagCountDto[]> {
+  return request('/api/notes/tags', json('PATCH', { from, to }));
+}
+
+export function deleteNoteTag(tag: string): Promise<TagCountDto[]> {
+  return request(`/api/notes/tags/${encodeURIComponent(tag)}`, { method: 'DELETE' });
+}
+
+export function renameNoteCategory(from: string, to: string): Promise<TagCountDto[]> {
+  return request('/api/notes/categories', json('PATCH', { from, to }));
+}
+
+export function deleteNoteCategory(category: string): Promise<TagCountDto[]> {
+  return request(`/api/notes/categories/${encodeURIComponent(category)}`, { method: 'DELETE' });
+}
+
 export function createNote(body: CreateNoteDto): Promise<NoteDto> {
   return request('/api/notes', json('POST', body));
 }

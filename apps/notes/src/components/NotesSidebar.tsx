@@ -10,6 +10,10 @@ export interface NotesSidebarProps {
   categories: TagCountDto[];
   filters: NoteFiltersState;
   onFiltersChange: (filters: NoteFiltersState) => void;
+  onRenameTag: (from: string, to: string) => Promise<void>;
+  onDeleteTag: (tag: string) => Promise<void>;
+  onRenameCategory: (from: string, to: string) => Promise<void>;
+  onDeleteCategory: (category: string) => Promise<void>;
   onCreate: () => void;
   trashCount: number;
   trashActive: boolean;
@@ -27,6 +31,10 @@ export default function NotesSidebar({
   categories,
   filters,
   onFiltersChange,
+  onRenameTag,
+  onDeleteTag,
+  onRenameCategory,
+  onDeleteCategory,
   onCreate,
   trashCount,
   trashActive,
@@ -55,6 +63,10 @@ export default function NotesSidebar({
         categories={categories}
         filters={filters}
         onChange={onFiltersChange}
+        onRenameTag={onRenameTag}
+        onDeleteTag={onDeleteTag}
+        onRenameCategory={onRenameCategory}
+        onDeleteCategory={onDeleteCategory}
       />
       <Button
         block
