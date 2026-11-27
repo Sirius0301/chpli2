@@ -34,6 +34,7 @@ import DayNotes from './components/DayNotes';
 import MonthView from './components/MonthView';
 import WeekView, { DayView } from './components/WeekView';
 import DetailPanel, { type DetailPanelHandle, type MemoFormValues } from './components/DetailPanel';
+import MemoTagModal from './components/MemoTagModal';
 import MemoSearchResults from './components/MemoSearchResults';
 
 /** View-mode preference persistence (M1 D5). */
@@ -162,6 +163,7 @@ export default function CalendarApp() {
   const [panelDirty, setPanelDirty] = useState(false);
   const [pendingOpen, setPendingOpen] = useState<{ run: () => void } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [tagEdit, setTagEdit] = useState<string | null>(null);
 
   useEffect(() => {
     if (!toast) return;
@@ -764,8 +766,7 @@ export default function CalendarApp() {
               onOpenDue={openDueInstance}
               notifySupport={notifySupport}
               onEnableNotify={enableNotify}
-              onRenameTag={handleRenameTag}
-              onDeleteTag={handleDeleteTag}
+              onEditTag={setTagEdit}
             />
           ) : undefined
         }
@@ -864,6 +865,15 @@ export default function CalendarApp() {
         >
           <p>{t('memo.unsavedMessage')}</p>
         </Modal>
+      )}
+
+      {tagEdit && (
+        <MemoTagModal
+          tag={tagEdit}
+          onClose={() => setTagEdit(null)}
+          onSave={handleRenameTag}
+          onDelete={() => handleDeleteTag(tagEdit)}
+        />
       )}
 
       {toast && (

@@ -15,8 +15,9 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 - `memo-search.spec.ts`（M-01）：标题/备注/标签全局搜索、已完成弱化、结果跳转与清除；Memo 搜索 `limit/offset` 加载更多。
 - `memo-jump-date.spec.ts`（M-04）：工具栏日期选择器跳转、保留视图；桌面/390px toolbar 不溢出与标题/日期/tabs 几何回归；窄屏默认全宽日历、筛选栏按需展开。
 - `notes-taxonomy.spec.ts`（N-02）：标签/分类整行打开 Modal 编辑/合并/删除、草稿/筛选同步，以及侧栏分区滚动/无横向溢出。
+- `memo-bugfix.spec.ts`（Memo 标签追加）：Memo 标签行点击打开统一 Modal，重命名/删除。
 - `notes-n2.spec.ts`（N-03 追加）：全量搜索时标题/摘要/命中标签的 `<mark>` 高亮。
-- `notes-n3.spec.ts`（分页追加）：NotesHome `/api/notes/page` 首屏 20 条 + 滚动/按钮继续加载。
+- `notes-n3.spec.ts`（分页/卡片追加）：NotesHome `/api/notes/page` 首屏 20 条 + 滚动/按钮继续加载；卡片/列表标题、摘要、日期、分类、标签。
 
 单规格文件 `trip-calendar.spec.ts`：
 

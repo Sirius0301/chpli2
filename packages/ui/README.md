@@ -39,6 +39,7 @@ import '@chpli2/ui/tokens.css'; // 每个应用入口 import 一次
 | `Field` | label + control + hint/error | 控件放在 label 内以保留隐式关联；hint/error 在 label 外，避免污染 accessible name |
 | `TagInput` | 标签/分类胶囊输入 | Enter/逗号添加、Backspace 删除、blur 提交；上限/超长通过 `onError` 交给 app 翻译 |
 | `FilterRow` | 侧栏 checkbox 筛选行 | checkbox + label + 可选 count；语义色 class 由 app 传入 |
+| `EditNameModal` | 标签/分类重命名与删除弹窗 | 名称必填、保存/删除/关闭；删除二次确认；所有文案由 app 传入 |
 | `ResizeHandle` | 侧栏/抽屉宽度拖拽 | 指针拖拽 + 方向键；受控宽度；`role=separator` 与 aria 值 |
 | `Tooltip` / `OverflowTooltip` | 截断标题/tag 的完整文本 | Portal 到 body，不被抽屉 overflow 裁剪；hover/focus；仅在文本溢出时显示 |
 | `useStoredWidth` | 记住用户拖拽宽度 | 带 min/max clamp 的 localStorage hook；200ms 防抖，组件本身不写 storage |
@@ -46,7 +47,7 @@ import '@chpli2/ui/tokens.css'; // 每个应用入口 import 一次
 | `Alert` / `Loading` | 统一错误/提示与加载态 | `Alert` 支持 action；危险/警告使用 `role=alert` |
 
 ```tsx
-import { Workspace, SidePanel, Field, TagInput, Tabs, Alert } from '@chpli2/ui';
+import { Workspace, SidePanel, Field, TagInput, Tabs, Alert, EditNameModal } from '@chpli2/ui';
 ```
 
 边界：`Workspace` 是 Remote 工作区，不是 Host 的全局 `AppShell`；业务卡片

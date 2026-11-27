@@ -114,17 +114,21 @@ test('sidebar tag rename/delete and header totals', async ({ page }) => {
   // Both memos are due today -> due total shows 2.
   await expect(sidebar.getByTestId('due-total')).toHaveText('2');
 
-  // Rename alpha -> gamma across all memos.
-  await sidebar.getByRole('button', { name: 'Rename tag alpha' }).click();
-  await sidebar.getByRole('textbox', { name: 'Rename tag alpha' }).fill('gamma');
-  await sidebar.getByRole('textbox', { name: 'Rename tag alpha' }).press('Enter');
-  await expect(sidebar.locator('.memo-sidebar__row[data-tag="gamma"]')).toBeVisible();
-  await expect(sidebar.locator('.memo-sidebar__row[data-tag="alpha"]')).toHaveCount(0);
+  // Rename alpha -> gamma across all memos via the row modal.
+  await sidebar.locator('[data-tag="alpha"]').getByText('alpha').click();
+  const tagDialog = page.getByRole('dialog', { name: 'Edit tag' });
+  await tagDialog.getByRole('textbox', { name: 'Name' }).fill('gamma');
+  await tagDialog.getByRole('button', { name: 'Save' }).click();
+  await expect(tagDialog).toHaveCount(0);
+  await expect(sidebar.locator('[data-tag="gamma"]')).toBeVisible();
+  await expect(sidebar.locator('[data-tag="alpha"]')).toHaveCount(0);
 
-  // Delete beta (two-click confirm).
-  await sidebar.getByRole('button', { name: 'Delete tag beta' }).click();
-  await sidebar.getByRole('button', { name: 'Delete tag beta' }).click();
-  await expect(sidebar.locator('.memo-sidebar__row[data-tag="beta"]')).toHaveCount(0);
+  // Delete beta via the same modal (two-click confirm).
+  await sidebar.locator('[data-tag="beta"]').getByText('beta').click();
+  const deleteDialog = page.getByRole('dialog', { name: 'Edit tag' });
+  await deleteDialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await deleteDialog.getByRole('button', { name: 'Confirm delete?' }).click();
+  await expect(sidebar.locator('[data-tag="beta"]')).toHaveCount(0);
   await expect(sidebar.getByTestId('tag-total')).toHaveText('1');
 
   // The rename reached the memos themselves.

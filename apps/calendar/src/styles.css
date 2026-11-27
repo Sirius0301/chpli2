@@ -171,20 +171,20 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 14px;
-}
-
-label.memo-sidebar__row {
-  cursor: pointer;
-}
-
-.memo-sidebar__row-main {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1;
   min-width: 0;
+  padding: 1px 2px;
+  border-radius: 4px;
+  font-size: 14px;
   cursor: pointer;
+}
+
+.memo-sidebar__row:hover {
+  background: var(--chpli-hover);
+}
+
+.memo-sidebar__row-check {
+  display: inline-flex;
+  flex-shrink: 0;
 }
 
 .memo-sidebar__tag-action {
@@ -202,24 +202,6 @@ label.memo-sidebar__row {
 .memo-sidebar__tag-action:hover {
   background: var(--chpli-hover);
   color: var(--chpli-text);
-}
-
-.memo-sidebar__tag-action--confirm {
-  color: var(--chpli-danger);
-  font-size: 14px;
-}
-
-.memo-sidebar__edit-input {
-  flex: 1;
-  min-width: 0;
-  font: inherit;
-  font-size: 14px;
-  padding: 2px 6px;
-  border: 1px solid var(--chpli-primary);
-  border-radius: var(--chpli-radius);
-  background: var(--chpli-surface);
-  color: var(--chpli-text);
-  outline: none;
 }
 
 .memo-sidebar__label {

@@ -15,6 +15,7 @@ export { ResizeHandle, type ResizeHandleProps } from './layout/ResizeHandle';
 export { Field, type FieldProps } from './form/Field';
 export { TagInput, type TagInputProps, type TagInputError } from './form/TagInput';
 export { FilterRow, type FilterRowProps } from './form/FilterRow';
+export { EditNameModal, type EditNameModalProps } from './form/EditNameModal';
 
 // Hooks
 export { useStoredWidth, type StoredWidth, type StoredWidthOptions } from './hooks/useStoredWidth';

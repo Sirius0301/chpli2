@@ -163,7 +163,7 @@ describe('Notes app (N1)', () => {
       onList: (url) => seen.push(url),
     });
     render(<App />);
-    await waitFor(() => expect(screen.getByText('work')).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'work 2' })).toBeTruthy());
     fireEvent.click(screen.getByRole('checkbox', { name: 'work 2' }));
     await waitFor(() => expect(seen.some((u) => u.includes('tags=work'))).toBe(true));
     fireEvent.click(screen.getByText('高'));
@@ -190,6 +190,36 @@ describe('Notes app (N1)', () => {
         true,
       ),
     );
+  });
+
+  it('card mode shows title, excerpt, category, tags and updated date', async () => {
+    stubFetch({
+      notes: [
+        noteDto({
+          id: 'card-details',
+          title: 'Card details',
+          body: 'A short summary for the card',
+          category: '技术',
+          tags: ['alpha', 'beta'],
+          updatedAt: '2026-11-12T10:00:00.000Z',
+        }),
+      ],
+    });
+    render(<App />);
+    const card = await waitFor(() => noteCard('Card details'));
+    expect(within(card).getByText('A short summary for the card')).toBeTruthy();
+    expect(within(card).getByText('技术')).toBeTruthy();
+    expect(within(card).getByText('alpha')).toBeTruthy();
+    expect(within(card).getByText('beta')).toBeTruthy();
+    expect(within(card).getByTitle(/更新于/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: '列表' }));
+    const row = await waitFor(() => noteCard('Card details'));
+    expect(within(row).getByText('A short summary for the card')).toBeTruthy();
+    expect(within(row).getByText('技术')).toBeTruthy();
+    expect(within(row).getByText('alpha')).toBeTruthy();
+    expect(within(row).getByText('beta')).toBeTruthy();
+    expect(within(row).getByTitle(/更新于/)).toBeTruthy();
   });
 
   it('shows the conflict state on a 409 (E78)', async () => {

@@ -122,10 +122,11 @@ export default function NotesHome({
     return <p className="notes-home__empty">{t('notes.home.noMatch')}</p>;
   }
 
-  const meta = (note: NoteDto) => {
-    const matchedTags = searchQuery
-      ? note.tags.filter((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()))
-      : [];
+  const meta = (note: NoteDto, includeMatchedTags = true) => {
+    const matchedTags =
+      includeMatchedTags && searchQuery
+        ? note.tags.filter((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()))
+        : [];
     return (
       <span className="notes-home__card-meta">
         {note.category && <span className="notes-home__chip">{note.category}</span>}
@@ -139,10 +140,16 @@ export default function NotesHome({
             {t(`notes.filter.status.${note.publishStatus}`)}
           </span>
         )}
-        <time>
-          {new Date(note.updatedAt).toLocaleString(i18n.language, {
-            month: 'short',
-            day: 'numeric',
+        <time
+          title={t('notes.home.updatedAt', {
+            when: new Date(note.updatedAt).toLocaleString(i18n.language, {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }),
+          })}
+        >
+          {new Date(note.updatedAt).toLocaleDateString(i18n.language, {
+            dateStyle: 'medium',
           })}
         </time>
       </span>
@@ -157,16 +164,44 @@ export default function NotesHome({
       <span className="notes-home__card-excerpt">
         <SearchHighlight text={searchSnippet(note.body, searchQuery, 100) || '—'} query={searchQuery} />
       </span>
-      {meta(note)}
+      {note.tags.length > 0 && (
+        <span className="notes-home__card-tags">
+          {note.tags.map((tag) => (
+            <span key={tag} className="notes-home__tag">
+              <SearchHighlight text={tag} query={searchQuery} />
+            </span>
+          ))}
+        </span>
+      )}
+      {meta(note, false)}
     </button>
   );
 
   const row = (note: NoteDto) => (
     <button type="button" key={note.id} className="notes-home__row-item" onClick={() => onOpen(note)}>
-      <OverflowTooltip text={note.title} className="notes-home__card-title">
-        <SearchHighlight text={note.title} query={searchQuery} />
-      </OverflowTooltip>
-      {meta(note)}
+      <span className="notes-home__row-main">
+        <span className="notes-home__row-title">
+          <OverflowTooltip text={note.title} className="notes-home__card-title">
+            <SearchHighlight text={note.title} query={searchQuery} />
+          </OverflowTooltip>
+        </span>
+        <span className="notes-home__row-excerpt">
+          <SearchHighlight
+            text={searchSnippet(note.body, searchQuery, 160) || '—'}
+            query={searchQuery}
+          />
+        </span>
+        {note.tags.length > 0 && (
+          <span className="notes-home__row-tags">
+            {note.tags.map((tag) => (
+              <span key={tag} className="notes-home__tag">
+                <SearchHighlight text={tag} query={searchQuery} />
+              </span>
+            ))}
+          </span>
+        )}
+      </span>
+      {meta(note, false)}
     </button>
   );
 

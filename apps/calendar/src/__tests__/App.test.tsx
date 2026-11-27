@@ -199,7 +199,7 @@ describe('Memo app (M1)', () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText('work')).toBeTruthy());
 
-    fireEvent.click(screen.getByText('work'));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'work 2' }));
     await waitFor(() =>
       expect(seen.some((u) => u.includes('tags=work'))).toBe(true),
     );

@@ -26,115 +26,49 @@ interface SidebarProps {
   onOpenDue: (instance: DisplayMemoInstance) => void;
   notifySupport: NotificationSupport;
   onEnableNotify: () => void;
-  /** Renames a tag across all memos (sidebar tag management). */
-  onRenameTag: (from: string, to: string) => Promise<void>;
-  /** Removes a tag from all memos. */
-  onDeleteTag: (tag: string) => Promise<void>;
+  /** Opens the tag edit modal (rename/delete). */
+  onEditTag: (tag: string) => void;
 }
 
-/** One tag row: filter checkbox + inline rename + two-click delete. */
+/** One tag row: checkbox filters; clicking the row opens the edit modal. */
 function TagRow({
   tag,
   count,
   checked,
   onToggle,
-  onRename,
-  onDelete,
+  onEdit,
 }: {
   tag: string;
   count: number;
   checked: boolean;
   onToggle: () => void;
-  onRename: (to: string) => Promise<void>;
-  onDelete: () => Promise<void>;
+  onEdit: () => void;
 }) {
   const { t } = useTranslation();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(tag);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  const submitRename = async () => {
-    const next = draft.trim();
-    setEditing(false);
-    if (!next || next === tag || next.length > MEMO_TAG_MAX_LENGTH) return;
-    setBusy(true);
-    try {
-      await onRename(next);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!confirmingDelete) {
-      setConfirmingDelete(true);
-      return;
-    }
-    setConfirmingDelete(false);
-    setBusy(true);
-    try {
-      await onDelete();
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (editing) {
-    return (
-      <div className="memo-sidebar__row memo-sidebar__row--editing">
-        <input
-          type="text"
-          className="memo-sidebar__edit-input"
-          value={draft}
-          maxLength={MEMO_TAG_MAX_LENGTH}
-          autoFocus
-          aria-label={t('memo.tagRename', { tag })}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') void submitRename();
-            if (event.key === 'Escape') setEditing(false);
-          }}
-          onBlur={() => void submitRename()}
-        />
-      </div>
-    );
-  }
 
   return (
-    <div className="memo-sidebar__row" data-tag={tag}>
-      <label className="memo-sidebar__row-main">
-        <input type="checkbox" checked={checked} onChange={onToggle} disabled={busy} />
-        <OverflowTooltip text={tag} className="memo-sidebar__label" />
-        <span className="memo-sidebar__count">{count}</span>
-      </label>
+    <div className="memo-sidebar__row" data-tag={tag} onClick={onEdit}>
+      <span className="memo-sidebar__row-check" onClick={(event) => event.stopPropagation()}>
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={onToggle}
+          aria-label={`${tag} ${count}`}
+        />
+      </span>
+      <OverflowTooltip text={tag} className="memo-sidebar__label" />
+      <span className="memo-sidebar__count">{count}</span>
       <button
         type="button"
         className="memo-sidebar__tag-action"
-        title={t('memo.tagRename', { tag })}
-        aria-label={t('memo.tagRename', { tag })}
-        disabled={busy}
-        onClick={() => {
-          setDraft(tag);
-          setEditing(true);
+        title={t('memo.tagEdit', { tag })}
+        aria-label={t('memo.tagEdit', { tag })}
+        onClick={(event) => {
+          event.stopPropagation();
+          onEdit();
         }}
       >
         ✎
-      </button>
-      <button
-        type="button"
-        className={
-          confirmingDelete
-            ? 'memo-sidebar__tag-action memo-sidebar__tag-action--confirm'
-            : 'memo-sidebar__tag-action'
-        }
-        title={confirmingDelete ? t('memo.tagDeleteConfirm') : t('memo.tagDelete', { tag })}
-        aria-label={t('memo.tagDelete', { tag })}
-        disabled={busy}
-        onClick={() => void handleDelete()}
-        onBlur={() => setConfirmingDelete(false)}
-      >
-        {confirmingDelete ? t('memo.tagDeleteConfirm') : '×'}
       </button>
     </div>
   );
@@ -151,8 +85,7 @@ export default function Sidebar({
   onOpenDue,
   notifySupport,
   onEnableNotify,
-  onRenameTag,
-  onDeleteTag,
+  onEditTag,
 }: SidebarProps) {
   const { t } = useTranslation();
 
@@ -244,8 +177,7 @@ export default function Sidebar({
                 count={count}
                 checked={filters.tags.includes(tag)}
                 onToggle={() => toggleTag(tag)}
-                onRename={(to) => onRenameTag(tag, to)}
-                onDelete={() => onDeleteTag(tag)}
+                onEdit={() => onEditTag(tag)}
               />
             ))
           )}
