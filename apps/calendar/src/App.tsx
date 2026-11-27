@@ -437,6 +437,21 @@ export default function CalendarApp() {
 
   const goToday = () => setAnchor(new Date());
 
+  const jumpToDate = useCallback(
+    (key: string) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+      guardDirty(() => {
+        setAnchor(dateFromKey(key));
+        setPanel(null);
+        setSearchInput('');
+        setSearchQuery('');
+        setSearchResults(null);
+        setSearchError(null);
+      });
+    },
+    [guardDirty],
+  );
+
   useEffect(() => {
     try {
       localStorage.setItem(ANCHOR_STORAGE_KEY, dayKey(anchor));
@@ -671,7 +686,15 @@ export default function CalendarApp() {
         className="cal-app"
         testId="calendar-app"
         toolbar={
-          <Toolbar title={title} view={view} onViewChange={setView} onNavigate={navigate} onToday={goToday} />
+          <Toolbar
+            title={title}
+            view={view}
+            anchorKey={dayKey(anchor)}
+            onViewChange={setView}
+            onJumpDate={jumpToDate}
+            onNavigate={navigate}
+            onToday={goToday}
+          />
         }
         banner={
           loadError ? (

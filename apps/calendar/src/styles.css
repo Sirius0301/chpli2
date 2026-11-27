@@ -24,6 +24,14 @@
   font-size: 18px;
 }
 
+.cal-toolbar__date {
+  flex: 0 0 auto;
+  width: 140px;
+  height: 28px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
 @media (max-width: 720px) {
   .cal-toolbar {
     flex-wrap: wrap;
@@ -45,6 +53,12 @@
     flex: 1 1 100%;
     font-size: 16px;
     line-height: 1.25;
+  }
+
+  .cal-toolbar__date {
+    order: 4;
+    flex: 1 1 100%;
+    width: 100%;
   }
 }
 
