@@ -49,11 +49,13 @@ ${base_prompt}
 17. **e2e 私有 class 会绑定实现**：新 spec 禁止 `locator('.foo')`；存量由 `e2e/legacy-class-selectors.json` 基线守护，`pnpm check:e2e-selectors` 数量只能下降。改布局/组件时优先补 `data-testid` 或 role 定位。
 18. **MF 下全局 CSS 会互相覆盖**：app 不要新增 `.loading`/`.field` 这类通用全局类；通用样式进 `@chpli2/ui` 的 CSS Modules，app 级选择器加根作用域前缀。
 
+19. **共享控件的 `width:100%` 会压垮宿主工具栏**：M-04 的日期输入复用了 `@chpli2/ui` `Input`，其 CSS Modules `.control { width:100% }` 与 app 的 `.cal-toolbar__date { width:140px }` 同特异性，实际载入顺序让前者胜出——日期输入扩到 1140px，标题被挤成竖排、视图 tabs 0 宽。共享控件必须用更高特异性/包装容器锁定尺寸；**E2E 全绿不等于布局正确**：本轮测试只断言了 tab 选中态和标题文本，没有断言几何。UI 变更必须补 toolbar `scrollWidth`、标题/日期/tabs 的 bounding box 断言，并在桌面与窄屏实际看截图；窄屏还要检查主内容可用宽度（390px 下 200px 筛选栏会把日历压到 158px，默认收起、按需展开）。
+
 ## 完成门槛
 
 1. 按变更类型执行 `DELIVERY_CHECKLIST.md` 对应的最小验证矩阵（新 Feature / Bug 修复 / Review 重构），全部通过才可交付。
 2. 一键回归：`pnpm verify:test`（独立 `chpli2_test`；含 selector/i18n/typecheck/全部单测/集成/契约）。e2e 用 `pnpm test:e2e:test`（隔离库，端口与 dev/e2e 互斥，不要并行）。
-3. 对 UI 变更按 `AGENTS.md` 的 UI 复用规则执行，并验证真实交互、异常状态、响应式布局和三语言影响；浏览器里实际看一眼，不只看测试。
+3. 对 UI 变更按 `AGENTS.md` 的 UI 复用规则执行，并验证真实交互、异常状态、响应式布局和三语言影响；工具栏/头部变更必须补 bounding box 或 `scrollWidth` 断言（陷阱 #19），并在桌面与窄屏实际看截图，不只看 aria/文本断言。
 4. 对数据库变更验证迁移、既有数据兼容和必要的回滚路径。
 5. 对跨模块流程验证重复消息、失败恢复和来源追踪。
 6. 检查最终 diff：无调试输出、密钥、临时文件或无关格式化；注释/文档描述与代码行为一致（过期的行为描述视同 bug）；Clean Code 优化已按切片登记到 `how-to-write-clean-code.md`。

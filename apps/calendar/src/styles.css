@@ -11,25 +11,48 @@
   gap: 16px;
   padding: 10px 16px;
   border-bottom: 1px solid var(--chpli-border-secondary);
+  min-width: 0;
 }
 
 .cal-toolbar__nav {
   display: flex;
+  flex-shrink: 0;
   gap: 4px;
+}
+
+.cal-toolbar__filters {
+  display: none;
+}
+
+.cal-toolbar__period {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
 }
 
 .cal-toolbar__title {
   flex: 1;
+  min-width: 0;
   margin: 0;
   font-size: 18px;
 }
 
-.cal-toolbar__date {
-  flex: 0 0 auto;
+/* The shared Input sets width:100%; this selector must win so the date
+   control stays compact and cannot push the title/tabs out of the toolbar. */
+.cal-toolbar .cal-toolbar__date {
+  flex: 0 0 140px;
   width: 140px;
+  min-width: 0;
   height: 28px;
   padding: 2px 6px;
   font-size: 12px;
+  box-sizing: border-box;
+}
+
+.cal-toolbar__views {
+  flex-shrink: 0;
 }
 
 @media (max-width: 720px) {
@@ -43,22 +66,28 @@
     order: 1;
   }
 
+  .cal-toolbar__filters {
+    display: inline-flex;
+  }
+
   .cal-toolbar__views {
     order: 2;
     margin-left: auto;
   }
 
-  .cal-toolbar__title {
+  .cal-toolbar__period {
     order: 3;
     flex: 1 1 100%;
+  }
+
+  .cal-toolbar__title {
     font-size: 16px;
     line-height: 1.25;
   }
 
-  .cal-toolbar__date {
-    order: 4;
-    flex: 1 1 100%;
-    width: 100%;
+  .cal-toolbar .cal-toolbar__date {
+    flex: 0 0 132px;
+    width: 132px;
   }
 }
 
@@ -70,6 +99,11 @@
 
   .cal-toolbar__title {
     font-size: 15px;
+  }
+
+  .cal-toolbar .cal-toolbar__date {
+    flex-basis: 120px;
+    width: 120px;
   }
 }
 

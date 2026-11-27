@@ -13,7 +13,7 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 - `notes-trash.spec.ts`（2026-11-27）：Notes 回收站入口、恢复、清空二次确认与永久删除。
 - `memo-m4.spec.ts`（M-03 追加）：通知点击直达实例，以及 Calendar 未挂载时从其他模块返回并打开。
 - `memo-search.spec.ts`（M-01）：标题/备注/标签全局搜索、已完成弱化、结果跳转与清除。
-- `memo-jump-date.spec.ts`（M-04）：工具栏日期选择器跳转到指定日期并保留视图。
+- `memo-jump-date.spec.ts`（M-04）：工具栏日期选择器跳转、保留视图；桌面/390px toolbar 不溢出与标题/日期/tabs 几何回归；窄屏默认全宽日历、筛选栏按需展开。
 - `notes-taxonomy.spec.ts`（N-02）：标签/分类内联重命名、合并、两次确认删除与草稿/筛选同步。
 - `notes-n2.spec.ts`（N-03 追加）：全量搜索时标题/摘要/命中标签的 `<mark>` 高亮。
 

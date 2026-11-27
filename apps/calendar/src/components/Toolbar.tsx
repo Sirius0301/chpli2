@@ -12,6 +12,8 @@ interface ToolbarProps {
   onJumpDate: (dateKey: string) => void;
   onNavigate: (direction: -1 | 1) => void;
   onToday: () => void;
+  filtersOpen: boolean;
+  onToggleFilters: () => void;
 }
 
 export default function Toolbar({
@@ -22,11 +24,22 @@ export default function Toolbar({
   onJumpDate,
   onNavigate,
   onToday,
+  filtersOpen,
+  onToggleFilters,
 }: ToolbarProps) {
   const { t } = useTranslation();
   return (
-    <div className="cal-toolbar">
+    <div className="cal-toolbar" data-testid="calendar-toolbar">
       <div className="cal-toolbar__nav">
+        <Button
+          size="sm"
+          className="cal-toolbar__filters"
+          aria-label={t('memo.filters')}
+          aria-expanded={filtersOpen}
+          onClick={onToggleFilters}
+        >
+          ☰
+        </Button>
         <Button size="sm" onClick={() => onNavigate(-1)} aria-label="‹">
           ‹
         </Button>
@@ -37,16 +50,18 @@ export default function Toolbar({
           ›
         </Button>
       </div>
-      <h2 className="cal-toolbar__title" data-testid="calendar-toolbar-title">{title}</h2>
-      <Input
-        type="date"
-        className="cal-toolbar__date"
-        value={anchorKey}
-        aria-label={t('memo.jumpDate')}
-        onChange={(event) => {
-          if (event.target.value) onJumpDate(event.target.value);
-        }}
-      />
+      <div className="cal-toolbar__period">
+        <h2 className="cal-toolbar__title" data-testid="calendar-toolbar-title">{title}</h2>
+        <Input
+          type="date"
+          className="cal-toolbar__date"
+          value={anchorKey}
+          aria-label={t('memo.jumpDate')}
+          onChange={(event) => {
+            if (event.target.value) onJumpDate(event.target.value);
+          }}
+        />
+      </div>
       <Tabs
         className="cal-toolbar__views"
         items={(['month', 'week', 'day'] as const).map((mode) => ({

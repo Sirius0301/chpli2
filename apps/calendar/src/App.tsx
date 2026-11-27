@@ -138,6 +138,9 @@ export default function CalendarApp() {
   const [memos, setMemos] = useState<MemoDto[] | null>(null);
   const [tagCounts, setTagCounts] = useState<TagCountDto[]>([]);
   const [filters, setFiltersState] = useState<MemoFilters>(() => readStoredFilters());
+  const [filtersOpen, setFiltersOpen] = useState(
+    () => typeof window === 'undefined' || window.innerWidth > 720,
+  );
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<MemoDto[] | null>(null);
@@ -187,6 +190,18 @@ export default function CalendarApp() {
     },
     [guardDirty],
   );
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') {
+      setFiltersOpen(true);
+      return;
+    }
+    const mq = window.matchMedia('(max-width: 720px)');
+    const sync = () => setFiltersOpen(!mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
 
   const setFilters = useCallback((next: MemoFilters) => {
     setFiltersState(next);
@@ -694,6 +709,8 @@ export default function CalendarApp() {
             onJumpDate={jumpToDate}
             onNavigate={navigate}
             onToday={goToday}
+            filtersOpen={filtersOpen}
+            onToggleFilters={() => setFiltersOpen((open) => !open)}
           />
         }
         banner={
@@ -711,19 +728,21 @@ export default function CalendarApp() {
           ) : null
         }
         sidebar={
-          <Sidebar
-            search={searchInput}
-            onSearchChange={setSearchInput}
-            tags={tagCounts}
-            filters={filters}
-            onChange={setFilters}
-            due={dueState.due}
-            onOpenDue={openDueInstance}
-            notifySupport={notifySupport}
-            onEnableNotify={enableNotify}
-            onRenameTag={handleRenameTag}
-            onDeleteTag={handleDeleteTag}
-          />
+          filtersOpen ? (
+            <Sidebar
+              search={searchInput}
+              onSearchChange={setSearchInput}
+              tags={tagCounts}
+              filters={filters}
+              onChange={setFilters}
+              due={dueState.due}
+              onOpenDue={openDueInstance}
+              notifySupport={notifySupport}
+              onEnableNotify={enableNotify}
+              onRenameTag={handleRenameTag}
+              onDeleteTag={handleDeleteTag}
+            />
+          ) : undefined
         }
         aside={detailPanel}
         sidebarWidth={memoSidebar.width}
