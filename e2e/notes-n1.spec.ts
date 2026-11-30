@@ -89,6 +89,10 @@ test('two-level filtering and tags with counts (A72)', async ({ page }) => {
   await openNotes(page);
   await expect(page.locator('.notes-filters')).toContainText('work');
   await expect(page.locator('.notes-filters')).toContainText('home');
+  const tagRows = await page.getByTestId('notes-tag-list').getByRole('checkbox').count();
+  await expect(page.getByTestId('notes-tag-total')).toHaveText(String(tagRows));
+  const categoryRows = await page.getByTestId('notes-category-list').getByRole('checkbox').count();
+  await expect(page.getByTestId('notes-category-total')).toHaveText(String(categoryRows));
 
   await page.getByRole('checkbox', { name: /^work/ }).check();
   await expect(page.locator('.notes-home__card', { hasText: 'N1-work-home' })).toBeVisible();

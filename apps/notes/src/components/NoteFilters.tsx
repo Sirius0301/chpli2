@@ -53,7 +53,12 @@ export default function NoteFilters({
   return (
     <div className="notes-filters">
       <section className="notes-filter-section notes-filter-section--tags" data-testid="notes-filter-tags">
-        <h3 className="notes-filters__heading">{t('notes.filter.tags')}</h3>
+        <h3 className="notes-filters__heading">
+          {t('notes.filter.tags')}
+          <span className="notes-filters__count" data-testid="notes-tag-total">
+            {tags.length}
+          </span>
+        </h3>
         <div className="notes-filter-section__list" data-testid="notes-tag-list">
           {tags.length === 0 ? (
             <p className="notes-filters__empty">{t('notes.filter.noTags')}</p>
@@ -74,7 +79,12 @@ export default function NoteFilters({
       </section>
 
       <section className="notes-filter-section notes-filter-section--categories" data-testid="notes-filter-categories">
-        <h3 className="notes-filters__heading">{t('notes.filter.categories')}</h3>
+        <h3 className="notes-filters__heading">
+          {t('notes.filter.categories')}
+          <span className="notes-filters__count" data-testid="notes-category-total">
+            {categories.length}
+          </span>
+        </h3>
         <div className="notes-filter-section__list" data-testid="notes-category-list">
           {categories.length === 0 ? (
             <p className="notes-filters__empty">{t('notes.filter.noCategories')}</p>

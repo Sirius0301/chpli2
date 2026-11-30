@@ -154,7 +154,7 @@
 
 | 日期 | 范围 | 发现的问题 | 优化 | 验证 | 对应原则 |
 |---|---|---|---|---|---|
-| 2026-11-27 | UI 基座 + Memo/Notes 首次迁移 | 每个 app 各写工作区壳、右侧面板、字段、标签输入、Tabs、筛选行；`label + span + error` 重复 7 处；`NoteFiltersState` 反向依赖 `App.tsx` | 新增/接入 `Workspace`、`SidePanel`、`Field`、`TagInput`、`FilterRow`、`Tabs`、`Alert`、`Loading`；`Modal`/`Chip` 可访问标签必填；`Modal` 补焦点陷阱、body 滚动锁和焦点归还；新增 `NotesSidebar`，迁移 `NoteFilters` 类型；Calendar 提取 `detailPanel` 变量 | `pnpm verify:test` 467；UI 32；Calendar 28；Notes 41；Memo+Notes e2e 60；Travel+user-journey 10 | DRY、SRP、依赖方向、显式契约 |
+| 2026-11-27 | UI 基座 + Memo/Notes 首次迁移 | 每个 app 各写工作区壳、右侧面板、字段、标签输入、Tabs、筛选行；`label + span + error` 重复 7 处；`NoteFiltersState` 反向依赖 `App.tsx` | 新增/接入 `Workspace`、`SidePanel`、`Field`、`TagInput`、`FilterRow`、`Tabs`、`Alert`、`Loading`；`Modal`/`Chip` 可访问标签必填；`Modal` 补焦点陷阱、body 滚动锁和焦点归还；新增 `NotesSidebar`，迁移 `NoteFilters` 类型；Calendar 提取 `detailPanel` 变量 | `pnpm verify:test` 468；UI 32；Calendar 28；Notes 42；Memo+Notes e2e 60；Travel+user-journey 10 | DRY、SRP、依赖方向、显式契约 |
 | 2026-11-27 | 布局、抽屉与阅读体验 | 侧栏/抽屉固定宽度无持久化；Notes 抽屉自定义 absolute 样式且窄宽度溢出；阅读层无 portal/焦点管理/滚动锁；截断标题/tag 无法查看全文；Memo 窄屏工具栏标题挤成多行 | 新增 `ResizeHandle` + `useStoredWidth`（受控宽度 + 防抖持久化）；Notes 抽屉改 contained `SidePanel`（版本换行/图片自适应/反链断行）；抽取 `NoteReading`（portal、焦点陷阱、滚动锁、焦点归还）；新增 `Tooltip`/`OverflowTooltip`（portal、仅溢出显示、自动翻转）；Memo 工具栏 nav+tabs 一行、标题整行 | e2e 58（含 390px 工具栏、tooltip、拖拽持久化、阅读视图、Mermaid、回收站、通知深链接、Memo 搜索、标签/分类管理、搜索高亮、日期跳转、工具栏几何回归、窄屏筛选切换、侧栏滚动）；桌面/窄屏截图 | SRP、可访问性、响应式、可读性 |
 | 2026-11-27 | Memo 日视图 Notes 模块 | 日视图右侧空白；Notes 只能手动切换；无按创建日的查询 | 新增 `DayNotes` 卡片列表；Notes API 增加 `createdFrom/createdTo`（左闭右开）；点击经 sessionStorage 信箱 + `chpli2-navigate` 打开编辑视图，不 import 另一 Remote | API 244；e2e `memo-day-notes` 43 全套；`createdAt` 窗口集成测试 | 模块边界、可追溯、幂等入口 |
 | 2026-11-27 | P0 测试稳定性 | e2e 依赖 `cal-main`、`detail-panel`、`tag-editor` 等私有类名；新 spec 也复制 class 定位 | 保留兼容类名；补 `calendar-app`/`notes-app`/`workspace-main`/`side-panel`/`side-panel-panel` 等稳定钩子；新增选择器基线与 `check:e2e-selectors` 守卫，新 spec 改为 role/testid | 选择器守卫 246 存量且不增加；e2e 43 | 可测试性、渐进迁移 |
@@ -172,11 +172,12 @@
 | 2026-11-27 | Notes 卡片/列表信息密度 | 卡片/列表只有标题/粗粒度日期，标签不可见 | `NoteDto` 卡片与列表渲染补齐完整更新日期、分类、全部标签；标签换行；日期 title 提供精确更新时间；列表使用 excerpt + 侧栏 meta；保留搜索高亮 | Notes 38；e2e 58；`pnpm verify:test` 464；`pnpm build` 成功 | 信息完整性、可扫描性、无布局回归 |
 | 2026-11-27 | Notes 历史入口可发现性 | 自动保存显示“已备份”，但历史只在图标工具栏中，用户看不到管理入口 | 保留工具栏历史图标（移除重复文字按钮）；删除仅提示的“已备份”文字，保留保存中/失败状态；版本抽屉说明保留策略与数量；对比支持当前/上一版 | Notes 41；e2e 59；`pnpm verify:test` 467 | 可发现性、信息架构、可测试 |
 | 2026-11-27 | Notes 版本 Diff（N-04） | 版本历史只能整版恢复，用户不知道改了什么 | 新增纯函数行级 LCS Diff（前缀/后缀裁剪、大文本降级）；版本行「对比」打开 `VersionDiff` Modal；新增/删除行 token 着色；版本对比支持当前草稿/上一版、摘要与标题变化；版本行加稳定 testid 替换私有类选择器 | Notes 41；e2e 59；`pnpm verify:test` 467；`pnpm build` 成功 | 纯函数、可测试、无重型依赖、渐进降级 |
+| 2026-11-30 | Notes 侧栏标题计数 | 标签/分类标题只有名称，缺少候选总量；行内计数只说明单个值 | `NoteFilters` 在标题右侧渲染不同标签/分类数；新增 `notes-filters__count`；计数随聚合刷新；补单元与 e2e 断言 | Notes 42；e2e 60；`pnpm verify:test` 468 | 信息完整性、口径一致、可测试 |
 | 2026-11-30 | Memo 日视图 Notes 栏对齐 | Notes 栏与主区域同宽，默认右边比工具栏 Day 按钮多 16px，视觉未对齐 | 桌面 `.day-view` 增加右侧 16px 内边距，使 Notes 栏与 toolbar 内容右边缘一致；编辑面板打开时随主区域收缩；几何 e2e 覆盖默认对齐和面板打开位移 | Calendar 28；e2e 60；`pnpm verify:test` 467 | 视觉对齐、受控布局、可测试 |
 | 2026-11-30 | Memo due-card 跳转可见性 | due 卡片使用全局未过滤数据，日视图使用标签/优先级筛选数据；点击后编辑器打开但目标 Memo 不在列表 | `openDueInstance` 在目标不匹配当前筛选时清空筛选，并始终清空搜索；匹配时保留筛选；e2e 覆盖筛选与搜索排除 | Calendar 28；e2e 59；`pnpm verify:test` 467 | 数据一致性、状态边界、可测试 |
 | 2026-11-27 | 验证基础设施 | `resetDatabase()` 与开发库冲突；e2e 私有 class 无门禁；i18n 只靠人工 | 新增 `verify:test` / `test:e2e:test`（隔离库）；selector 基线与 `check:e2e-selectors`；`check:i18n`；GitHub Actions CI | `pnpm verify:test` 448；selector 246 不增加；i18n parity OK | 可测试性、反馈闭环 |
 
-验证口径：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（467 tests，未触碰开发库）；另运行 `pnpm typecheck`、`packages/ui` 32、`apps/calendar` 28、`apps/notes` 41、Memo+Notes e2e 60、Travel+user-journey e2e 10。未运行全量 e2e 的其余模块（Bookmarks/Growth/LifeFolder 等），本次改动未直接触及它们。具体数字以命令输出为准。
+验证口径：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（468 tests，未触碰开发库）；另运行 `pnpm typecheck`、`packages/ui` 32、`apps/calendar` 28、`apps/notes` 42、Memo+Notes e2e 60、Travel+user-journey e2e 10。未运行全量 e2e 的其余模块（Bookmarks/Growth/LifeFolder 等），本次改动未直接触及它们。具体数字以命令输出为准。
 
 ---
 

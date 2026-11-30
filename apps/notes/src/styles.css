@@ -1545,3 +1545,17 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+
+.notes-filters__count {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--chpli-hover);
+  color: var(--chpli-muted);
+  font-size: 10px;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}

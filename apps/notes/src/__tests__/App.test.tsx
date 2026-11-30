@@ -113,6 +113,20 @@ describe('Notes app (N1)', () => {
     expect(screen.queryByTestId('save-state')).toBeNull();
   });
 
+  it('shows tag and category totals next to the sidebar headings', async () => {
+    stubFetch({
+      notes: [],
+      tags: [
+        { tag: 'work', count: 2 },
+        { tag: 'home', count: 1 },
+      ],
+      categories: [{ tag: '技术', count: 3 }],
+    });
+    render(<App />);
+    await waitFor(() => expect(screen.getByTestId('notes-tag-total').textContent).toBe('2'));
+    expect(screen.getByTestId('notes-category-total').textContent).toBe('1');
+  });
+
   it('autosaves the draft after the debounce (A70/D4, fake timers)', async () => {
     let saved: Record<string, unknown> | undefined;
     stubFetch({
