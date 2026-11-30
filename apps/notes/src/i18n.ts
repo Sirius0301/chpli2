@@ -73,6 +73,9 @@ const resources = {
       'notes.retry': '重试',
       'notes.reload': '重新加载',
       'notes.versionsEmpty': '暂无历史版本',
+      'notes.diffCompare': '对比',
+      'notes.diffTitle': '对比 v{{seq}} 与当前版本',
+      'notes.diffEmpty': '正文没有变化',
 
       'notes.editor.hint': '支持 Markdown、[[wiki]] 双向链接，可拖拽或粘贴图片上传',
       'notes.editor.mode': '编辑器',
@@ -280,6 +283,9 @@ const resources = {
       'notes.retry': 'Retry',
       'notes.reload': 'Reload',
       'notes.versionsEmpty': 'No versions yet',
+      'notes.diffCompare': 'Compare',
+      'notes.diffTitle': 'Compare v{{seq}} with current',
+      'notes.diffEmpty': 'No body changes',
 
       'notes.editor.hint': 'Supports Markdown, [[wiki]] links and drag/paste image upload',
       'notes.editor.mode': 'Editor',
@@ -487,6 +493,9 @@ const resources = {
       'notes.retry': 'Erneut versuchen',
       'notes.reload': 'Neu laden',
       'notes.versionsEmpty': 'Noch keine Versionen',
+      'notes.diffCompare': 'Vergleichen',
+      'notes.diffTitle': 'v{{seq}} mit aktueller Version vergleichen',
+      'notes.diffEmpty': 'Keine Textänderungen',
 
       'notes.editor.hint': 'Unterstützt Markdown, [[wiki]]-Links und Bilder per Drag & Paste',
       'notes.editor.mode': 'Editor',

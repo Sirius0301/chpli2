@@ -1458,3 +1458,48 @@
   flex-shrink: 0;
   text-align: right;
 }
+
+/* -- Version diff (N-04) ------------------------------------------------------ */
+
+.note-diff {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--chpli-border);
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.note-diff__line {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-diff__line--added {
+  background: var(--chpli-success-bg);
+}
+
+.note-diff__line--removed {
+  background: var(--chpli-danger-bg);
+}
+
+.note-diff__mark {
+  flex-shrink: 0;
+  width: 10px;
+  color: var(--chpli-muted);
+  user-select: none;
+}
+
+.note-diff__line code {
+  min-width: 0;
+}
+
+.note-diff__empty {
+  margin: 0;
+  color: var(--chpli-muted);
+}

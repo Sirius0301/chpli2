@@ -110,8 +110,17 @@ test('version history: edits create versions; restore rolls back as a new revisi
   await expect(panel).toContainText('v3');
   await expect(panel).toContainText('v1');
 
-  await panel.locator('.note-editor__version', { hasText: 'v1' }).getByRole('button', { name: 'Restore' }).click();
-  await panel.locator('.note-editor__version', { hasText: 'v1' }).getByRole('button', { name: 'Confirm restore?' }).click();
+  // Compare v1 with the current editor content (N-04).
+  await panel.getByTestId('version-1').getByRole('button', { name: 'Compare' })
+    .click();
+  const diffDialog = page.getByRole('dialog', { name: 'Compare v1 with current' });
+  await expect(diffDialog).toBeVisible();
+  await expect(page.getByTestId('note-diff')).toContainText('third version content');
+  await expect(page.getByTestId('note-diff')).toContainText('# Alpha');
+  await diffDialog.getByRole('button', { name: 'Close' }).last().click();
+
+  await panel.getByTestId('version-1').getByRole('button', { name: 'Restore' }).click();
+  await panel.getByTestId('version-1').getByRole('button', { name: 'Confirm restore?' }).click();
 
   await expect(page.getByPlaceholder('Write in Markdown…')).toHaveValue('# Alpha\n\ncore content');
   // The restore itself became a new version (v5): pre-restore snapshot + restore.

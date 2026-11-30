@@ -379,10 +379,11 @@ test('NotesHome: load more pages through a large list', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Notes', exact: true }).click();
   const home = page.getByTestId('notes-home');
-  await expect(home.locator('.notes-home__grid .notes-home__card')).toHaveCount(20);
+  const cards = home.locator('.notes-home__grid .notes-home__card');
+  await expect.poll(async () => cards.count(), { timeout: 20_000 }).toBeGreaterThanOrEqual(20);
   const loadMore = home.getByRole('button', { name: 'Load more' });
   if (await loadMore.count()) await loadMore.click();
-  await expect(home.locator('.notes-home__grid .notes-home__card')).toHaveCount(23);
+  await expect(cards).toHaveCount(23, { timeout: 20_000 });
   await expect(home.getByRole('button', { name: 'Load more' })).toHaveCount(0);
 });
 

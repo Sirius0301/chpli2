@@ -30,6 +30,7 @@ import { htmlToMarkdown, markdownToEditingHtml, richModeLossWarnings } from '../
 import MarkdownPreview from './MarkdownPreview';
 import NoteImages from './NoteImages';
 import NoteReading from './NoteReading';
+import VersionDiff from './VersionDiff';
 import PublishForm from './PublishForm';
 import {
   IconBacklinks,
@@ -153,6 +154,7 @@ export default function NoteEditor({
   const [panel, setPanel] = useState<Panel>('none');
   const [versions, setVersions] = useState<NoteVersionDto[]>([]);
   const [confirmingRestore, setConfirmingRestore] = useState<number | null>(null);
+  const [diffVersion, setDiffVersion] = useState<NoteVersionDto | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [reading, setReading] = useState(false);
   const [prefs, setPrefsState] = useState<EditorPrefs>(readPrefs);
@@ -181,6 +183,7 @@ export default function NoteEditor({
   useEffect(() => {
     setPanel('none');
     setConfirmingRestore(null);
+    setDiffVersion(null);
     // 深链接（首页卡片）请求阅读视图时进入阅读态；普通切换回编辑态。
     setReading(note.id === readingFor);
     dragDepth.current = 0;
@@ -867,7 +870,7 @@ export default function NoteEditor({
                 <p className="note-editor__panel-empty">{t('notes.versionsEmpty')}</p>
               ) : (
                 versions.map((v) => (
-                  <div key={v.seq} className="note-editor__version">
+                  <div key={v.seq} className="note-editor__version" data-testid={`version-${v.seq}`}>
                     <span className="note-editor__version-meta">
                       v{v.seq} ·{' '}
                       {new Date(v.createdAt).toLocaleString(undefined, {
@@ -876,6 +879,9 @@ export default function NoteEditor({
                       })}
                     </span>
                     <span className="note-editor__version-title">{v.title}</span>
+                    <Button size="sm" variant="text" onClick={() => setDiffVersion(v)}>
+                      {t('notes.diffCompare')}
+                    </Button>
                     <Button
                       size="sm"
                       variant={confirmingRestore === v.seq ? 'danger' : 'default'}
@@ -896,6 +902,13 @@ export default function NoteEditor({
             </div>
           )}
         </SidePanel>
+      )}
+      {diffVersion && (
+        <VersionDiff
+          version={diffVersion}
+          currentBody={draft.body}
+          onClose={() => setDiffVersion(null)}
+        />
       )}
       {reading && (
         <NoteReading
