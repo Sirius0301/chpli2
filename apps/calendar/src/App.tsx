@@ -352,12 +352,28 @@ export default function CalendarApp() {
   const openDueInstance = useCallback(
     (instance: DisplayMemoInstance) => {
       guardDirty(() => {
+        // The due card is a global reminder, while the day view loads the
+        // filtered memo set. If the current filters/search exclude this
+        // instance, clear them so the target is visible instead of opening
+        // an editor over an empty day.
+        const tagsMatch = filters.tags.every((tag) => instance.source.tags.includes(tag));
+        const priorityMatches =
+          filters.priorities.length === 0 || filters.priorities.includes(instance.source.priority);
+        if (!tagsMatch || !priorityMatches) {
+          setFilters({ tags: [], priorities: [] });
+        }
+        setSearchInput('');
+        setSearchQuery('');
+        setSearchResults(null);
+        setSearchError(null);
+        setSearchHasMore(false);
+        setSearchLoadingMore(false);
         setAnchor(dateFromKey(instance.date));
         setView('day');
         setPanel({ kind: 'edit', instance });
       });
     },
-    [setView, guardDirty],
+    [setView, guardDirty, filters, setFilters],
   );
 
   const loadMoreSearch = useCallback(async () => {

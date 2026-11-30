@@ -141,6 +141,7 @@ export default function Sidebar({
                 type="button"
                 className="memo-due__item"
                 data-due-key={instance.key}
+                data-testid="due-item"
                 onClick={() => onOpenDue(instance)}
               >
                 <span className={`memo-due__dot memo-priority--${instance.priority}`} />

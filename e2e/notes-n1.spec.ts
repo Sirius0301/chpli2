@@ -58,7 +58,8 @@ test('create, preview, autosave and persist a Markdown note (A70/A71)', async ({
       { timeout: 10_000 },
     )
     .toContain('Big heading');
-  await expect(page.getByTestId('save-state')).toContainText('Backed up');
+  // Successful saves no longer show an informational "Backed up" label.
+  await expect(page.getByTestId('save-state')).toHaveCount(0);
 
   // Preview renders the Markdown.
   await page.getByRole('tab', { name: 'Preview', exact: true }).click();

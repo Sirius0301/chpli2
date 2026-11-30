@@ -22,6 +22,7 @@ export default function MemoChip({ instance, onToggle, onOpen }: MemoChipProps) 
       className={classes}
       data-memo-id={instance.memoId}
       data-date={instance.date}
+      data-testid="memo-chip"
       onClick={(event) => event.stopPropagation()}
     >
       <input

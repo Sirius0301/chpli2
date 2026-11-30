@@ -781,6 +781,14 @@
   max-width: 560px;
 }
 
+/* Align the notes rail with the toolbar tabs' right edge on desktop.
+   Opening the detail panel shrinks the main area, so the rail moves with it. */
+@media (min-width: 901px) {
+  .day-view {
+    padding-right: 16px;
+  }
+}
+
 .day-notes {
   display: flex;
   flex-direction: column;

@@ -1503,3 +1503,45 @@
   margin: 0;
   color: var(--chpli-muted);
 }
+
+.note-editor__panel-hint {
+  margin: 0 0 4px;
+  color: var(--chpli-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.note-editor__panel-subtitle {
+  margin: 0 0 6px;
+  color: var(--chpli-muted);
+  font-size: 11px;
+}
+
+.note-diff__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.note-diff__bases {
+  display: flex;
+  gap: 4px;
+}
+
+.note-diff__summary {
+  color: var(--chpli-muted);
+  font-size: 12px;
+}
+
+.note-diff__title-change {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--chpli-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

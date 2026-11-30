@@ -463,12 +463,8 @@ export default function NoteEditor({
 
   // -- render pieces ------------------------------------------------------------
 
-  const autosaveLabel =
-    saveState === 'saving'
-      ? t('notes.editor.backingUp')
-      : saveState === 'saved'
-        ? t('notes.editor.backedUp')
-        : t('notes.editor.unsaved');
+  const pendingSaveLabel =
+    saveState === 'saving' ? t('notes.editor.backingUp') : t('notes.editor.unsaved');
 
   const sourcePane = (
     <textarea
@@ -527,16 +523,18 @@ export default function NoteEditor({
             <option value="markdown">{t('notes.editor.modeMarkdown')}</option>
             <option value="rich">{t('notes.editor.modeRich')}</option>
           </Select>
-          <button
-            type="button"
-            data-testid="save-state"
-            className={`note-editor__savestate note-editor__savestate--${saveState}`}
-            onClick={saveState === 'failed' || saveState === 'conflict' ? onRetry : undefined}
-            title={saveState === 'failed' || saveState === 'conflict' ? t('notes.editor.retryBackup') : undefined}
-          >
-            <span className="note-editor__savestate-dot" aria-hidden />
-            {autosaveLabel}
-          </button>
+          {saveState !== 'saved' && (
+            <button
+              type="button"
+              data-testid="save-state"
+              className={`note-editor__savestate note-editor__savestate--${saveState}`}
+              onClick={saveState === 'failed' || saveState === 'conflict' ? onRetry : undefined}
+              title={saveState === 'failed' || saveState === 'conflict' ? t('notes.editor.retryBackup') : undefined}
+            >
+              <span className="note-editor__savestate-dot" aria-hidden />
+              {pendingSaveLabel}
+            </button>
+          )}
         </div>
       </div>
 
@@ -866,6 +864,12 @@ export default function NoteEditor({
           )}
           {panel === 'versions' && (
             <div className="note-editor__panel" data-testid="versions-panel">
+              <p className="note-editor__panel-hint">{t('notes.historyHint')}</p>
+              {versions.length > 0 && (
+                <p className="note-editor__panel-subtitle">
+                  {t('notes.historyCount', { count: versions.length })}
+                </p>
+              )}
               {versions.length === 0 ? (
                 <p className="note-editor__panel-empty">{t('notes.versionsEmpty')}</p>
               ) : (
@@ -906,6 +910,8 @@ export default function NoteEditor({
       {diffVersion && (
         <VersionDiff
           version={diffVersion}
+          previousVersion={versions.find((v) => v.seq === diffVersion.seq - 1)}
+          currentTitle={draft.title}
           currentBody={draft.body}
           onClose={() => setDiffVersion(null)}
         />

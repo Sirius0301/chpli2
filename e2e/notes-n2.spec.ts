@@ -107,6 +107,8 @@ test('version history: edits create versions; restore rolls back as a new revisi
   // History lists versions; restoring v1 rolls back the body.
   await page.getByRole('button', { name: 'Versions' }).click();
   const panel = page.getByTestId('versions-panel');
+  await expect(panel).toContainText('Autosave creates versions');
+  await expect(panel).toContainText('versions');
   await expect(panel).toContainText('v3');
   await expect(panel).toContainText('v1');
 
@@ -118,6 +120,18 @@ test('version history: edits create versions; restore rolls back as a new revisi
   await expect(page.getByTestId('note-diff')).toContainText('third version content');
   await expect(page.getByTestId('note-diff')).toContainText('# Alpha');
   await diffDialog.getByRole('button', { name: 'Close' }).last().click();
+
+  // v3 can compare against its previous version, not only the current draft.
+  await panel.getByTestId('version-3').getByRole('button', { name: 'Compare' }).click();
+  const previousDialog = page.getByRole('dialog', { name: 'Compare v3 with current' });
+  await previousDialog.getByRole('button', { name: 'Previous v2' }).click();
+  await expect(page.getByRole('dialog', { name: 'Compare v3 with v2' })).toBeVisible();
+  await expect(page.getByTestId('note-diff')).toContainText('second version content');
+  await page
+    .getByRole('dialog', { name: 'Compare v3 with v2' })
+    .getByRole('button', { name: 'Close' })
+    .last()
+    .click();
 
   await panel.getByTestId('version-1').getByRole('button', { name: 'Restore' }).click();
   await panel.getByTestId('version-1').getByRole('button', { name: 'Confirm restore?' }).click();

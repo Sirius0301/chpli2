@@ -263,11 +263,12 @@ describe('Memo app (M1)', () => {
   it('shows due instances in the sidebar card with a today badge in month view (A59/A60)', async () => {
     const todayKey = new Date().toISOString().slice(0, 10);
     const tomorrowKey = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const outsideDueWindow = new Date(Date.now() + 4 * 86_400_000).toISOString().slice(0, 10);
     stubFetch({
       memos: [
         memoDto({ id: 'm1', title: '今天要办', date: todayKey, priority: 'high' }),
         memoDto({ id: 'm2', title: '明天才办', date: tomorrowKey }),
-        memoDto({ id: 'm3', title: '下周才办', date: '2026-12-01' }),
+        memoDto({ id: 'm3', title: '下周才办', date: outsideDueWindow }),
       ],
     });
     const { container } = render(<App />);

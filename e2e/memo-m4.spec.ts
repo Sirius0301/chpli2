@@ -112,6 +112,7 @@ test('due card, badges and completing the instance clears them (A59/A60/E69)', a
     'true',
   );
   await expect(page.locator('.detail-panel')).toBeVisible();
+  await expect(chip(page, 'M4-due-today')).toBeVisible();
 
   // Complete the instance: card empties, badge and dot disappear (E69).
   await page.keyboard.press('Escape');
@@ -237,4 +238,40 @@ test('degrades silently without notification permission (E65/E66)', async ({ pag
   await expect(card.locator('.memo-due__item', { hasText: 'M4-no-permission' })).toBeVisible();
   await expect(card.getByRole('button', { name: 'Enable browser notifications' })).toHaveCount(0);
   await expect(page.locator('.day-col__due-dot')).toHaveCount(1);
+});
+
+test('due-card click reveals the memo even when filters/search exclude it', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('chpli2-language', 'en'));
+  const token = await signIn(page, `e2e-m4-${Date.now()}-f`);
+  const today = dayKey(new Date());
+  for (const [title, tags] of [
+    ['M4-filtered-due', ['m4-due']],
+    ['M4-other', ['m4-other']],
+  ] as const) {
+    const res = await page.request.post('/api/memos', {
+      headers: { Authorization: `Bearer ${token}` },
+      data: { id: crypto.randomUUID(), title, date: today, tags },
+    });
+    expect(res.ok(), await res.text()).toBeTruthy();
+  }
+  await openCalendar(page);
+
+  // An active tag filter excludes the due memo.
+  await page.getByRole('checkbox', { name: 'm4-other 1' }).check();
+  const card = page.getByTestId('due-card');
+  await expect(card.getByTestId('due-item').filter({ hasText: 'M4-filtered-due' })).toBeVisible();
+  await card.getByTestId('due-item').filter({ hasText: 'M4-filtered-due' }).click();
+  await expect(page.getByRole('tab', { name: 'Day', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.getByTestId('memo-chip').filter({ hasText: 'M4-filtered-due' })).toBeVisible();
+
+  // Search results would hide the calendar; opening a due item must reveal it.
+  await page.keyboard.press('Escape');
+  await page.getByRole('searchbox', { name: 'Search title, note, tags…' }).fill('M4-filtered');
+  await expect(page.getByTestId('memo-search')).toBeVisible();
+  await card.getByTestId('due-item').filter({ hasText: 'M4-filtered-due' }).click();
+  await expect(page.getByTestId('memo-search')).toHaveCount(0);
+  await expect(page.getByTestId('memo-chip').filter({ hasText: 'M4-filtered-due' })).toBeVisible();
 });

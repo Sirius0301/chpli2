@@ -145,3 +145,18 @@ async function resize(page: Page, label: string, deltaX: number): Promise<void> 
   await page.mouse.move(x + deltaX, y, { steps: 5 });
   await page.mouse.up();
 }
+
+test('day notes rail aligns with the Day tab until the detail panel opens', async ({ page }) => {
+  await openCalendar(page);
+  await page.getByRole('tab', { name: 'Day', exact: true }).click();
+  const dayTab = page.getByRole('tab', { name: 'Day', exact: true });
+  const notes = page.getByTestId('day-notes');
+  const tabBox = await dayTab.boundingBox();
+  const notesBox = await notes.boundingBox();
+  expect(Math.abs(tabBox!.x + tabBox!.width - (notesBox!.x + notesBox!.width))).toBeLessThanOrEqual(1);
+
+  await page.getByTestId('today-column-body').click();
+  await expect(page.getByTestId('side-panel-panel')).toBeVisible();
+  const shifted = await notes.boundingBox();
+  expect(shifted!.x + shifted!.width).toBeLessThan(notesBox!.x + notesBox!.width - 20);
+});

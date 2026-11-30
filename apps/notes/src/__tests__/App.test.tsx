@@ -110,7 +110,7 @@ describe('Notes app (N1)', () => {
     await waitFor(() =>
       expect((screen.getByPlaceholderText('输入标题') as HTMLInputElement).value).toBe('第一笔记'),
     );
-    expect(screen.getByTestId('save-state').textContent).toContain('已备份');
+    expect(screen.queryByTestId('save-state')).toBeNull();
   });
 
   it('autosaves the draft after the debounce (A70/D4, fake timers)', async () => {

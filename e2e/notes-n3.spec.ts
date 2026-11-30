@@ -69,9 +69,11 @@ test('tabs, toolbar transforms, TOC and autosave status label', async ({ page })
     '# Part one\n\ntext\n\n## Sub section\n- [Part one](#part-one)\n  - [Sub section](#sub-section)\n\n',
   );
 
-  // Autosave cycles the status label and lands on "Backed up".
+  // A successful save clears the transient status instead of showing
+  // an informational "Backed up" label.
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByTestId('save-state')).toContainText('Backed up');
+  await page.waitForTimeout(800);
+  await expect(page.getByTestId('save-state')).toHaveCount(0);
 });
 
 test('split view: divider, sync-scroll toggle and preview pane', async ({ page }) => {
