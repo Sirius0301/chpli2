@@ -1559,3 +1559,41 @@
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* Mermaid mindmap theme bar (N-11 follow-up). */
+.mermaid-diagram__theme-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.mermaid-diagram__theme-label {
+  margin-right: 2px;
+  color: var(--chpli-muted);
+  font-size: 11px;
+}
+
+.mermaid-diagram__theme {
+  border: 1px solid var(--chpli-border);
+  border-radius: 999px;
+  background: var(--chpli-surface);
+  color: var(--chpli-muted);
+  padding: 1px 8px;
+  font: inherit;
+  font-size: 11px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.mermaid-diagram__theme:hover {
+  border-color: var(--chpli-primary);
+  color: var(--chpli-primary);
+}
+
+.mermaid-diagram__theme--active {
+  border-color: var(--chpli-primary);
+  background: var(--chpli-primary-bg);
+  color: var(--chpli-primary);
+}

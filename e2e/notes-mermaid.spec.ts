@@ -31,6 +31,21 @@ test('renders a Mermaid mind map from a fenced block', async ({ page }) => {
   await expect(diagram.locator('svg')).toBeVisible();
   await expect(diagram).toContainText('CHPLI');
 
+  // Two XMind-like mindmap styles; Color is the default.
+  await expect(diagram).toHaveAttribute('data-theme', 'color');
+  const branchFill = () =>
+    diagram
+      .locator('svg')
+      .evaluate((svg) => {
+        const node = svg.querySelector('.mindmap-node.section-0 .node-bkg');
+        return node ? getComputedStyle(node).fill : '';
+      });
+  expect(await branchFill()).toBe('rgb(224, 242, 254)');
+  await page.getByTestId('mermaid-theme-minimal').click();
+  await expect(diagram).toHaveAttribute('data-theme', 'minimal');
+  await expect(diagram).toHaveAttribute('data-state', 'ready', { timeout: 15_000 });
+  expect(await branchFill()).toBe('rgb(255, 255, 255)');
+
   // The immersive reading view uses the same Markdown surface.
   await page.getByRole('button', { name: 'Reading' }).click();
   const reading = page.getByRole('dialog', { name: 'Reading view' });

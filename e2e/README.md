@@ -9,7 +9,7 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 ## 覆盖范围
 
 - `memo-day-notes.spec.ts`（2026-11-27/30）：Memo 日视图 Notes 栏默认与 Day 按钮右边缘对齐、打开编辑面板时左移；当天 Notes 列表与编辑视图跳转、tooltip、侧栏/抽屉调宽持久化。
-- `notes-mermaid.spec.ts`（2026-11-27）：Mermaid 思维导图/流程图渲染、图表模板插入、解析失败回退源码。
+- `notes-mermaid.spec.ts`（2026-11-27/30）：Mermaid 思维导图/流程图渲染、彩色/极简主题切换、图表模板插入、解析失败回退源码。
 - `notes-trash.spec.ts`（2026-11-27）：Notes 回收站入口、恢复、清空二次确认与永久删除。
 - `memo-m4.spec.ts`（M-03/M-04 追加）：通知点击直达实例、跨模块返回打开；due 卡片在筛选/搜索排除目标时仍能在日视图显示 Memo。
 - `memo-search.spec.ts`（M-01）：标题/备注/标签全局搜索、已完成弱化、结果跳转与清除；Memo 搜索 `limit/offset` 加载更多。
