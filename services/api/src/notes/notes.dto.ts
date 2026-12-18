@@ -221,6 +221,9 @@ export class NoteHomeCardDtoSchema {
 
   @ApiProperty({ type: 'string' })
   publishedAt!: string;
+
+  @ApiPropertyOptional({ type: 'string', nullable: true, description: 'First inline image id for the card thumbnail' })
+  coverImageId!: string | null;
 }
 
 export class TagCountDtoSchema {

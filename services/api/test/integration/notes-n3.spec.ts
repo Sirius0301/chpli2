@@ -209,8 +209,15 @@ describe('home cards (N3 首页展示)', () => {
     });
     const hiddenDraft = await createNote({ id: crypto.randomUUID(), title: '草稿上首页', showOnHome: true });
     void hiddenDraft;
-    // Publish 两篇该发布的；第三篇保持草稿。
-    for (const note of [shown, shownPinned]) {
+    const imageId = crypto.randomUUID();
+    const shownWithImage = await createNote({
+      id: crypto.randomUUID(),
+      title: '带图笔记',
+      showOnHome: true,
+      body: `![封面](note-image://${imageId})\n\n正文`,
+    });
+    // Publish 两篇该发布的 + 带图一篇；草稿保持草稿。
+    for (const note of [shown, shownPinned, shownWithImage]) {
       const fresh = (await api(app).get(`/api/notes/${note.id}`)).body as NoteDto & { updatedAt: string };
       await api(app)
         .patch(`/api/notes/${note.id}`)
@@ -220,7 +227,9 @@ describe('home cards (N3 首页展示)', () => {
 
     const res = await api(app).get('/api/notes/home').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
-    const cards = res.body as { id: string; title: string; excerpt: string; publishedAt: string }[];
+    const cards = res.body as {
+      id: string; title: string; excerpt: string; publishedAt: string; coverImageId: string | null;
+    }[];
     const homeTitles = cards.filter((c) => ['上首页', '上首页且置顶'].includes(c.title)).map((c) => c.title);
     expect(homeTitles[0]).toBe('上首页且置顶'); // pinned first
     expect(homeTitles).toContain('上首页');
@@ -229,6 +238,9 @@ describe('home cards (N3 首页展示)', () => {
     const bodyCard = cards.find((c) => c.title === '上首页')!;
     expect(bodyCard.excerpt).toContain('正文开头内容应该出现在摘要里');
     expect(bodyCard.publishedAt).toBeTruthy();
+    expect(bodyCard.coverImageId).toBeNull();
+    const imageCard = cards.find((c) => c.title === '带图笔记')!;
+    expect(imageCard.coverImageId).toBe(imageId);
   });
 });
 

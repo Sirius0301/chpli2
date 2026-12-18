@@ -4,6 +4,7 @@
 
 ## 当前状态（2026-11-27）
 
+- **UI 视觉升级（2026-12-18，用户选择「品牌蓝 · 轻玻璃」，解冻全部 app）**：`packages/ui` token 扩展为轻玻璃蓝色体系（保留品牌蓝 `#1677ff`；新增浅蓝渐变页底、可选玻璃 chrome、柔和阴影、较大圆角、`on-primary/focus-ring/overlay/shadow-lg/radius-xl/accent/hero` token）；新增 `Icon` 原子组件（内联 SVG 线图标，`tsx+test`）；清理 ui 组件中的硬编码颜色（`#fff`、焦点环、遮罩、抽屉阴影）并改引用 token；Host 壳层改版：玻璃侧栏/顶栏、图标导航与选中态、原创矢量山景 hero（`hero-mountains.svg`）、图标模块卡、笔记卡片缩略图；首页笔记卡片 DTO 增加 `coverImageId`（取正文首张 `note-image://`），Host 经鉴权接口加载真实缩略图，无图时回退图标。信息架构与现有交互不变（仍是真实模块：旅行/书签；未新增「写笔记」悬浮入口）。测试：shared 67、ui 34、API 257、Host 21、Calendar 28、Notes 43、Travel 6、Bookmarks 5、Growth 8、LifeFolder 4，`pnpm verify:test` 473、e2e 全套见本轮交付。用户已明确本轮 UI 设计解冻全部 app；落地按 AGENTS.md 逐 app 迁移并跑受影响测试。**续（同日）**：其余 6 个 app 的 `src/styles.css` 硬编码颜色全部改引用 token（新增 `success-text` / `warning-text` / `tag-*` token），并移除 Notes 的 7 处 `var(--chpli-x, 兜底)`；`apps/*/src/styles.css` 硬编码颜色与颜色兜底均为 0，其余 app 通过共享 token 自动跟随新视觉。
 - **Harness/流程治理（2026-11-27）**：规则改为单一事实源（`AGENTS.md` 10 条强制规则 / harness 工作流与陷阱 / checklist 验证矩阵 / clean-code 台账 / UI README / e2e 选择器规范）；新增 `pnpm verify:test`（自动使用独立 `chpli2_test`）、`pnpm test:e2e:test`（隔离库且不复用 dev 服务）、`check:e2e-selectors`（私有 class 基线只减不增）、`check:i18n`（三语 key 一致性）；新增 GitHub Actions CI。当前冻结 Host/Travel/Bookmarks/Growth/LifeFolder，只推进 Memo/Notes。
 - **Mermaid 思维导图主题（2026-11-30，N-11 后续）**：思维导图提供「彩色 / 极简」两种 XMind 风格；中央主题深色、分支独立色板、根边粗渐变细、圆角节点与无硬边框；主题切换持久化；通过注入 SVG 样式绕过 Mermaid 内置 id 选择器。Mermaid 原生径向布局与 XMind 自由布局仍有差异。测试：Notes 43、e2e 60、`pnpm verify:test` 469。
 - **Notes 侧栏标题计数（2026-11-30）**：标签、分类标题右侧分别显示各自候选数量（不同标签/分类数，非笔记总数），与行内单值计数互补；筛选/别名更新后随聚合刷新。测试：Notes 42、e2e 60、`pnpm verify:test` 468。
@@ -79,6 +80,7 @@
 
 ## 已决策事项
 
+- 2026-12-18 **UI 视觉升级方向（用户选择 + 全 app 解冻）**：用户确认方向四「玻璃拟态」的品牌蓝轻量版——保留 CHPLI 蓝色 Logo 与 C/H/P/L/I 价值观、浅蓝渐变背景、玻璃质感卡片、柔和阴影、山景 hero、图标导航/模块卡、笔记缩略图；**保留现有信息架构与操作习惯**，不改导航模块、不新增悬浮入口。用户明确「UI 设计可以解冻所有 app」，本轮 UI 设计覆盖 Host 及 6 个 remote；产品仍保留逐 app 迁移、逐 app 跑测试的纪律。实现落点：`packages/ui` token + `Icon`、Host 壳层/首页、HomeNotes 缩略图、`NoteHomeCardDto.coverImageId`（共享契约 + API + 快照）。
 - 2026-11-27 **Memo/Notes 功能排期确认**：N-11 Mermaid、N-01 Notes 回收站、M-03 通知深链接、M-01 Memo 搜索、N-02 标签/分类管理、N-03 搜索高亮/摘要、M-04 跳转到指定日期、N-04 版本 Diff 均已交付；下一刀为 N-05 出链/反链上下文。M-02 单次实例编辑暂不做（需“实例例外”模型）；N-09 评论/公开分享继续 Hold；N-08 通用附件、N-10 富文本大改、M-08 通知时间配置暂缓。详见 `.kimi-code/agents/docs/CHPLI-Memo-Notes-Feature-Backlog.md`。
 - 2026-11-27 **迭代冻结**：只允许修改 Memo（Calendar）/Notes 及其依赖；Host/Travel/Bookmarks/Growth/LifeFolder 冻结，按用户明确指令单个解冻。解冻前不得以“统一 UI”为由批量修改。
 - 2026-11-27 **Memo/Notes UI 增强**：可拖拽侧栏/面板宽度持久化；溢出标题/tag 使用 portal tooltip；Memo 日视图嵌入当天 Notes 列表并深链接到编辑视图；Notes 抽屉统一使用 `SidePanel` contained 模式。日期窗口查询使用 ISO `createdFrom/createdTo`（左闭右开），跨模块打开仍走 sessionStorage 信箱 + `chpli2-navigate`，不直接 import 另一 Remote。

@@ -4,6 +4,7 @@ export { Chip, type ChipProps } from './components/Chip';
 export { Modal, type ModalProps } from './components/Modal';
 export { Empty, type EmptyProps } from './components/Empty';
 export { Select, type SelectProps } from './components/Select';
+export { Icon, type IconName, type IconProps } from './components/Icon';
 export { cx } from './cx';
 
 // Layout

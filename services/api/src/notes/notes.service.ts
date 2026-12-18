@@ -26,6 +26,7 @@ import {
   NOTE_TITLE_MAX_LENGTH,
   NOTE_VERSIONS_KEEP,
   noteExcerpt,
+  firstNoteImageId,
 } from '@chpli2/shared';
 import { PrismaService } from '../shared/prisma.service';
 import { NoteImagesService } from './note-images.service';
@@ -309,6 +310,7 @@ export class NotesService {
       excerpt: row.excerpt ?? noteExcerpt(row.body),
       category: row.category,
       publishedAt: row.publishedAt!.toISOString(),
+      coverImageId: firstNoteImageId(row.body),
     }));
   }
 

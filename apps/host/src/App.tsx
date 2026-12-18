@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@chpli2/ui';
+import { Button, Icon, type IconName } from '@chpli2/ui';
 import type { UserDto } from '@chpli2/shared';
 import {
   AUTH_TOKEN_STORAGE_KEY,
@@ -32,6 +32,25 @@ const REMOTE_URLS: Record<string, string> = {
 };
 
 type View = 'home' | 'travel' | 'calendar' | 'notes' | 'bookmarks' | 'growth' | 'lifefolder';
+
+const NAV_ITEMS: { view: View; icon: IconName }[] = [
+  { view: 'home', icon: 'home' },
+  { view: 'travel', icon: 'travel' },
+  { view: 'calendar', icon: 'calendar' },
+  { view: 'notes', icon: 'notes' },
+  { view: 'bookmarks', icon: 'bookmarks' },
+  { view: 'growth', icon: 'growth' },
+  { view: 'lifefolder', icon: 'lifefolder' },
+];
+
+const MODULE_ICONS: Record<Exclude<View, 'home'>, IconName> = {
+  travel: 'travel',
+  calendar: 'calendar',
+  notes: 'notes',
+  bookmarks: 'bookmarks',
+  growth: 'growth',
+  lifefolder: 'lifefolder',
+};
 
 /** null = signed out; undefined = still validating the stored token. */
 type AuthState = { user: UserDto | null | undefined };
@@ -221,55 +240,17 @@ export default function App() {
             <span>CHPLI</span>
           </div>
           <nav className="sidebar__nav">
-            <button
-              type="button"
-              className={view === 'home' ? 'nav-item nav-item--active' : 'nav-item'}
-              onClick={() => selectView('home')}
-            >
-              {t('nav.home')}
-            </button>
-            <button
-              type="button"
-              className={view === 'travel' ? 'nav-item nav-item--active' : 'nav-item'}
-              onClick={() => selectView('travel')}
-            >
-              {t('nav.travel')}
-            </button>
-            <button
-              type="button"
-              className={view === 'calendar' ? 'nav-item nav-item--active' : 'nav-item'}
-              onClick={() => selectView('calendar')}
-            >
-              {t('nav.calendar')}
-            </button>
-            <button
-              type="button"
-              className={view === 'notes' ? 'nav-item nav-item--active' : 'nav-item'}
-              onClick={() => selectView('notes')}
-            >
-              {t('nav.notes')}
-            </button>
-            <button
-              type="button"
-              className={view === 'bookmarks' ? 'nav-item nav-item--active' : 'nav-item'}
-              onClick={() => selectView('bookmarks')}
-            >
-              {t('nav.bookmarks')}
-            </button>
-            <button
-              type="button"
-              className={view === 'growth' ? 'nav-item nav-item--active' : 'nav-item'}
-              onClick={() => selectView('growth')}
-            >
-              {t('nav.growth')}
-            </button>
-            <button
-              type="button"
-              className={view === 'lifefolder' ? 'nav-item nav-item--active' : 'nav-item'}
-              onClick={() => selectView('lifefolder')}
-            >
-              {t('nav.lifefolder')}
-            </button>
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.view}
+                type="button"
+                className={view === item.view ? 'nav-item nav-item--active' : 'nav-item'}
+                onClick={() => selectView(item.view)}
+              >
+                <Icon name={item.icon} size={18} />
+                {t(`nav.${item.view}`)}
+              </button>
+            ))}
           </nav>
         </aside>
         <div className="main">
@@ -319,7 +300,10 @@ export default function App() {
                         ['confidence', 'honesty', 'politeness', 'learning', 'iteration'] as const
                       ).map((key, index) => (
                         <div className="home__value-card" key={key}>
-                          <span className="home__value-letter" aria-hidden>
+                          <span
+                            className={`home__value-letter home__value-letter--${('CHPLI'[index] ?? '').toLowerCase()}`}
+                            aria-hidden
+                          >
                             {'CHPLI'[index]}
                           </span>
                           <span className="home__value-name">{t(`home.values.${key}.name`)}</span>
@@ -342,8 +326,14 @@ export default function App() {
                         key={module}
                         onClick={() => selectView(module)}
                       >
-                        <span className="home__module-name">{t(`nav.${module}`)}</span>
-                        <span className="home__module-desc">{t(`home.modules.${module}`)}</span>
+                        <span className={`home__module-icon home__module-icon--${module}`}>
+                          <Icon name={MODULE_ICONS[module]} size={20} />
+                        </span>
+                        <span className="home__module-text">
+                          <span className="home__module-name">{t(`nav.${module}`)}</span>
+                          <span className="home__module-desc">{t(`home.modules.${module}`)}</span>
+                        </span>
+                        <Icon name="arrow-right" size={16} className="home__module-arrow" />
                       </button>
                     ))}
                   </div>

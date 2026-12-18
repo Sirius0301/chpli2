@@ -55,13 +55,13 @@
 .variant-primary {
   background: var(--chpli-primary);
   border-color: var(--chpli-primary);
-  color: #ffffff;
+  color: var(--chpli-on-primary);
 }
 
 .variant-primary:hover {
   background: var(--chpli-primary-hover);
   border-color: var(--chpli-primary-hover);
-  color: #ffffff;
+  color: var(--chpli-on-primary);
 }
 
 .variant-primary:active {
@@ -72,7 +72,7 @@
 .variant-primary:disabled:hover {
   background: var(--chpli-primary);
   border-color: var(--chpli-primary);
-  color: #ffffff;
+  color: var(--chpli-on-primary);
 }
 
 /* Destructive outline — hover escalates to solid red (antd danger-default) */
@@ -84,7 +84,7 @@
 .variant-danger:hover {
   background: var(--chpli-danger);
   border-color: var(--chpli-danger);
-  color: #ffffff;
+  color: var(--chpli-on-primary);
 }
 
 .variant-danger:active {

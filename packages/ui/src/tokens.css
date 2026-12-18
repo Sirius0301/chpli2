@@ -1,9 +1,10 @@
 /**
  * CHPLI design tokens — the single source of truth for the visual language.
  *
- * Reference style: ant-design v5 light theme (values taken from its default
- * token set), adapted to CSS custom properties so every app — Host and all
- * Module Federation remotes — reads the same variables at runtime.
+ * Reference style: light "airy blue glass" — CHPLI brand blue is kept, the page
+ * gets a soft light-blue gradient, cards use soft shadows and glass is opt-in
+ * for chrome surfaces (sidebar / topbar / panels). Content surfaces stay opaque
+ * for readability.
  *
  * Loading contract: the Host entry imports this file once; remotes inherit
  * the variables through :root. Each remote also imports it in its standalone
@@ -19,12 +20,13 @@
   --chpli-font-md: 14px;
   --chpli-font-lg: 16px;
 
-  /* Brand — antd blue-6 scale */
+  /* Brand — CHPLI blue */
   --chpli-primary: #1677ff;
   --chpli-primary-hover: #4096ff;
   --chpli-primary-active: #0958d5;
   --chpli-primary-bg: #e6f4ff;
   --chpli-primary-border: #91caff;
+  --chpli-on-primary: #ffffff;
 
   /* Semantic states */
   --chpli-success: #52c41a;
@@ -39,6 +41,10 @@
   --chpli-warning-bg: #fffbe6;
   --chpli-warning-border: #ffe58f;
 
+  /* Focus rings */
+  --chpli-focus-ring: rgba(22, 119, 255, 0.18);
+  --chpli-danger-focus: rgba(255, 77, 79, 0.18);
+
   /* Neutrals — antd gray palette */
   --chpli-text: rgba(0, 0, 0, 0.88);
   --chpli-text-secondary: rgba(0, 0, 0, 0.65);
@@ -50,18 +56,76 @@
   --chpli-hover: rgba(0, 0, 0, 0.04);
   --chpli-selected: #e6f4ff;
 
-  /* Radius */
-  --chpli-radius-sm: 4px;
-  --chpli-radius: 6px;
-  --chpli-radius-lg: 8px;
+  /* Page background — light-blue airy gradient (host shell) */
+  --chpli-bg-gradient:
+    radial-gradient(1200px 600px at 12% -10%, rgba(22, 119, 255, 0.1), transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, rgba(64, 150, 255, 0.08), transparent 55%),
+    linear-gradient(180deg, #f7fbff 0%, #f2f6fd 100%);
 
-  /* Elevation — antd boxShadow tiers */
+  /* Glass surfaces — opt-in (chrome only; content stays on --chpli-surface) */
+  --chpli-surface-glass: rgba(255, 255, 255, 0.72);
+  --chpli-surface-glass-strong: rgba(255, 255, 255, 0.88);
+  --chpli-border-glass: rgba(255, 255, 255, 0.6);
+  --chpli-blur: 16px;
+  --chpli-blur-lg: 24px;
+  --chpli-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.7);
+
+  /* Status text on light tints */
+  --chpli-success-text: #1a7f37;
+  --chpli-warning-text: #9a6700;
+
+  /* Category tag pairs (e.g. Travel badges) */
+  --chpli-tag-indigo-bg: #e0e7ff;
+  --chpli-tag-indigo-text: #3730a3;
+  --chpli-tag-violet-bg: #fae8ff;
+  --chpli-tag-violet-text: #a21caf;
+  --chpli-tag-sky-bg: #e0f2fe;
+  --chpli-tag-sky-text: #0369a1;
+  --chpli-tag-green-bg: #f6ffed;
+  --chpli-tag-green-text: #389e0d;
+
+  /* Overlay / scrim */
+  --chpli-overlay: rgba(15, 23, 42, 0.45);
+
+  /* Hero (brand landscape) */
+  --chpli-hero-scrim: linear-gradient(
+    90deg,
+    rgba(8, 33, 66, 0.66) 0%,
+    rgba(8, 33, 66, 0.38) 46%,
+    rgba(8, 33, 66, 0.04) 100%
+  );
+  --chpli-hero-text: #ffffff;
+  --chpli-hero-text-secondary: rgba(255, 255, 255, 0.86);
+  --chpli-hero-tile-bg: rgba(255, 255, 255, 0.12);
+  --chpli-hero-tile-border: rgba(255, 255, 255, 0.22);
+
+  /* Accents — module icons / small decorative bits */
+  --chpli-accent-blue: #1677ff;
+  --chpli-accent-indigo: #4f6ef7;
+  --chpli-accent-green: #16a34a;
+  --chpli-accent-amber: #f59e0b;
+  --chpli-accent-violet: #8b5cf6;
+  --chpli-accent-teal: #14b8a6;
+  --chpli-accent-blue-bg: #e6f4ff;
+  --chpli-accent-indigo-bg: #eef0ff;
+  --chpli-accent-green-bg: #eaf7ef;
+  --chpli-accent-amber-bg: #fff4e5;
+  --chpli-accent-violet-bg: #f3eefe;
+  --chpli-accent-teal-bg: #e6f7f5;
+
+  /* Radius */
+  --chpli-radius-sm: 6px;
+  --chpli-radius: 8px;
+  --chpli-radius-lg: 12px;
+  --chpli-radius-xl: 16px;
+
+  /* Elevation — soft, airy */
   --chpli-shadow-sm:
-    0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02),
-    0 2px 4px 0 rgba(0, 0, 0, 0.02);
+    0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px rgba(16, 24, 40, 0.05);
   --chpli-shadow:
-    0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12),
-    0 9px 28px 8px rgba(0, 0, 0, 0.05);
+    0 8px 24px rgba(16, 24, 40, 0.08), 0 2px 8px rgba(16, 24, 40, 0.04);
+  --chpli-shadow-lg:
+    0 16px 48px rgba(16, 24, 40, 0.12), 0 4px 16px rgba(16, 24, 40, 0.06);
 
   /* Motion — antd standard easing */
   --chpli-motion: 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);

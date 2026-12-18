@@ -140,6 +140,14 @@ export interface NoteHomeCardDto {
   excerpt: string;
   category: string | null;
   publishedAt: string;
+  /** First inline note image id, used as the home card thumbnail (null when absent). */
+  coverImageId: string | null;
+}
+
+/** First note-image id referenced in markdown, for home card thumbnails. */
+export function firstNoteImageId(markdown: string): string | null {
+  const match = /!\[[^\]]*\]\(note-image:\/\/([0-9a-f-]{36})\)/.exec(markdown);
+  return match?.[1] ?? null;
 }
 
 /** Plain-text excerpt: strip common markdown syntax, collapse, cap length. */

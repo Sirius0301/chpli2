@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { noteExcerpt } from '../src/notes.js';
+import { firstNoteImageId, noteExcerpt } from '../src/notes.js';
 
 describe('noteExcerpt (N3 home cards)', () => {
   it('strips markdown syntax and collapses whitespace', () => {
@@ -23,5 +23,16 @@ describe('noteExcerpt (N3 home cards)', () => {
 
   it('handles an empty body', () => {
     expect(noteExcerpt('')).toBe('');
+  });
+});
+
+describe('firstNoteImageId', () => {
+  it('returns the first inline note-image id', () => {
+    const id = '11111111-2222-3333-4444-555555555555';
+    expect(firstNoteImageId(`![a](note-image://${id})\n\n![b](note-image://aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee)`)).toBe(id);
+  });
+
+  it('returns null when the body has no note image', () => {
+    expect(firstNoteImageId('plain markdown')).toBeNull();
   });
 });

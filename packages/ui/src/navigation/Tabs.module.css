@@ -56,13 +56,13 @@
 }
 
 .pill .active {
-  color: #ffffff;
+  color: var(--chpli-on-primary);
   background: var(--chpli-primary);
   border-color: var(--chpli-primary);
 }
 
 .pill .active:hover:not(:disabled) {
-  color: #ffffff;
+  color: var(--chpli-on-primary);
   background: var(--chpli-primary-hover);
   border-color: var(--chpli-primary-hover);
 }

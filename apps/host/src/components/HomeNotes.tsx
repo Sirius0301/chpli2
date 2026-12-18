@@ -1,10 +1,44 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, OverflowTooltip } from '@chpli2/ui';
+import { Button, Icon, OverflowTooltip } from '@chpli2/ui';
 import { authFetchHeaders } from '@chpli2/shared';
 import type { NoteHomeCardDto } from '@chpli2/shared';
 
 const PAGE_SIZE = 6;
+
+/** Loads a note's first inline image as an authenticated blob URL. */
+function NoteThumb({ imageId }: { imageId: string | null }) {
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!imageId) {
+      setUrl(null);
+      return;
+    }
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    fetch(`/api/notes/images/${imageId}/file`, { headers: authFetchHeaders() })
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (!blob || cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setUrl(objectUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setUrl(null);
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [imageId]);
+
+  return (
+    <span className="home__note-thumb" aria-hidden>
+      {url ? <img src={url} alt="" /> : <Icon name="notes" size={22} />}
+    </span>
+  );
+}
 
 /**
  * 首页笔记卡片区（N3 首页展示）：published 且勾选"首页展示"的笔记，
@@ -52,15 +86,18 @@ export default function HomeNotes() {
             className="home__note-card"
             onClick={() => openNote(card.id)}
           >
-            <OverflowTooltip text={card.title} className="home__note-title" />
-            {card.excerpt && <span className="home__note-excerpt">{card.excerpt}</span>}
-            <span className="home__note-meta">
-              {card.category && <span className="home__note-chip">{card.category}</span>}
-              <time>
-                {new Date(card.publishedAt).toLocaleDateString(i18n.language, {
-                  dateStyle: 'medium',
-                })}
-              </time>
+            <NoteThumb imageId={card.coverImageId} />
+            <span className="home__note-body">
+              <OverflowTooltip text={card.title} className="home__note-title" />
+              {card.excerpt && <span className="home__note-excerpt">{card.excerpt}</span>}
+              <span className="home__note-meta">
+                {card.category && <span className="home__note-chip">{card.category}</span>}
+                <time>
+                  {new Date(card.publishedAt).toLocaleDateString(i18n.language, {
+                    dateStyle: 'medium',
+                  })}
+                </time>
+              </span>
             </span>
           </button>
         ))}

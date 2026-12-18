@@ -104,6 +104,15 @@ test('30-day inactive bookmarks drop into the gray compact list (A96)', async ({
   const { execFileSync } = await import('node:child_process');
   // Absolute docker path: the Playwright worker PATH may not include it.
   const docker = process.env.DOCKER_BIN ?? '/usr/local/bin/docker';
+  // The isolated e2e runner points DATABASE_URL at chpli2_test; never assume the
+  // developer database name, or the backdate lands in the wrong database.
+  const dbName = (() => {
+    try {
+      return new URL(process.env.DATABASE_URL ?? '').pathname.replace(/^\//, '') || 'chpli2';
+    } catch {
+      return 'chpli2';
+    }
+  })();
   execFileSync(docker, [
     'exec',
     'chpli2-postgres',
@@ -111,7 +120,7 @@ test('30-day inactive bookmarks drop into the gray compact list (A96)', async ({
     '-U',
     'chpli2',
     '-d',
-    'chpli2',
+    dbName,
     '-c',
     `UPDATE bookmarks SET "lastClickedAt" = now() - interval '31 days' WHERE id = '${created.id}'`,
   ]);

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="CHPLI landscape">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe4fb"/>
+      <stop offset="0.42" stop-color="#e8f2ff"/>
+      <stop offset="0.66" stop-color="#fff5e2"/>
+      <stop offset="1" stop-color="#ffe3c2"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.4" r="0.42">
+      <stop offset="0" stop-color="#fffbe8" stop-opacity="0.98"/>
+      <stop offset="0.38" stop-color="#ffe49a" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ffcd6a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a6c9ec"/>
+      <stop offset="1" stop-color="#c2dcf4"/>
+    </linearGradient>
+    <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f9fce"/>
+      <stop offset="1" stop-color="#8fb6dc"/>
+    </linearGradient>
+    <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f74a8"/>
+      <stop offset="1" stop-color="#5a8ec0"/>
+    </linearGradient>
+    <linearGradient id="m4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e4c7a"/>
+      <stop offset="1" stop-color="#2f6a9e"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="640" fill="url(#sky)"/>
+  <circle cx="1170" cy="250" r="360" fill="url(#sun)"/>
+  <g filter="url(#soft)" opacity="0.55">
+    <ellipse cx="380" cy="170" rx="220" ry="38" fill="#ffffff"/>
+    <ellipse cx="640" cy="120" rx="160" ry="28" fill="#ffffff"/>
+    <ellipse cx="940" cy="190" rx="200" ry="34" fill="#ffffff"/>
+  </g>
+  <path d="M0 430 L170 360 L320 405 L500 300 L660 392 L820 330 L1000 414 L1180 342 L1360 404 L1600 330 L1600 640 L0 640 Z" fill="url(#m1)"/>
+  <path d="M0 492 L160 448 L280 478 L460 392 L600 464 L760 412 L900 484 L1080 422 L1260 484 L1440 430 L1600 470 L1600 640 L0 640 Z" fill="url(#m2)"/>
+  <path d="M0 548 L200 496 L360 536 L520 474 L700 544 L860 502 L1020 552 L1200 500 L1380 548 L1600 502 L1600 640 L0 640 Z" fill="url(#m3)"/>
+  <path d="M0 604 L220 574 L420 598 L620 558 L840 604 L1040 578 L1240 608 L1440 576 L1600 598 L1600 640 L0 640 Z" fill="url(#m4)"/>
+</svg>

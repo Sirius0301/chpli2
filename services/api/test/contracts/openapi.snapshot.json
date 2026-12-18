@@ -3040,6 +3040,11 @@
           },
           "publishedAt": {
             "type": "string"
+          },
+          "coverImageId": {
+            "type": "string",
+            "nullable": true,
+            "description": "First inline image id for the card thumbnail"
           }
         },
         "required": [

@@ -264,7 +264,7 @@
     display: block;
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--chpli-overlay);
     pointer-events: auto;
   }
 
@@ -274,7 +274,7 @@
     right: 0;
     bottom: 0;
     width: min(360px, 88vw);
-    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--chpli-shadow-lg);
     pointer-events: auto;
   }
 }
@@ -328,7 +328,7 @@
 
 .bm-editor__cats:focus-within {
   border-color: var(--chpli-primary);
-  box-shadow: 0 0 0 2px rgba(5, 145, 255, 0.1);
+  box-shadow: 0 0 0 2px var(--chpli-focus-ring);
 }
 
 .bm-editor__cats input {

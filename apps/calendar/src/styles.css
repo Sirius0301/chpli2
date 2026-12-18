@@ -297,7 +297,7 @@
   margin-left: auto;
   font-size: 14px;
   line-height: 1;
-  color: #fff;
+  color: var(--chpli-on-primary);
   background: var(--chpli-danger);
   border-radius: 4px;
   padding: 2px 4px;
@@ -347,7 +347,7 @@
 
 .tag-editor:focus-within {
   border-color: var(--chpli-primary);
-  box-shadow: 0 0 0 2px rgba(5, 145, 255, 0.1);
+  box-shadow: 0 0 0 2px var(--chpli-focus-ring);
 }
 
 .tag-editor input {
@@ -557,7 +557,7 @@
 
 .day-col--today .day-col__date {
   background: var(--chpli-primary);
-  color: #fff;
+  color: var(--chpli-on-primary);
   border-radius: 999px;
   min-width: 28px;
   height: 28px;
@@ -714,8 +714,8 @@
   right: 2px;
   border: none;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  background: var(--chpli-overlay);
+  color: var(--chpli-on-primary);
   cursor: pointer;
   font-size: 14px;
   line-height: 1;

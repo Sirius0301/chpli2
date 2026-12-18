@@ -8,7 +8,7 @@ CHPLI 的设计系统与原子组件库。参考 ant-design v5 的视觉语言�
 1. **Design Tokens**（`tokens.css`）：颜色、圆角、阴影、动效的唯一事实来源。
    所有组件只写 `var(--chpli-*)`，**禁止硬编码颜色**。Host 与各 remote 的入口
    各 import 一次（`:root` 重复定义是幂等的），MF 场景下所有应用共享同一套变量。
-2. **原子组件**（`components/`）：Button / Input / Textarea / Select / Chip / Modal / Empty。
+2. **原子组件**（`components/`）：Button / Input / Textarea / Select / Chip / Modal / Empty / Icon。
    无业务含义、不碰 API、不内置文案（文案由调用方经 i18n 传入）。
 3. **包工程**：workspace 包，消费方直接引 TS 源码（`main: src/index.ts`），
    不做独立构建/发布——这是内部组件库与 npm 开源库（需 rslib/rollup 构建 +
@@ -74,6 +74,13 @@ e2e 选择器作为兼容钩子保留。
 
 只动 `tokens.css`。例如换主色：改 `--chpli-primary` 及 hover/active/bg/border 四个派生值，
 全仓 7 个应用同时生效——这就是 token 层的意义。
+
+当前视觉语言为「轻玻璃蓝色」：`--chpli-bg-gradient` 是 Host 页面底色；
+`--chpli-surface-glass*` / `--chpli-blur` / `--chpli-border-glass` / `--chpli-glass-highlight`
+是**可选**玻璃材质，只用于侧栏、顶栏、抽屉等 chrome；正文/日历/Markdown 等内容面继续用
+不透明的 `--chpli-surface` 以保证可读性。`--chpli-on-primary`、`--chpli-focus-ring`、
+`--chpli-overlay`、`--chpli-shadow-lg`、`--chpli-radius-xl`、`--chpli-accent-*` 与
+`--chpli-hero-*` 分别承接主色上的文字、焦点环、遮罩、浮层阴影、大圆角、模块图标色和首页 hero。
 
 ## 维护纪律
 

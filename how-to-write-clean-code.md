@@ -177,6 +177,7 @@
 | 2026-11-30 | Memo 日视图 Notes 栏对齐 | Notes 栏与主区域同宽，默认右边比工具栏 Day 按钮多 16px，视觉未对齐 | 桌面 `.day-view` 增加右侧 16px 内边距，使 Notes 栏与 toolbar 内容右边缘一致；编辑面板打开时随主区域收缩；几何 e2e 覆盖默认对齐和面板打开位移 | Calendar 28；e2e 60；`pnpm verify:test` 467 | 视觉对齐、受控布局、可测试 |
 | 2026-11-30 | Memo due-card 跳转可见性 | due 卡片使用全局未过滤数据，日视图使用标签/优先级筛选数据；点击后编辑器打开但目标 Memo 不在列表 | `openDueInstance` 在目标不匹配当前筛选时清空筛选，并始终清空搜索；匹配时保留筛选；e2e 覆盖筛选与搜索排除 | Calendar 28；e2e 59；`pnpm verify:test` 467 | 数据一致性、状态边界、可测试 |
 | 2026-11-27 | 验证基础设施 | `resetDatabase()` 与开发库冲突；e2e 私有 class 无门禁；i18n 只靠人工 | 新增 `verify:test` / `test:e2e:test`（隔离库）；selector 基线与 `check:e2e-selectors`；`check:i18n`；GitHub Actions CI | `pnpm verify:test` 448；selector 246 不增加；i18n parity OK | 可测试性、反馈闭环 |
+| 2026-12-18 | UI 视觉升级（Design System + Host 首页） | 7 个导航按钮/6 个模块卡逐个手写重复；ui 组件散落 `#fff`、焦点环、遮罩、抽屉阴影硬编码；首页笔记卡片没有缩略图数据 | 新增 `Icon` 原子组件（内联 SVG + test）；Host 导航与模块卡改数据驱动渲染；ui 组件硬编码色收口为 `on-primary`/`focus-ring`/`overlay`/`shadow-lg` token；`NoteHomeCardDto` 增加 `coverImageId` 由正文首图派生并由 Host 经鉴权接口加载；其余 6 个 app 源码 CSS 硬编码色归零并移除 Notes 颜色兜底 | `pnpm verify:test` 473；`pnpm test:e2e:test` 全套 | 组件库优先、DRY、数据驱动、单一事实源、无硬编码 |
 
 验证口径：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（469 tests，未触碰开发库）；另运行 `pnpm typecheck`、`packages/ui` 32、`apps/calendar` 28、`apps/notes` 43、Memo+Notes e2e 60、Travel+user-journey e2e 10。未运行全量 e2e 的其余模块（Bookmarks/Growth/LifeFolder 等），本次改动未直接触及它们。具体数字以命令输出为准。
 

@@ -73,23 +73,23 @@ h2 {
 }
 
 .badge--type {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--chpli-tag-indigo-bg);
+  color: var(--chpli-tag-indigo-text);
 }
 
 .badge--memory {
-  background: #fae8ff;
-  color: #a21caf;
+  background: var(--chpli-tag-violet-bg);
+  color: var(--chpli-tag-violet-text);
 }
 
 .badge--mode {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: var(--chpli-tag-sky-bg);
+  color: var(--chpli-tag-sky-text);
 }
 
 .badge--sync {
-  background: #f6ffed;
-  color: #389e0d;
+  background: var(--chpli-tag-green-bg);
+  color: var(--chpli-tag-green-text);
 }
 
 /* Trip creation + list */
