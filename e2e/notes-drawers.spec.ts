@@ -33,6 +33,8 @@ test('search and tag drawer collapses next to New note and reopens from the bar'
   const collapse = sidebar.getByRole('button', { name: 'Collapse search & tags' });
   const newNote = sidebar.getByRole('button', { name: 'New note' });
   await expect(collapse).toBeVisible();
+  await expect(collapse).toHaveText('☰');
+  expect(await collapse.getAttribute('title')).toBeNull();
   await expect(newNote).toBeVisible();
   const [collapseBox, newNoteBox] = await Promise.all([
     collapse.boundingBox(),
@@ -55,7 +57,10 @@ test('narrow screens start with the search/tag drawer collapsed', async ({ page 
   await page.setViewportSize({ width: 390, height: 844 });
   await openNotes(page);
   await expect(page.getByTestId('notes-sidebar')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Expand search & tags' })).toBeVisible();
+  const expand = page.getByRole('button', { name: 'Expand search & tags' });
+  await expect(expand).toBeVisible();
+  await expect(expand).toHaveText('☰');
+  expect(await expand.getAttribute('title')).toBeNull();
   await expect(page.getByRole('button', { name: 'New note' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Expand search & tags' }).click();

@@ -137,6 +137,25 @@ describe('Notes app N2', () => {
     );
   });
 
+  it('keeps single newlines as line breaks and blank lines as paragraphs in preview', async () => {
+    stubFetch({
+      notes: [
+        noteDto({ id: A, title: '主页' }),
+        noteDto({ id: B, title: '引用者', body: `[[${A}]]第一段\n第二行\n\n新段落` }),
+      ],
+    });
+    render(<App />);
+    await waitFor(() => expect(noteCard('引用者')).toBeTruthy());
+    fireEvent.click(noteCard('引用者'));
+    fireEvent.click(screen.getByRole('tab', { name: '预览' }));
+
+    const preview = await screen.findByTestId('preview');
+    expect(preview.querySelectorAll('p')).toHaveLength(2);
+    expect(preview.querySelector('p br')).toBeTruthy();
+    expect(preview.querySelector('p')?.textContent).toBe('主页第一段\n第二行');
+    expect(preview.querySelectorAll('p')[1]?.textContent).toBe('新段落');
+  });
+
   it('lists backlinks of the selected note (A78)', async () => {
     stubFetch({
       notes: [noteDto({ id: A, title: '主页' })],

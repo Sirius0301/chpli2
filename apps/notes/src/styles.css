@@ -579,7 +579,9 @@
 }
 
 .markdown-body p {
-  margin: 0.4em 0;
+  /* A source blank line separates two paragraphs; keep the gap close to one
+     line height so the preview mirrors the editor's blank line. */
+  margin: 1.5em 0;
 }
 
 .markdown-body ul,

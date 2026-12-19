@@ -8,6 +8,7 @@ import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import type { NoteSummaryDto } from '@chpli2/shared';
 import { preprocessWikiLinks, isWikiHref, noteIdFromWikiHref, WIKI_HREF_PREFIX } from '../wiki';
+import remarkHardBreaks from '../remark-hard-breaks';
 import { isNoteImageSrc, noteImageIdFromSrc } from '../editor-utils';
 import { noteImageUrl } from '../api';
 import MermaidDiagram from './MermaidDiagram';
@@ -74,7 +75,7 @@ export default function MarkdownPreview({ body, allNotes, math, onOpenNote }: Ma
   return (
     <div className="markdown-body">
       <ReactMarkdown
-        remarkPlugins={math ? [remarkGfm, remarkMath] : [remarkGfm]}
+        remarkPlugins={math ? [remarkGfm, remarkMath, remarkHardBreaks] : [remarkGfm, remarkHardBreaks]}
         rehypePlugins={math ? [rehypeKatex] : []}
         urlTransform={urlTransform}
         components={components}

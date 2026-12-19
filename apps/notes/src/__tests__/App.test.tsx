@@ -254,8 +254,11 @@ describe('Notes app (N1)', () => {
     render(<App />);
     await waitFor(() => expect(noteCard('侧栏抽屉')).toBeTruthy());
     expect(screen.getByTestId('notes-sidebar')).toBeTruthy();
+    const collapse = screen.getByRole('button', { name: '收起搜索与标签' });
+    expect(collapse.textContent).toBe('☰');
+    expect(collapse.getAttribute('title')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: '收起搜索与标签' }));
+    fireEvent.click(collapse);
     expect(screen.queryByTestId('notes-sidebar')).toBeNull();
     const expand = screen.getByRole('button', { name: '展开搜索与标签' });
     expect(expand.getAttribute('aria-expanded')).toBe('false');
