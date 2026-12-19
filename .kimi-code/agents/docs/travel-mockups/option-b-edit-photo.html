@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1440">
+  <title>Option B · 编辑条目 · 照片 · CHPLI Travel Mockup</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="overlay-page">
+  <img class="overlay-bg" src="screenshots/option-b-edit.png" alt="">
+  <div class="overlay-scrim"></div>
+  <div class="type-modal">
+    <div class="type-modal__head">
+      <div>
+        <div class="eyebrow">Edit item</div>
+        <h2>编辑条目</h2>
+        <p>2026 欧洲之旅 · Day 2 · Basel · 计划与实际分开保存</p>
+      </div>
+      <button class="icon-btn" aria-label="关闭">×</button>
+    </div>
+    <div class="type-modal__body">
+      <aside class="type-list">
+        <div class="type-list__label">条目类型</div>
+        <div class="type-option">
+        <span class="type-option__mark type-option__mark--transport">交</span>
+        <div><strong>交通</strong><span>航班 / 火车 / 自驾</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--stay">宿</span>
+        <div><strong>住宿</strong><span>酒店 / 民宿 / 营地</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--activity">活</span>
+        <div><strong>活动</strong><span>景点 / 体验 / 节日</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--meal">餐</span>
+        <div><strong>餐饮</strong><span>餐厅 / 小吃 / 咖啡</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--place">地</span>
+        <div><strong>地点</strong><span>想去清单 / POI</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--note">记</span>
+        <div><strong>笔记</strong><span>Markdown 记录</span></div>
+      </div><div class="type-option type-option--active">
+        <span class="type-option__mark type-option__mark--photo">照</span>
+        <div><strong>照片</strong><span>相册 / EXIF</span></div>
+      </div>
+      </aside>
+      <section class="type-form">
+        <div class="type-form__head">
+          <div><div class="eyebrow">Photo</div><h3>照片</h3><p>照片 · Schwägalp 山间步道</p></div>
+          <span class="chip">图片 / 信息</span>
+        </div>
+        <div class="type-form__scroll">
+          
+<div class="photo-step">
+  <div class="photo-step__head">
+    <div class="photo-step__title"><span class="step-num">1</span><strong>选择图片（可多选）</strong></div>
+    <div class="photo-step__right"><span class="hint">当前 1 / 3 张</span><button class="btn btn--ghost btn--sm">取消当前选择</button></div>
+  </div>
+  <div class="photo-tray"><div class="photo-tile photo-tile--active">
+    <img src="assets/europe-alps.jpg" alt="Schwägalp 山间步道">
+    <span class="photo-tile__badge">编辑中</span>
+    <button class="photo-tile__remove" aria-label="取消该图片">×</button>
+  </div><div class="photo-tile">
+    <img src="assets/europe-meadow.jpg" alt="Schwägalp 草坡">
+    
+    <button class="photo-tile__remove" aria-label="取消该图片">×</button>
+  </div><div class="photo-tile">
+    <img src="assets/europe-peak.jpg" alt="Appenzell 山脊">
+    
+    <button class="photo-tile__remove" aria-label="取消该图片">×</button>
+  </div><div class="photo-tile photo-tile--add"><span>＋</span><small>添加图片</small></div></div>
+  <div class="photo-tray__hint">点击缩略图切换；× 取消该图片；上传成功后自动进入新图片编辑。</div>
+</div>
+<div class="photo-step">
+  <div class="photo-step__head">
+    <div class="photo-step__title"><span class="step-num">2</span><strong>编辑当前图片信息</strong></div>
+    <span class="hint">当前：Schwägalp 山间步道.jpg</span>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>说明</label><div class="input">Schwägalp 山间步道</div></div><div class="field"><label>拍摄时间</label><div class="input">2026-06-28 14:20</div></div><div class="field"><label>关联日程</label><div class="input">Day 3 · 阿彭策尔</div></div><div class="field"><label>关联地点</label><div class="input">Schwägalp</div></div><div class="field span-2"><label>标签</label><div class="tag-row"><span class="tag-pill">山</span><span class="tag-pill">徒步</span><span class="tag-pill">阿尔卑斯</span></div></div><div class="field"><label>定位</label><div class="input">46.86, 9.08</div></div><div class="field"><label>可见性</label><div class="input input--select"><span>私有</span><span class="input__chevron">⌄</span></div></div><div class="field"><label>设为行程封面</label><div class="toggle-row"><span>未开启</span><span class="toggle"></span></div></div><div class="field"><label>加入回忆相册</label><div class="toggle-row"><span>已开启</span><span class="toggle is-on"></span></div></div>
+  </div>
+</div>
+        </div>
+        <div class="type-form__footer">
+          <div class="footer-left">
+            <button class="btn btn--danger btn--sm">删除</button>
+            <span class="hint">图片存对象存储，数据库只保存元数据与关联。</span>
+          </div>
+          <div class="actions"><button class="btn btn--sm">取消</button><button class="btn btn--primary btn--sm">保存</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # CHPLI Memo / Notes 功能优先级排期
 
 > 状态：**2026-11-27 已确认并启动**；N-11 Mermaid 图表优先交付，其余按 P0 → P1 → P2 推进。已确认项写入 `ROADMAP.md`。
-> 范围：只覆盖 Memo（Calendar）与 Notes；Host/Travel/Bookmarks/Growth/LifeFolder 冻结。
+> 范围：只覆盖 Memo（Calendar）与 Notes；其他模块的冻结/解冻状态以 `AGENTS.md` 为准（Travel 于 2026-12-19 解冻）。
 > 基线：2026-11-27 的代码与 `ROADMAP.md`；当前 UI/交互基线见 Memo/Notes 最近交付记录。
 
 ## 一、排序原则

@@ -4,14 +4,15 @@
 >
 > 2026-12-18：已完成的切片任务书与过期走查记录已从仓库清理；决策要点保留在本文「已决策事项」，实现以代码为准。
 
-## 当前状态（2026-11-27）
+## 当前状态（2026-12-19）
 
+- **Travel 解冻与无迁移重建（2026-12-19）**：用户确认保留并采用 **Option B · 行程工作台** UI 设计，明确解冻 Travel；旧 Travel 未实际使用，明确**不做旧数据迁移**，旧测试数据可删除，后续按新功能直接建新表/新测试数据。当前进入迭代开发计划草案阶段，尚未开始代码切片。设计依据：[travel-mockups/README.md](.kimi-code/agents/docs/travel-mockups/README.md)（总览 `gallery-b.html`）；计划草案：[Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)（v2，待确认）。
 - **Host 侧边栏导航（2026-12-19）**：按用户本轮指令解冻 Host（仅调整侧边栏顺序与点击重置导航，未修改其他冻结 app）；顺序调整为 首页 → 日历 → 行程 → 笔记 → 书签 → 成长 → 人生文件夹。每次点击模块项都会递增导航 nonce 并重新挂载对应 remote，点击当前 app 也会回到其主页（如 Notes 编辑器 → NotesHome、Travel 详情 → 行程列表、Growth 子页 → 目标页）。新增 Host 单测与 `host-nav` e2e（顺序、Notes 回主页）。测试：Host 23、`host-nav` e2e 2 项通过；全量 e2e 91 通过、1 项 `user-journey` 日历用例因周六无「次日列」而失败（与本次无关）。
 - **Notes 预览换行保留（2026-12-19）**：预览/分屏/阅读视图新增本地 `remark-hard-breaks` 插件，使 Markdown 文本中的单个换行显示为 `<br>`，`\n\n` 仍为独立段落，长文连续行与编辑器行结构一致；段落间距由 0.4em 调整为 1.5em，源文空行在预览中有可见间隔；代码块/行内代码不受影响。新增单元测试覆盖单换行与空行分段，Notes 测试 46、Notes 相关 e2e 37 通过。
 - **Notes 抽屉折叠（2026-12-19）**：左侧搜索与标签栏的抽屉按钮放在侧栏头部「新建笔记」旁边，仅保留图标（保留 `aria-label`，无可见文字/tooltip）；收起后仅保留顶部窄工具栏（含图标展开按钮与「新建笔记」），主区域随之扩展；窄屏默认收起，与 Calendar 筛选栏一致。编辑器标题/发布信息区新增向下抽屉按钮，收起后正文 canvas 占用释放出的高度。中/英/德文案齐全；新增 `notes-drawers` e2e 覆盖侧栏宽度变化、仅图标按钮、窄屏默认状态与正文高度增长。测试：Notes 45、`pnpm check:i18n`、Notes 相关 e2e 全部通过。
 - **Memo 周视图标题（2026-12-19）**：周视图工具栏标题由「11月22日 – 2026年11月28日」改为「2026年：11月22日 – 11月28日, 第47周」；周数按周日为首日计算（年内第 N 个周日即第 N 周，年标签取周起始年，跨年周显示「2026–2027年」），中/英/德三语模板；窄屏标题在空格处换行、不拆日期 token，e2e 标题高度断言调整为 <45（工具栏高度 <90 不变）。测试：Calendar 35、`pnpm check:i18n`、`memo-jump-date` + `memo-day-notes` e2e 8 项通过。
 - **UI 视觉升级（2026-12-18，用户选择「品牌蓝 · 轻玻璃」，解冻全部 app）**：`packages/ui` token 扩展为轻玻璃蓝色体系（保留品牌蓝 `#1677ff`；新增浅蓝渐变页底、可选玻璃 chrome、柔和阴影、较大圆角、`on-primary/focus-ring/overlay/shadow-lg/radius-xl/accent/hero` token）；新增 `Icon` 原子组件（内联 SVG 线图标，`tsx+test`）；清理 ui 组件中的硬编码颜色（`#fff`、焦点环、遮罩、抽屉阴影）并改引用 token；Host 壳层改版：玻璃侧栏/顶栏、图标导航与选中态、原创矢量山景 hero（`hero-mountains.svg`）、图标模块卡、笔记卡片缩略图；首页笔记卡片 DTO 增加 `coverImageId`（取正文首张 `note-image://`），Host 经鉴权接口加载真实缩略图，无图时回退图标。信息架构与现有交互不变（仍是真实模块：旅行/书签；未新增「写笔记」悬浮入口）。测试：shared 67、ui 34、API 257、Host 21、Calendar 28、Notes 43、Travel 6、Bookmarks 5、Growth 8、LifeFolder 4，`pnpm verify:test` 473、e2e 全套见本轮交付。用户已明确本轮 UI 设计解冻全部 app；落地按 AGENTS.md 逐 app 迁移并跑受影响测试。**续（同日）**：其余 6 个 app 的 `src/styles.css` 硬编码颜色全部改引用 token（新增 `success-text` / `warning-text` / `tag-*` token），并移除 Notes 的 7 处 `var(--chpli-x, 兜底)`；`apps/*/src/styles.css` 硬编码颜色与颜色兜底均为 0，其余 app 通过共享 token 自动跟随新视觉。
-- **Harness/流程治理（2026-11-27）**：规则改为单一事实源（`AGENTS.md` 10 条强制规则 / harness 工作流与陷阱 / checklist 验证矩阵 / clean-code 台账 / UI README / e2e 选择器规范）；新增 `pnpm verify:test`（自动使用独立 `chpli2_test`）、`pnpm test:e2e:test`（隔离库且不复用 dev 服务）、`check:e2e-selectors`（私有 class 基线只减不增）、`check:i18n`（三语 key 一致性）；新增 GitHub Actions CI。当前冻结 Host/Travel/Bookmarks/Growth/LifeFolder，只推进 Memo/Notes。
+- **Harness/流程治理（2026-11-27）**：规则改为单一事实源（`AGENTS.md` 10 条强制规则 / harness 工作流与陷阱 / checklist 验证矩阵 / clean-code 台账 / UI README / e2e 选择器规范）；新增 `pnpm verify:test`（自动使用独立 `chpli2_test`）、`pnpm test:e2e:test`（隔离库且不复用 dev 服务）、`check:e2e-selectors`（私有 class 基线只减不增）、`check:i18n`（三语 key 一致性）；新增 GitHub Actions CI。当时冻结 Host/Travel/Bookmarks/Growth/LifeFolder，只推进 Memo/Notes（Travel 已于 2026-12-19 解冻）。
 - **Mermaid 思维导图主题（2026-11-30，N-11 后续）**：思维导图提供「彩色 / 极简」两种 XMind 风格；中央主题深色、分支独立色板、根边粗渐变细、圆角节点与无硬边框；主题切换持久化；通过注入 SVG 样式绕过 Mermaid 内置 id 选择器。Mermaid 原生径向布局与 XMind 自由布局仍有差异。测试：Notes 43、e2e 60、`pnpm verify:test` 469。
 - **Notes 侧栏标题计数（2026-11-30）**：标签、分类标题右侧分别显示各自候选数量（不同标签/分类数，非笔记总数），与行内单值计数互补；筛选/别名更新后随聚合刷新。测试：Notes 42、e2e 60、`pnpm verify:test` 468。
 - **Memo 日视图 Notes 栏对齐（2026-11-30）**：桌面日视图的「当天笔记」栏默认右边与工具栏 `Day` 按钮右边对齐（16px 工具栏内边距）；打开 Memo 编辑面板时主区域收缩，Notes 栏随之左移，关闭后恢复。新增几何 e2e 断言。测试：Memo/Notes e2e 60、`pnpm verify:test` 467。
@@ -81,11 +82,13 @@
 | Life Folder | L1 | 分类体系 + 文件记录（MinIO）+ 模板 + 推荐；敏感默认私有 | 已交付（2026-11-14） |
 | Life Folder | L2 | 对话协助（OpenAI 兼容网关，env 配置，未配置 503 降级） | 待启动（网关设计见 L1 决策） |
 
-### Travel 模块（已交付部分保持）
-- Plan/Memory 双形态、同级地图连线、日历同步投影已交付；随 M0 补用户隔离。
+### Travel 模块（旧实现；2026-12-19 起无迁移重建）
+- 旧 Plan/Memory 双形态、同级地图连线、日历同步投影曾交付；用户确认旧 Travel 未实际使用，不迁移旧数据，按 Option B UI 和新模型重建，不保留旧 API/数据兼容。
 
 ## 已决策事项
 
+- 2026-12-19 **Travel 无迁移重建**：旧 Travel 未实际使用；用户确认不迁移旧数据、旧测试数据可删除，按新的 TripPlace/分类对象模型和新测试数据直接重建；计划 v2 见 `.kimi-code/agents/docs/Travel-Iteration-Plan.md`。
+- 2026-12-19 **Travel 解冻与 UI 设计确认**：用户确认保留/采用 Option B UI（见 `.kimi-code/agents/docs/travel-mockups/`），明确解冻 Travel，进入迭代开发计划讨论；计划草案见 `.kimi-code/agents/docs/Travel-Iteration-Plan.md`，待确认，尚未开始代码切片。
 - 2026-12-18 **UI 视觉升级方向（用户选择 + 全 app 解冻）**：用户确认方向四「玻璃拟态」的品牌蓝轻量版——保留 CHPLI 蓝色 Logo 与 C/H/P/L/I 价值观、浅蓝渐变背景、玻璃质感卡片、柔和阴影、山景 hero、图标导航/模块卡、笔记缩略图；**保留现有信息架构与操作习惯**，不改导航模块、不新增悬浮入口。用户明确「UI 设计可以解冻所有 app」，本轮 UI 设计覆盖 Host 及 6 个 remote；产品仍保留逐 app 迁移、逐 app 跑测试的纪律。实现落点：`packages/ui` token + `Icon`、Host 壳层/首页、HomeNotes 缩略图、`NoteHomeCardDto.coverImageId`（共享契约 + API + 快照）。
 - 2026-11-27 **Memo/Notes 功能排期确认**：N-11 Mermaid、N-01 Notes 回收站、M-03 通知深链接、M-01 Memo 搜索、N-02 标签/分类管理、N-03 搜索高亮/摘要、M-04 跳转到指定日期、N-04 版本 Diff 均已交付；下一刀为 N-05 出链/反链上下文。M-02 单次实例编辑暂不做（需“实例例外”模型）；N-09 评论/公开分享继续 Hold；N-08 通用附件、N-10 富文本大改、M-08 通知时间配置暂缓。详见 `.kimi-code/agents/docs/CHPLI-Memo-Notes-Feature-Backlog.md`。
 - 2026-11-27 **迭代冻结**：只允许修改 Memo（Calendar）/Notes 及其依赖；Host/Travel/Bookmarks/Growth/LifeFolder 冻结，按用户明确指令单个解冻。解冻前不得以“统一 UI”为由批量修改。

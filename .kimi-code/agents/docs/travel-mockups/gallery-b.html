@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travel UI Mockups · Option B</title>
+  <style>
+    body { margin: 0; padding: 28px; background: #f3f7fd; color: #172b4d; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .intro { margin: 0 0 6px; color: #70849b; font-size: 13px; }
+    .top-links { margin: 0 0 24px; font-size: 12px; }
+    .top-links a { color: #1677ff; text-decoration: none; margin-right: 14px; }
+    h2 { margin: 28px 0 12px; font-size: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    article { background: #fff; border: 1px solid #e6eef8; border-radius: 16px; padding: 12px; box-shadow: 0 8px 24px rgba(38,74,128,.07); }
+    article h3 { margin: 2px 0 4px; font-size: 14px; }
+    article p { margin: 0 0 9px; color: #70849b; font-size: 11px; line-height: 1.5; min-height: 32px; }
+    article a { display: block; color: inherit; text-decoration: none; }
+    article a:hover h3 { color: #1677ff; }
+    img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #edf3fa; }
+    .note { margin: 0 0 16px; padding: 11px 13px; background: #fff; border: 1px solid #e6eef8; border-radius: 12px; color: #70849b; font-size: 12px; line-height: 1.6; }
+    @media (max-width: 900px) { .grid, .grid--three { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Travel UI Mockups · Option B</h1>
+  <p class="intro">行程工作台（Workspace）；当前选定的方案。点击标题打开对应的可编辑 HTML 源文件。</p>
+  <p class="top-links"><a href="gallery.html">A/B 初版对比</a><a href="README.md">设计说明</a></p>
+  <div class="note">B 首页与展示页“回忆相册”使用同一套轮播：上方一张大图、左右箭头，下方 5 张缩略图；排序按更新时间 / 创建时间。条目类型编辑器展示在 B 编辑页背景上，左侧为 7 种类型，右侧为计划/实际表单。所有类型都支持删除；照片编辑器支持一次上传多张、取消当前选择和继续上传，上传成功后会自动切换到新图片；因此拆成“选择图片”“已上传多张”“上传新图成功”三态。</div>
+
+  <h2>核心页面</h2>
+  <div class="grid">
+    <article>
+      <a href="option-b-home.html"><h3>B · 首页</h3><p>最近回忆轮播、统计、我的行程列表、导入入口</p><img src="screenshots/option-b-home.png" alt="Option B home"></a>
+    </article>
+    <article>
+      <a href="option-b-edit.html"><h3>B · 行程编辑</h3><p>日程双轨表、条目属性面板、计划/回忆切换</p><img src="screenshots/option-b-edit.png" alt="Option B edit"></a>
+    </article>
+    <article>
+      <a href="option-b-display.html"><h3>B · 行程展示 · 概览</h3><p>统计、日程概览、回忆相册轮播、路线/费用/住宿</p><img src="screenshots/option-b-display.png" alt="Option B display overview"></a>
+    </article>
+  </div>
+
+  <h2>条目类型编辑器</h2>
+  <div class="grid grid--three">
+    <article><a href="option-b-edit-transport.html"><h3>交通</h3><p>时间、状态、预订、日历同步</p><img src="screenshots/option-b-edit-transport.png" alt="Transport editor"></a></article>
+    <article><a href="option-b-edit-stay.html"><h3>住宿</h3><p>入住/退房、确认号、实际入住、评分</p><img src="screenshots/option-b-edit-stay.png" alt="Stay editor"></a></article>
+    <article><a href="option-b-edit-activity.html"><h3>活动</h3><p>日程、链接、参与人、实际到访</p><img src="screenshots/option-b-edit-activity.png" alt="Activity editor"></a></article>
+    <article><a href="option-b-edit-meal.html"><h3>餐饮</h3><p>餐厅、菜品、人均、实际支出</p><img src="screenshots/option-b-edit-meal.png" alt="Meal editor"></a></article>
+    <article><a href="option-b-edit-place.html"><h3>地点</h3><p>国家/城市、坐标、开放时间、到访状态</p><img src="screenshots/option-b-edit-place.png" alt="Place editor"></a></article>
+    <article><a href="option-b-edit-note.html"><h3>笔记</h3><p>标题、关联、标签、Markdown 正文</p><img src="screenshots/option-b-edit-note.png" alt="Note editor"></a></article>
+    <article><a href="option-b-edit-photo.html"><h3>照片 · 已上传多张</h3><p>缩略图队列，切换当前编辑；支持取消当前选择、继续上传</p><img src="screenshots/option-b-edit-photo.png" alt="Photo editor"></a></article>
+    <article><a href="option-b-edit-photo-empty.html"><h3>照片 · 选择图片</h3><p>先上传/选择图片，信息区在选择后才可编辑；支持多选</p><img src="screenshots/option-b-edit-photo-empty.png" alt="Photo editor empty state"></a></article>
+    <article><a href="option-b-edit-photo-new.html"><h3>照片 · 上传新图</h3><p>上传成功后自动切换到新图片，并直接进入信息编辑</p><img src="screenshots/option-b-edit-photo-new.png" alt="Photo editor new upload state"></a></article>
+  </div>
+
+  <h2>展示页二级 Tab</h2>
+  <div class="grid">
+    <article><a href="option-b-display-schedule.html"><h3>日程</h3><p>按天时间轴，交通/住宿/活动/餐饮与当天信息</p><img src="screenshots/option-b-display-schedule.png" alt="Schedule tab"></a></article>
+    <article><a href="option-b-display-map.html"><h3>地图</h3><p>城市级路线示意，国家/城市/市内图层切换</p><img src="screenshots/option-b-display-map.png" alt="Map tab"></a></article>
+    <article><a href="option-b-display-stay-transport.html"><h3>住宿交通</h3><p>住宿卡片、交通列表、停留分布</p><img src="screenshots/option-b-display-stay-transport.png" alt="Stay & transport tab"></a></article>
+    <article><a href="option-b-display-notes-expenses.html"><h3>笔记费用</h3><p>旅行笔记、费用总览、分类与最近消费</p><img src="screenshots/option-b-display-notes-expenses.png" alt="Notes & expenses tab"></a></article>
+    <article><a href="option-b-display-import-export.html"><h3>导入导出</h3><p>导入批次、映射预览、导出格式与隐私选项</p><img src="screenshots/option-b-display-import-export.png" alt="Import & export tab"></a></article>
+    <article><a href="option-b-display-photos.html"><h3>照片（补充）</h3><p>同款轮播、照片网格、筛选与排序</p><img src="screenshots/option-b-display-photos.png" alt="Photos tab"></a></article>
+  </div>
+</body>
+</html>

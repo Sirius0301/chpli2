@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-label="江南水乡插画">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dff3ff"/>
+      <stop offset="0.62" stop-color="#b7dfea"/>
+      <stop offset="1" stop-color="#7bb7c4"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d9eac"/>
+      <stop offset="1" stop-color="#2d6879"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8d2bd"/>
+      <stop offset="1" stop-color="#6ea59a"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f4c55"/>
+      <stop offset="1" stop-color="#232b31"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="460" fill="url(#sky)"/>
+  <circle cx="638" cy="116" r="54" fill="#fff8dd" opacity="0.86"/>
+  <circle cx="638" cy="116" r="74" fill="#fff8dd" opacity="0.18"/>
+  <path d="M0 250 C95 210 170 220 250 245 C330 270 410 230 505 232 C605 234 690 260 800 225 V330 H0Z" fill="url(#hill)" opacity="0.78"/>
+  <path d="M0 286 C110 255 195 276 280 295 C370 315 455 282 560 286 C660 290 735 312 800 292 V345 H0Z" fill="#5e998d" opacity="0.7"/>
+  <path d="M0 324 C125 302 240 322 350 330 C470 338 575 310 690 318 C745 322 778 330 800 328 V460 H0Z" fill="url(#water)"/>
+  <g opacity="0.38" fill="none" stroke="#dff7ff" stroke-linecap="round">
+    <path d="M44 361c46-11 86-11 132 0" stroke-width="2.5"/>
+    <path d="M303 392c66-14 123-14 189 0" stroke-width="3"/>
+    <path d="M546 355c44-9 93-9 137 0" stroke-width="2.5"/>
+    <path d="M120 416c58-11 103-11 161 0" stroke-width="2"/>
+    <path d="M615 423c48-9 86-9 134 0" stroke-width="2"/>
+  </g>
+  <g>
+    <path d="M88 324 L88 244 L206 244 L206 324 Z" fill="#f7f3e8"/>
+    <path d="M72 246 L147 196 L222 246 Z" fill="url(#roof)"/>
+    <path d="M104 262 H130 V324 H104Z" fill="#7a9a9c" opacity="0.8"/>
+    <path d="M156 262 H186 V288 H156Z" fill="#8fb1b3" opacity="0.75"/>
+    <path d="M96 324 H198" stroke="#33484f" stroke-width="4"/>
+  </g>
+  <g>
+    <path d="M226 324 L226 222 L368 222 L368 324 Z" fill="#fbf7ec"/>
+    <path d="M204 224 L296 164 L388 224 Z" fill="url(#roof)"/>
+    <path d="M250 244 H282 V324 H250Z" fill="#6e8f94" opacity="0.75"/>
+    <path d="M310 244 H344 V286 H310Z" fill="#9ab8ba" opacity="0.8"/>
+    <path d="M238 190 L296 156 L354 190" fill="none" stroke="#4e5d63" stroke-width="7" stroke-linejoin="round" opacity="0.68"/>
+    <path d="M234 324 H362" stroke="#33484f" stroke-width="4"/>
+  </g>
+  <g>
+    <path d="M400 324 L400 254 L498 254 L498 324 Z" fill="#f6f1e5"/>
+    <path d="M382 256 L449 210 L516 256 Z" fill="url(#roof)"/>
+    <path d="M420 270 H446 V324 H420Z" fill="#86a7a9" opacity="0.78"/>
+    <path d="M462 270 H484 V294 H462Z" fill="#9abbbe" opacity="0.7"/>
+  </g>
+  <path d="M522 324 C558 300 606 300 642 324 L642 333 C598 314 560 314 522 333Z" fill="#e9e4d6" opacity="0.9"/>
+  <path d="M538 324 C568 310 600 310 628 324" fill="none" stroke="#637a7e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M600 350 H734 L716 374 H620Z" fill="#2d3c44" opacity="0.86"/>
+  <path d="M641 349 V321 M667 349 V321" stroke="#2d3c44" stroke-width="5" stroke-linecap="round"/>
+  <path d="M633 349 H700" stroke="#f3ede0" stroke-width="4" opacity="0.7"/>
+  <g fill="none" stroke="#e8d7a7" stroke-width="2" opacity="0.65">
+    <path d="M110 358c30-4 62-4 92 0"/>
+    <path d="M254 380c28-4 57-4 85 0"/>
+    <path d="M470 350c32-5 68-5 100 0"/>
+  </g>
+  <g opacity="0.55" fill="#2a5963">
+    <path d="M0 430 C64 416 122 416 186 430 L186 460 H0Z"/>
+    <path d="M512 438 C586 424 660 424 734 438 L734 460 H512Z"/>
+  </g>
+</svg>

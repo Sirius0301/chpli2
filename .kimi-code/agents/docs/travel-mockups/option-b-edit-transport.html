@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1440">
+  <title>Option B · 编辑条目 · 交通 · CHPLI Travel Mockup</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="overlay-page">
+  <img class="overlay-bg" src="screenshots/option-b-edit.png" alt="">
+  <div class="overlay-scrim"></div>
+  <div class="type-modal">
+    <div class="type-modal__head">
+      <div>
+        <div class="eyebrow">Edit item</div>
+        <h2>编辑条目</h2>
+        <p>2026 欧洲之旅 · Day 2 · Basel · 计划与实际分开保存</p>
+      </div>
+      <button class="icon-btn" aria-label="关闭">×</button>
+    </div>
+    <div class="type-modal__body">
+      <aside class="type-list">
+        <div class="type-list__label">条目类型</div>
+        <div class="type-option type-option--active">
+        <span class="type-option__mark type-option__mark--transport">交</span>
+        <div><strong>交通</strong><span>航班 / 火车 / 自驾</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--stay">宿</span>
+        <div><strong>住宿</strong><span>酒店 / 民宿 / 营地</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--activity">活</span>
+        <div><strong>活动</strong><span>景点 / 体验 / 节日</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--meal">餐</span>
+        <div><strong>餐饮</strong><span>餐厅 / 小吃 / 咖啡</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--place">地</span>
+        <div><strong>地点</strong><span>想去清单 / POI</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--note">记</span>
+        <div><strong>笔记</strong><span>Markdown 记录</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--photo">照</span>
+        <div><strong>照片</strong><span>相册 / EXIF</span></div>
+      </div>
+      </aside>
+      <section class="type-form">
+        <div class="type-form__head">
+          <div><div class="eyebrow">Transport</div><h3>交通</h3><p>火车 · ICE 103 · 地点 → 地点（同级）</p></div>
+          <span class="chip">计划 / 实际</span>
+        </div>
+        <div class="type-form__scroll">
+          <div class="form-grid"><div class="field"><label>方式</label><div class="input input--select"><span>火车</span><span class="input__chevron">⌄</span></div></div><div class="field"><label>车次 / 航班号</label><div class="input">ICE 103</div></div><div class="field"><label>出发地（地点级）</label><div class="input">Frankfurt(M) Flughafen Fernbf</div></div><div class="field"><label>到达地（地点级）</label><div class="input">Basel SBB</div></div><div class="field"><label>计划出发</label><div class="input">2026-06-27 09:51</div></div><div class="field"><label>计划到达</label><div class="input">2026-06-27 12:48</div></div><div class="field"><label>预订平台</label><div class="input">SBB</div></div><div class="field"><label>确认号</label><div class="input">•••• 2841</div></div><div class="field"><label>同步到日历</label><div class="toggle-row"><span>已开启</span><span class="toggle is-on"></span></div></div><div class="field"><label>票价</label><div class="input">CHF 42</div></div><div class="field span-2"><label>备注</label><div class="textarea">与 Daniel、Karin 在 Basel 会合。</div></div></div><div class="actual-block"><div class="actual-block__label"><strong>实际记录</strong><span>可选 · 为空时沿用计划</span></div><div class="form-grid"><div class="field"><label>实际出发</label><div class="input">2026-06-27 09:51</div></div><div class="field"><label>实际到达</label><div class="input">2026-06-27 12:48</div></div><div class="field"><label>状态</label><div class="input input--select"><span>准时</span><span class="input__chevron">⌄</span></div></div><div class="field"><label>延误</label><div class="input">0 分钟</div></div></div></div>
+        </div>
+        <div class="type-form__footer">
+          <div class="footer-left">
+            <button class="btn btn--danger btn--sm">删除</button>
+            <span class="hint">实际为空时，回忆视图沿用计划；日历只使用计划时间。</span>
+          </div>
+          <div class="actions"><button class="btn btn--sm">取消</button><button class="btn btn--primary btn--sm">保存</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

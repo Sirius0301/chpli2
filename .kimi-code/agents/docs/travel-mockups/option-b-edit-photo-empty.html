@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1440">
+  <title>Option B · 选择照片 · 照片 · CHPLI Travel Mockup</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="overlay-page">
+  <img class="overlay-bg" src="screenshots/option-b-edit.png" alt="">
+  <div class="overlay-scrim"></div>
+  <div class="type-modal">
+    <div class="type-modal__head">
+      <div>
+        <div class="eyebrow">Choose photo</div>
+        <h2>选择照片</h2>
+        <p>2026 欧洲之旅 · 先选择图片</p>
+      </div>
+      <button class="icon-btn" aria-label="关闭">×</button>
+    </div>
+    <div class="type-modal__body">
+      <aside class="type-list">
+        <div class="type-list__label">条目类型</div>
+        <div class="type-option">
+        <span class="type-option__mark type-option__mark--transport">交</span>
+        <div><strong>交通</strong><span>航班 / 火车 / 自驾</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--stay">宿</span>
+        <div><strong>住宿</strong><span>酒店 / 民宿 / 营地</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--activity">活</span>
+        <div><strong>活动</strong><span>景点 / 体验 / 节日</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--meal">餐</span>
+        <div><strong>餐饮</strong><span>餐厅 / 小吃 / 咖啡</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--place">地</span>
+        <div><strong>地点</strong><span>想去清单 / POI</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--note">记</span>
+        <div><strong>笔记</strong><span>Markdown 记录</span></div>
+      </div><div class="type-option type-option--active">
+        <span class="type-option__mark type-option__mark--photo">照</span>
+        <div><strong>照片</strong><span>相册 / EXIF</span></div>
+      </div>
+      </aside>
+      <section class="type-form">
+        <div class="type-form__head">
+          <div><div class="eyebrow">Photo</div><h3>照片</h3><p>可一次选择多张图片</p></div>
+          <span class="chip">图片 / 信息</span>
+        </div>
+        <div class="type-form__scroll">
+          
+<div class="photo-step">
+  <div class="photo-step__head">
+    <div class="photo-step__title"><span class="step-num">1</span><strong>选择图片</strong></div>
+    <span class="hint">先上传 / 选择图片，再编辑信息</span>
+  </div>
+  <div class="photo-dropzone">
+    <span class="photo-dropzone__icon">＋</span>
+    <strong>选择多张图片或拖入图片</strong>
+    <span>JPG / PNG / WebP · 支持一次选择多张 · 支持从 EXIF 读取拍摄时间与定位</span>
+  </div>
+</div>
+<div class="photo-step photo-step--disabled">
+  <div class="photo-step__head">
+    <div class="photo-step__title"><span class="step-num">2</span><strong>编辑图片信息</strong></div>
+    <span class="hint">选择图片后可编辑</span>
+  </div>
+  <div class="form-grid is-disabled">
+    <div class="field"><label>说明</label><div class="input">选择图片后填写</div></div><div class="field"><label>拍摄时间</label><div class="input">自动读取 EXIF</div></div><div class="field"><label>关联日程</label><div class="input">—</div></div><div class="field"><label>关联地点</label><div class="input">—</div></div><div class="field span-2"><label>标签</label><div class="tag-row"><span class="tag-placeholder">选择图片后添加标签</span></div></div><div class="field"><label>可见性</label><div class="input input--select"><span>私有</span><span class="input__chevron">⌄</span></div></div>
+  </div>
+</div>
+        </div>
+        <div class="type-form__footer">
+          <div class="footer-left">
+            
+            <span class="hint">选择图片后进入图片信息编辑；支持一次选择多张。</span>
+          </div>
+          <div class="actions"><button class="btn btn--sm">取消</button><button class="btn btn--primary btn--sm">选择多张图片</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

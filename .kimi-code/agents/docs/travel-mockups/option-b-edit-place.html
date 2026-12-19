@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1440">
+  <title>Option B · 编辑条目 · 地点 · CHPLI Travel Mockup</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="overlay-page">
+  <img class="overlay-bg" src="screenshots/option-b-edit.png" alt="">
+  <div class="overlay-scrim"></div>
+  <div class="type-modal">
+    <div class="type-modal__head">
+      <div>
+        <div class="eyebrow">Edit item</div>
+        <h2>编辑条目</h2>
+        <p>2026 欧洲之旅 · Day 2 · Basel · 计划与实际分开保存</p>
+      </div>
+      <button class="icon-btn" aria-label="关闭">×</button>
+    </div>
+    <div class="type-modal__body">
+      <aside class="type-list">
+        <div class="type-list__label">条目类型</div>
+        <div class="type-option">
+        <span class="type-option__mark type-option__mark--transport">交</span>
+        <div><strong>交通</strong><span>航班 / 火车 / 自驾</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--stay">宿</span>
+        <div><strong>住宿</strong><span>酒店 / 民宿 / 营地</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--activity">活</span>
+        <div><strong>活动</strong><span>景点 / 体验 / 节日</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--meal">餐</span>
+        <div><strong>餐饮</strong><span>餐厅 / 小吃 / 咖啡</span></div>
+      </div><div class="type-option type-option--active">
+        <span class="type-option__mark type-option__mark--place">地</span>
+        <div><strong>地点</strong><span>想去清单 / POI</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--note">记</span>
+        <div><strong>笔记</strong><span>Markdown 记录</span></div>
+      </div><div class="type-option">
+        <span class="type-option__mark type-option__mark--photo">照</span>
+        <div><strong>照片</strong><span>相册 / EXIF</span></div>
+      </div>
+      </aside>
+      <section class="type-form">
+        <div class="type-form__head">
+          <div><div class="eyebrow">Place</div><h3>地点</h3><p>地点 · Römerberg · Frankfurt</p></div>
+          <span class="chip">计划 / 实际</span>
+        </div>
+        <div class="type-form__scroll">
+          <div class="form-grid"><div class="field"><label>名称</label><div class="input">Römerberg</div></div><div class="field"><label>类别</label><div class="input input--select"><span>景点</span><span class="input__chevron">⌄</span></div></div><div class="field"><label>国家</label><div class="input">德国</div></div><div class="field"><label>城市</label><div class="input">Frankfurt</div></div><div class="field"><label>地址</label><div class="input">Römerberg, 60311 Frankfurt</div></div><div class="field"><label>坐标</label><div class="input">50.1109, 8.6821</div></div><div class="field"><label>开放时间</label><div class="input">全天</div></div><div class="field"><label>预约链接</label><div class="input">—</div></div><div class="field"><label>状态</label><div class="input input--select"><span>已到访</span><span class="input__chevron">⌄</span></div></div><div class="field"><label>优先级</label><div class="input input--select"><span>高</span><span class="input__chevron">⌄</span></div></div><div class="field span-2"><label>备注</label><div class="textarea">老城广场，连接 Römer 市政厅与 Eiserner Steg。</div></div></div><div class="actual-block"><div class="actual-block__label"><strong>实际记录</strong><span>可选 · 为空时沿用计划</span></div><div class="form-grid"><div class="field"><label>实际到访</label><div class="input">2026-06-26</div></div><div class="field"><label>评分</label><div class="input">4 / 5</div></div><div class="field span-2"><label>实际备注</label><div class="textarea">傍晚人多，适合拍照。</div></div></div></div>
+        </div>
+        <div class="type-form__footer">
+          <div class="footer-left">
+            <button class="btn btn--danger btn--sm">删除</button>
+            <span class="hint">地点只连接同级路线；地图层级按导入数据展示。</span>
+          </div>
+          <div class="actions"><button class="btn btn--sm">取消</button><button class="btn btn--primary btn--sm">保存</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

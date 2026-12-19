@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1440">
+  <title>Option B · 导入导出 · CHPLI Travel Mockup</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="shell__body">
+      <aside class="sidebar">
+        <div class="brand"><img src="assets/logo.png" alt="CHPLI"><span>CHPLI</span></div>
+        <nav class="nav"><div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/></svg><span>首页</span></div><div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg><span>日历</span></div><div class="nav-item nav-item--active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l6.5 2.5L12 20l9-17Z"/><path d="M9.5 13 21 3"/></svg><span>行程</span></div><div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8.5L18.5 7.5V20.5H6z"/><path d="M14 3.5v4.5h4.5M9 12h6M9 15.5h4"/></svg><span>笔记</span></div><div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V20.5l-5-3-5 3z"/></svg><span>书签</span></div><div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/><path d="M16 7h4v4"/></svg><span>成长</span></div><div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5V6A1.5 1.5 0 0 1 5 4.5h4l2 2h7.5A1.5 1.5 0 0 1 20 8v1"/><path d="M3.5 8h17.5l-2 11.5H5.5z"/></svg><span>人生文件夹</span></div></nav>
+      </aside>
+      <div class="main">
+        <header class="topbar">
+          <button class="topbar__toggle" aria-label="收起菜单">☰</button>
+          <div class="daily-quote">
+            <span class="daily-quote__en">The best time to plant a tree was twenty years ago. The second best time is now.</span>
+            <span class="daily-quote__zh">种一棵树最好的时间是二十年前，其次是现在。</span>
+          </div>
+          <span class="topbar__user">你好，Shimin</span>
+          <select class="lang-chip"><option>中文</option></select>
+          <button class="logout">登出</button>
+        </header>
+        <main class="content"><div class="view-b-top">
+  <div class="view-b-title">
+    <div class="view-b-title__cover"><img class="cover-img" src="assets/fukuoka-food.jpg" alt=""></div>
+    <div>
+      <span class="status status--memory" style="margin-bottom: 5px;">回忆</span>
+      <h1>2025 福冈 · 温泉与美食</h1>
+      <p>2025.05.26 – 05.31 · 6 天 · 福冈 / 由布院 / 阿苏 / 小仓</p>
+    </div>
+  </div>
+  <div class="page-actions">
+    <div class="segmented"><span>计划</span><span class="active">回忆</span></div>
+    <button class="btn">编辑</button>
+    <button class="btn btn--primary">导出回忆</button>
+  </div>
+</div>
+<div class="tabs-row"><span>概览</span><span>日程</span><span>地图</span><span>住宿交通</span><span>照片</span><span>笔记费用</span><span class="active">导入导出</span></div>
+<div class="b-import-grid">
+  <section class="import-panel card">
+    <div class="list-panel__head">
+      <div><div class="eyebrow">Import</div><h2>导入到此行程</h2><p>先解析、预览字段映射，确认后写入</p></div>
+      <span class="chip">2 个批次</span>
+    </div>
+    <div class="dropzone dropzone--large"><strong>拖入 PDF / 图片 / Markdown</strong>自动识别日期、住宿、交通、活动和餐饮；确认后再生成或补全条目。</div>
+    <div class="batch-list">
+      <div class="batch-row">
+        <div class="batch-row__name"><strong>202505:26-31 日本福冈.pdf</strong><span>2025-06-02 · 已导入 18 条</span></div>
+        <div class="batch-actions"><span class="chip chip--green">已导入</span><button class="btn btn--ghost btn--sm">撤销</button></div>
+      </div>
+      <div class="batch-row">
+        <div class="batch-row__name"><strong>福冈菜单补充.md</strong><span>2025-06-01 · 已解析，待确认</span></div>
+        <div class="batch-actions"><span class="chip chip--amber">待确认</span><button class="btn btn--sm">继续映射</button></div>
+      </div>
+      <div class="batch-row">
+        <div class="batch-row__name"><strong>福冈酒店确认单.pdf</strong><span>2025-05-26 · 已导入 3 条</span></div>
+        <div class="batch-actions"><span class="chip chip--green">已导入</span><button class="btn btn--ghost btn--sm">撤销</button></div>
+      </div>
+    </div>
+    <div class="mapping-preview">
+      <h4>字段映射预览</h4>
+      <div class="mapping-row"><span>日期 / 时间</span><span>→ Day 日期 + Item 时段</span></div>
+      <div class="mapping-row"><span>酒店# 名称</span><span>→ Stay 名称</span></div>
+      <div class="mapping-row"><span>晚餐# / 观光#</span><span>→ Meal / Activity 标题</span></div>
+      <div class="mapping-row"><span>预约链接</span><span>→ Booking URL</span></div>
+      <div class="mapping-row"><span>交通 / 航班</span><span>→ Transport 时间与区间</span></div>
+      <div class="mapping-row"><span>餐次 / 菜品</span><span>→ Meal 详情</span></div>
+    </div>
+    <div class="option-check"><span>导入后不自动写日历</span><span class="check-box is-checked"></span></div>
+    <div class="option-check"><span>保留原始 PDF 附件</span><span class="check-box"></span></div>
+    <div class="import-note">确认导入后生成草稿，不覆盖已有条目；可在导入批次里撤销。</div>
+  </section>
+  <aside class="export-panel card">
+    <div class="list-panel__head">
+      <div><div class="eyebrow">Export</div><h2>导出此行程</h2><p>选择格式与隐私选项</p></div>
+    </div>
+    <div class="export-options">
+      <div class="export-option is-active"><span class="export-radio"></span><div><h4>回忆册 · PDF / 长图</h4><p>封面、时间轴、照片、笔记与费用摘要</p></div></div>
+      <div class="export-option"><span class="export-radio"></span><div><h4>行程表 · PDF</h4><p>按天列出交通、住宿、活动和餐饮</p></div></div>
+      <div class="export-option"><span class="export-radio"></span><div><h4>JSON 备份</h4><p>可重新导入，保留计划与实际字段</p></div></div>
+    </div>
+    <div class="option-check"><span>包含照片</span><span class="check-box is-checked"></span></div>
+    <div class="option-check"><span>隐藏确认号与价格</span><span class="check-box is-checked"></span></div>
+    <div class="option-check"><span>包含费用</span><span class="check-box is-checked"></span></div>
+    <div class="export-preview"><img src="assets/fukuoka-food.jpg" alt=""><div><strong>回忆册预览</strong><span>A4 · 约 24 页 · 28 张照片</span><span>封面、时间轴、笔记与费用摘要</span></div></div>
+    <div class="export-footer">
+      <button class="btn btn--primary">导出回忆册</button>
+      <div class="privacy-note">导出文件包含个人行程信息；默认隐藏确认号，建议在分享前检查。</div>
+    </div>
+    <div class="export-history">
+      <h4>最近导出</h4>
+      <div class="mapping-row"><span>福冈回忆册.pdf</span><span>2025-06-02</span></div>
+      <div class="mapping-row"><span>福冈行程备份.json</span><span>2025-06-01</span></div>
+    </div>
+  </aside>
+</div></main>
+      </div>
+    </div>
+    <footer class="footer">© 2026 CHPLI · 作者 Shimin</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+# Travel 迭代开发计划 v2（无迁移重建 · 草案）
+
+> 2026-12-19 · 状态：**待确认** · 本轮只做规划，不开始代码切片。
+>
+> 用户决定：旧 Travel 未实际使用，**不做旧数据迁移**；旧测试数据可以删除；按新功能直接建新表、新测试数据。
+> UI 设计已确认：**Option B · 行程工作台**。设计依据：`.kimi-code/agents/docs/travel-mockups/README.md`、`gallery-b.html`。
+> Travel 已于 2026-12-19 按用户指令解冻；Host、Bookmarks、Growth、LifeFolder 仍冻结。
+
+## 1. 目标
+
+把 Travel 直接重建为“同一份行程数据 + 计划/回忆双视图”的个人旅行工作台：
+
+- 行程、地点、交通、住宿、活动、餐饮、笔记、照片、费用、导入导出、地图都落在同一套新的 Travel 数据模型上；
+- 计划与实际分开保存；回忆视图的实际字段为空时回退计划内容；
+- 保持同级路线约束、日历投影、用户隔离、三语；
+- 视觉与信息结构按 Option B 实现；
+- 不兼容旧 Travel 的 API、localStorage 列表、`Trip.type`、旧测试与旧测试数据。
+
+本轮不做：协作编辑、离线地图包、模板市场、图片 OCR、邮件解析，以及任何旧 Travel 数据导入。
+
+## 2. 旧 Travel 的处理
+
+旧 Travel 不再迁移，也不保留兼容层：
+
+- 删除旧的 Travel 表和数据：`Trip`、`Transport`、`Country`、`City`、`Location`；
+- 删除旧 Travel 产生的 outbox 事件和 Travel 来源的日历投影行；
+- 不保留旧 `Trip.type=PLAN|MEMORY`、旧 localStorage trip id、旧 geo 接口；
+- 旧 Travel 的组件、测试、e2e、`scripts/create-test-data.mjs` 里的行程数据全部按新模型重写；
+- 旧 Travel 代码只作为功能参考，不作为兼容约束；
+- 迁移按“只重建 Travel 模块”的范围执行，不触碰其他模块的数据。具体 destructive migration 在 I0 代码切片中显式列出。
+
+当前旧实现的事实仅用于排雷：Trip 只有 `title/type`；列表依赖 localStorage；Transport 是唯一实际对象；日历时区硬编码 UTC；全球参考数据只有少量国家/城市。这些问题在新方案里直接改掉，不做兼容。
+
+## 3. 新的核心设计
+
+### 3.1 Trip 与视图
+
+- `Trip` 不再有 `type`。`status` 手动取值：`PLANNED / ONGOING / ENDED`，不随时间自动切换。
+- 新 Trip 创建时要求起止日期；日期是 Day 时间轴的基础。
+- 计划/回忆是视图模式，不写入 Trip 身份；默认按 status 选择初始视图，用户可随时切换。
+- 行为原则：计划不自动变回忆；实际字段为空时回退计划并标记“沿用计划”。
+
+### 3.2 地点与路线：TripPlace 树
+
+旧 `Country/City/Location` 参考数据不够用（只有 Beijing/Shanghai、Berlin/Munich、Tokyo/Osaka，而参考行程要用 Frankfurt、Basel、福冈、由布院、阿苏等），且没有坐标/时区。新方案建议：
+
+- 每个 Trip 拥有自己的 `TripPlace` 树：`level = COUNTRY | CITY | LOCATION`，`parentId` 指向上一级（国家无父级）；
+- `TripPlace` 同时承担路线端点、地点收藏/想去清单、地图节点和 POI；
+- 可带 `name`、`lat/lng`、`timezone`、`address`、`category`、`openHours`、`bookingUrl`、访问状态、备注；
+- 交通只连接同级端点；地点到地点必须属于同一城市；
+- 删除全局 Country/City/Location 硬依赖；以后若需要全球自动补全，作为独立建议数据源，不作为路线 ID。
+
+### 3.3 数据对象
+
+数据库按业务对象建分类表，时间线由 API 聚合为 `TripItemDto` 读模型，不把所有类型塞进一张宽表：
+
+| 对象 | 关键字段 / 说明 |
+|---|---|
+| `Trip` | 标题、起止日期、状态、同行人、预算（可选；最小单位+币种）、创建/更新时间 |
+| `TripDay` | `tripId + date`、城市（TripPlace CITY）、日标题/备注；按 Trip 日期生成 |
+| `TripPlace` | 上述地点树；坐标、时区、地址、分类、开放时间、预约链接、状态 |
+| `Transport` | 方式、车次/航班号、同级出发/到达 TripPlace、计划/实际时刻、端点时区、预订信息、状态/延误、价格、`syncToCalendar` |
+| `Stay` | 名称、城市/地址、入住/退房纯日期、房型、预订、价格、取消政策、实际入住、评分、备注 |
+| `Activity` | Day、标题/类别、时段/时长、地点、预约链接、参与人、费用、实际到访/评分/备注、排序 |
+| `Meal` | Day、餐厅/餐次、时段、地址、预约、菜品、人均/人数、实际到访/评分/备注、排序 |
+| `Note` | Day 可选、标题、Markdown 正文、日期、标签、关联地点 |
+| `Photo` | 每张图片一条记录；对象存储 key、文件元数据、说明、拍摄时间、定位、日/地点关联、封面、隐藏、上传批次；排序用更新时间/创建时间 |
+| `Expense` | 金额最小单位整数、币种、类别、标题、日期、关联 Day；预算汇总可选 |
+| `ImportBatch` | 来源类型、文件名/对象 key、解析结果、字段映射、导入状态、错误、撤销信息 |
+
+补充：
+
+- 活动/餐饮/笔记使用实际与计划字段；笔记/照片不强行套计划状态；
+- 计划时间与时间分离保存；实际为空不写默认值；
+- 多张照片上传：每张独立 Photo，可有 `uploadBatchId`；`取消当前选择` 与 `×` 取消本次选择，不等于删除已保存照片；删除仍单独确认；
+- 图片进对象存储，数据库只存元数据/存储键；用户隔离、MIME/大小白名单；
+- 照片轮播按 `updated_at DESC, created_at DESC`；由接口保证排序；
+- 费用金额不浮点；多币种换算到 P1 再决定。
+
+### 3.4 时间
+
+- TripDay、住宿入住/退房、活动与餐饮日期：本地日历日；
+- Transport 的出发/到达：**端点当地时间 + 端点时区**，Calendar 投影使用 UTC 时刻；
+- 日历事件不再硬编码 `UTC`；端点时间由 TripPlace 时区或 Transport 覆盖值推导；
+- 活动/餐饮先用时段（上午/下午/晚上），精确到时刻后再扩展；
+- 日历 P0 只同步 Transport 的计划时间；活动/住宿是否同步以后单独决策。
+
+### 3.5 UI 实现
+
+- 保持 B：首页、行程编辑/展示、7 类条目编辑器、展示 Tab。
+- 使用 `@chpli2/ui` 的 `Workspace`、`Tabs`、`SidePanel`/`Modal`、`Field`、`TagInput`、`Select`、`Modal` 等；业务卡片留在 Travel。
+- 需评估/补齐共享能力：`SegmentedControl`（计划/回忆、图层切换）和 `Carousel`（相册）；若只服务 Travel 且不稳定，先留 app、后抽象。
+- 只展示已交付的功能入口：I3 前不显示照片轮播，I4 前不显示导入/导出入口，I5 前不显示地图 Tab；不交付空按钮/空页面。
+- 桌面优先；移动端 390px 放到 I6/P1 评估。
+
+## 4. 数据重置与测试数据
+
+- I0 用显式 destructive migration 重建 Travel 表；同步清理旧 Travel 来源的 `CalendarEvent` 投影行和 Travel outbox 事件；不动其他模块数据。
+- 新测试数据直接按新结构创建，不再兼容旧 Trip/Transport：
+  - 以 B Mock 的三趟示例为形状：`2026 欧洲之旅`（计划）、`2025 福冈`（回忆）、`2025 七夕`（回忆）；
+  - 包含 TripPlace 树、同级交通、住宿、活动、餐饮、笔记、照片、费用、导入批次；
+  - 参考 PDF 作为本地导入验收样例；自动化测试使用不依赖个人敏感信息的合成内容或脱敏内容；
+  - 重写 `scripts/create-test-data.mjs` 的 Travel 部分、`apps/travel` 测试、Travel 相关 API 集成测试、`e2e/trip-calendar.spec.ts`、清理旧 geo 契约快照。
+- 旧测试数据可在开发库/测试库中直接删除；不写兼容旧 DTO、旧 API、旧数据库列的测试。
+
+## 5. 迭代顺序（建议）
+
+| 迭代 | 范围 | 主要交付 / 验收 |
+|---|---|---|
+| **I0 新行程与路线底座** | 旧表清理；新 `Trip`、`TripDay`、`TripPlace`、`Transport`；Trip/Place/Transport API；B 首页与路线编辑壳；日历同步 | 创建 Trip 与 TripPlace 树；同级交通校验；B 首页从服务器读行程；新的日历投影；旧 Travel 表和入口消失；没有 localStorage trip id |
+| **I1 时间轴与日常条目** | `Activity`、`Meal`、`Note`；计划/回忆切换；实际回退；B 编辑壳和类型编辑器；条目删除 | 3 天行程可编辑活动/餐饮/笔记；计划/回忆切换；带确认的删除；B 编辑页含完整类型入口 |
+| **I2 住宿与展示** | `Stay`；展示页行程/住宿交通；住宿和交通实际字段；日历回归 | 住宿卡片、日程时间轴展示、实际/计划显示；真实住宿条目与 Calendar 回归 |
+| **I3 照片** | 照片多队列上传、取消当前/上传新图、缩略图、轮播、删除；对象存储 | 多选上传后自动编辑最新图；取消/删除；首页最近回忆轮播；展示页照片 Tab |
+| **I4 导入导出** | `ImportBatch`；文本/Markdown/JSON；参考 PDF 文本提取；映射预览；JSON/行程表/回忆册导出 | 三份参考 PDF 可解析/预览/导入；重复导入幂等；导出回读与隐私选项 |
+| **I5 地图** | TripPlace 坐标、三层图层、路线图；B 地图 Tab | 国家/城市/市内切换；节点/路线与 TripPlace 一致；同级约束可见 |
+| **I6 费用与收口** | `Expense`、费用统计；笔记费用 Tab；B 首页/展示页完整收口；移动端评估 | 费用记录/汇总；首页/展示页各模块闭环；移动端范围确认 |
+| **I7 P1/P2** | 真实底图、OCR、离线地图、协作、模板、更多导入源 | 另立任务书，不预先承诺 |
+
+**建议第一刀是 I0**：先把旧 Travel 彻底清空并用新模型重建 Trip/Place/Transport，再在这套稳定底座上加时间轴、照片、导入和地图。I0 可拆成 schema/API、B 首页、路线编辑三个可验证切片，但属于同一个迭代。
+
+## 6. 验证
+
+- 每个迭代包含：API 单元/集成、共享契约、Travel 组件测试；跨 3 包以上跑 `pnpm verify:test`。
+- 新数据模型用新测试数据验证；不写旧 Travel 迁移测试。
+- 日历回归：Transport 新增/编辑/删除与 outbox 幂等、时间区正确；不依赖旧 `MEMORY` 类型。
+- 同级路线与同城地点校验；用户隔离；照片多文件/权限/MIME；导入幂等与导出回读。
+- 入口只随已实现功能出现；zh-CN/en/de 三语。
+
+## 7. 待确认的默认决策
+
+1. **TripPlace 树**取代旧全局 Country/City/Location 作为路线端点与地点来源，是否接受？
+2. Trip 创建时起止日期是否强制必填？建议必填。
+3. `status` 是否用 `PLANNED / ONGOING / ENDED`（手动，不自动）？
+4. 照片是否每张独立条目（当前 Mock 语义）？多选上传是否按批次 ID 关联？
+5. 日历 P0 是否只同步 Transport 的计划时间？
+6. 地图 P0 是否用示意路线/坐标画布，真实底图后置？
+7. Travel 笔记是否先用本地 `Note`（Markdown），后续再做 Notes 模块关联？
+8. Trip 本身是否也需要删除入口（二次确认）？
+9. 是否接受 I0 作为第一迭代？
+
+## 8. 下一步
+
+- 确认 I0 和上面默认决策后，写 I0 任务书并开始删旧/建新；
+- 在 I0 前不改任何应用代码；
+- 旧的 Option A UI 仅作历史对照，B UI 是唯一实现依据。

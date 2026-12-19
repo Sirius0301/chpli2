@@ -19,7 +19,7 @@ ${base_prompt}
 
 ## 工作流与门禁（2026-11-27 起）
 
-0. **确认冻结范围**：默认只允许 Memo（Calendar）/Notes 及其依赖；Host/Travel/Bookmarks/Growth/LifeFolder 冻结，解冻需用户明确指令（见 `AGENTS.md`）。
+0. **确认冻结范围**：以 `AGENTS.md` 为准；当前 Memo（Calendar）/Notes/Travel 可按计划推进，Host/Bookmarks/Growth/LifeFolder 冻结，解冻需用户明确指令。
 1. **开工**：读 `PROJECT_INSTRUCTIONS.md`、`ROADMAP.md`、`DELIVERY_CHECKLIST.md` 和最近代码/测试；`git status` 确认没有覆盖用户改动；写下本轮验收标准和异常路径。
 2. **实现**：先查 `@chpli2/ui` / shared 契约，缺能力先补库并测试；按垂直切片小步提交到工作区；不顺手格式化或重构无关代码。
 3. **验证**：`pnpm verify:test`（独立 `chpli2_test` 库，包含 selector/i18n/typecheck/测试）；受影响 e2e 用 `pnpm test:e2e:test`（会启动隔离服务，需先停 dev server）；UI 改动实际看一眼桌面/窄屏/三语。

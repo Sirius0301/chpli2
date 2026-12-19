@@ -63,9 +63,9 @@ pnpm check:i18n         # 中英德 key 一致性
 pnpm build && pnpm typecheck
 ```
 
-## 当前迭代范围（2026-11-27 起）
+## 当前迭代范围（2026-12-19 更新）
 
-仅推进 Memo（Calendar）与 Notes；Host、Travel、Bookmarks、Growth、LifeFolder 冻结，解冻需明确指令。冻结期间只允许改这两模块及其直接依赖的 `packages/ui` / `packages/shared`。
+Memo（Calendar）、Notes、Travel 可按各自计划推进；Host、Bookmarks、Growth、LifeFolder 冻结，解冻需明确指令。Travel 于 2026-12-19 按用户指令解冻，UI 采用 Option B；当前处于迭代计划阶段。
 
 ## 迭代约定
 
