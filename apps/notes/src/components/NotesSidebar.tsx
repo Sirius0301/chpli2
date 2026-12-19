@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Input } from '@chpli2/ui';
 import type { TagCountDto } from '@chpli2/shared';
 import NoteFilters, { type NoteFiltersState, type TaxonomyKind } from './NoteFilters';
+import NotesDrawerButton from './NotesDrawerButton';
 
 export interface NotesSidebarProps {
   search: string;
@@ -12,6 +13,7 @@ export interface NotesSidebarProps {
   onFiltersChange: (filters: NoteFiltersState) => void;
   onEditTaxonomy: (kind: TaxonomyKind, value: string) => void;
   onCreate: () => void;
+  onCollapseSidebar: () => void;
   trashCount: number;
   trashActive: boolean;
   onOpenTrash: () => void;
@@ -30,6 +32,7 @@ export default function NotesSidebar({
   onFiltersChange,
   onEditTaxonomy,
   onCreate,
+  onCollapseSidebar,
   trashCount,
   trashActive,
   onOpenTrash,
@@ -40,9 +43,12 @@ export default function NotesSidebar({
     <aside className="notes-side" data-testid="notes-sidebar">
       <div className="notes-side__head">
         <h2>{t('notes.title')}</h2>
-        <Button size="sm" variant="primary" onClick={onCreate}>
-          {t('notes.new')}
-        </Button>
+        <div className="notes-side__actions">
+          <NotesDrawerButton sidebarOpen onToggle={onCollapseSidebar} />
+          <Button size="sm" variant="primary" onClick={onCreate}>
+            {t('notes.new')}
+          </Button>
+        </div>
       </div>
       <Input
         type="search"

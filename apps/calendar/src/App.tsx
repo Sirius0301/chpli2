@@ -19,6 +19,7 @@ import {
   updateMemo,
 } from './api';
 import { addDays, addMonths, dateFromKey, dayKey, monthGrid, startOfDay, startOfWeek } from './dates';
+import { formatWeekTitle } from './week-title';
 import { buildInstances, type DisplayMemoInstance } from './view-model';
 import { DUE_POLL_MS, dueFromKey, dueInstances, dueToExclusiveKey, dueToKey, dueTodayKeys } from './due';
 import {
@@ -620,11 +621,7 @@ export default function CalendarApp() {
     view === 'month'
       ? anchor.toLocaleString(i18n.language, { year: 'numeric', month: 'long' })
       : view === 'week'
-        ? `${days[0]!.toLocaleString(i18n.language, { month: 'short', day: 'numeric' })} – ${days[6]!.toLocaleString(i18n.language, {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-          })}`
+        ? formatWeekTitle(days, i18n.language, t)
         : days[0]!.toLocaleString(i18n.language, {
             year: 'numeric',
             month: 'long',

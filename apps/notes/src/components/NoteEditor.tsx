@@ -162,6 +162,8 @@ export default function NoteEditor({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [splitRatio, setSplitRatio] = useState(50);
+  /** Lower title/publish drawer; collapsing gives the canvas more height. */
+  const [publishCollapsed, setPublishCollapsed] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const richRef = useRef<HTMLDivElement>(null);
   /** Draft body the rich surface was last synced from (loop guard). */
@@ -184,6 +186,7 @@ export default function NoteEditor({
     setPanel('none');
     setConfirmingRestore(null);
     setDiffVersion(null);
+    setPublishCollapsed(false);
     // 深链接（首页卡片）请求阅读视图时进入阅读态；普通切换回编辑态。
     setReading(note.id === readingFor);
     dragDepth.current = 0;
@@ -790,6 +793,8 @@ export default function NoteEditor({
         draft={draft}
         categories={categories}
         busy={publishing}
+        collapsed={publishCollapsed}
+        onToggleCollapsed={() => setPublishCollapsed((collapsed) => !collapsed)}
         onDraftChange={onDraftChange}
         onPublishAction={onPublishAction}
       />

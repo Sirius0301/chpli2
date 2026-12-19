@@ -29,6 +29,7 @@ import {
 import { clearLocalDraft, readLocalDraft, writeLocalDraft } from './editor-utils';
 import NoteEditor from './components/NoteEditor';
 import NotesSidebar from './components/NotesSidebar';
+import NotesToolbar from './components/NotesToolbar';
 import type { NoteFiltersState, TaxonomyKind } from './components/NoteFilters';
 import NotesHome from './components/NotesHome';
 import NotesTaxonomyModal from './components/NotesTaxonomyModal';
@@ -131,6 +132,10 @@ export default function NotesApp() {
     max: 560,
   });
   const [notes, setNotes] = useState<NoteDto[] | null>(null);
+  /** Search/tag rail is collapsible; narrow screens start collapsed. */
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => typeof window === 'undefined' || window.innerWidth > 720,
+  );
   const [notesTotal, setNotesTotal] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   /** Ignore stale page responses after a mutation/filter change. */
@@ -717,6 +722,14 @@ export default function NotesApp() {
     <Workspace
       className="notes-app"
       testId="notes-app"
+      toolbar={
+        sidebarOpen ? undefined : (
+          <NotesToolbar
+            onExpandSidebar={() => setSidebarOpen(true)}
+            onCreate={() => void handleCreate()}
+          />
+        )
+      }
       sidebarWidth={notesSidebar.width}
       sidebarResizable
       sidebarMinWidth={240}
@@ -726,19 +739,22 @@ export default function NotesApp() {
       mainScroll="auto"
       mainClassName="notes-main"
       sidebar={
-        <NotesSidebar
-          search={searchInput}
-          onSearchChange={setSearchInput}
-          tags={tagCounts}
-          categories={categoryCounts}
-          filters={filters}
-          onFiltersChange={setFilters}
-          onEditTaxonomy={(kind, value) => setTaxonomyEdit({ kind, value })}
-          onCreate={() => void handleCreate()}
-          trashCount={trashNotes?.length ?? 0}
-          trashActive={view === 'trash'}
-          onOpenTrash={openTrash}
-        />
+        sidebarOpen ? (
+          <NotesSidebar
+            search={searchInput}
+            onSearchChange={setSearchInput}
+            tags={tagCounts}
+            categories={categoryCounts}
+            filters={filters}
+            onFiltersChange={setFilters}
+            onEditTaxonomy={(kind, value) => setTaxonomyEdit({ kind, value })}
+            onCreate={() => void handleCreate()}
+            onCollapseSidebar={() => setSidebarOpen(false)}
+            trashCount={trashNotes?.length ?? 0}
+            trashActive={view === 'trash'}
+            onOpenTrash={openTrash}
+          />
+        ) : undefined
       }
     >
       {view === 'trash' ? (

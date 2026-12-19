@@ -249,6 +249,41 @@ describe('Notes app (N1)', () => {
     await waitFor(() => expect(screen.getByText('该笔记已在别处修改，请刷新后重试')).toBeTruthy());
   });
 
+  it('collapses and expands the search/tag sidebar from the toolbar', async () => {
+    stubFetch({ notes: [noteDto({ id: 'n1', title: '侧栏抽屉' })] });
+    render(<App />);
+    await waitFor(() => expect(noteCard('侧栏抽屉')).toBeTruthy());
+    expect(screen.getByTestId('notes-sidebar')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: '收起搜索与标签' }));
+    expect(screen.queryByTestId('notes-sidebar')).toBeNull();
+    const expand = screen.getByRole('button', { name: '展开搜索与标签' });
+    expect(expand.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(expand);
+    expect(screen.getByTestId('notes-sidebar')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: '收起搜索与标签' }).getAttribute('aria-expanded'),
+    ).toBe('true');
+  });
+
+  it('collapses the title/publish drawer downward and expands it again', async () => {
+    stubFetch({ notes: [noteDto({ id: 'n1', title: '发布抽屉' })] });
+    render(<App />);
+    await waitFor(() => expect(noteCard('发布抽屉')).toBeTruthy());
+    fireEvent.click(noteCard('发布抽屉'));
+    await waitFor(() => expect(screen.getByPlaceholderText('输入标题')).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: '收起标题与详情' }));
+    expect(screen.queryByPlaceholderText('输入标题')).toBeNull();
+    expect(screen.getByPlaceholderText('以 Markdown 记录…')).toBeTruthy();
+    const expand = screen.getByRole('button', { name: '展开标题与详情' });
+    expect(expand.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(expand);
+    expect(screen.getByPlaceholderText('输入标题')).toBeTruthy();
+  });
+
   it('deleting a note requires a second click (A18)', async () => {
     let deleted = false;
     stubFetch({

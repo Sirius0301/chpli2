@@ -14,6 +14,9 @@ test('date picker jumps the calendar to the chosen day (M-04)', async ({ page })
   const jump = page.getByLabel('Jump to date');
   await jump.fill('2026-12-25');
   await expect(jump).toHaveValue('2026-12-25');
+  await expect(page.getByTestId('calendar-toolbar-title')).toContainText(
+    '2026: Dec 20 – Dec 26, Week 51',
+  );
 
   await page.getByRole('tab', { name: 'Day', exact: true }).click();
   await expect(page.getByTestId('calendar-toolbar-title')).toContainText('December 25, 2026');
@@ -58,7 +61,7 @@ test('toolbar controls stay inside the header at desktop and narrow widths (M-04
   await page.waitForTimeout(100);
   m = await metrics();
   expect(m.scrollOverflow).toBeLessThanOrEqual(1);
-  expect(m.tt.height).toBeLessThan(30);
+  expect(m.tt.height).toBeLessThan(45);
   expect(m.dt.width).toBeLessThanOrEqual(140);
   expect(m.vw.width).toBeGreaterThan(100);
   expect(m.tb.height).toBeLessThan(90);

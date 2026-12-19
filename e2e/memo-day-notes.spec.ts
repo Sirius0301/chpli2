@@ -33,7 +33,8 @@ test('narrow toolbar keeps the period title compact and the view tabs visible', 
   const title = page.getByTestId('calendar-toolbar-title');
   await expect(title).toBeVisible();
   const box = await title.boundingBox();
-  expect(box!.height).toBeLessThan(30);
+  // The week range + week number may wrap to a second line on a phone.
+  expect(box!.height).toBeLessThan(45);
   await expect(page.getByRole('tab', { name: 'Week', exact: true })).toBeVisible();
 });
 

@@ -37,6 +37,10 @@
   min-width: 0;
   margin: 0;
   font-size: 18px;
+  /* The week range + week number can outgrow the row on narrow screens;
+     wrap at the spaces instead of inside a date token. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* The shared Input sets width:100%; this selector must win so the date

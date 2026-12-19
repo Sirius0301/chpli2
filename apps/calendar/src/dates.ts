@@ -56,6 +56,21 @@ export function monthGrid(anchor: Date): Date[] {
   return Array.from({ length: 42 }, (_, i) => addDays(start, i));
 }
 
+/**
+ * Sunday-first week number for the week containing `date`: the Nth Sunday of
+ * the year is week N, and the week is labelled by the year it starts in.
+ * A week that starts in December but ends in January keeps the December
+ * year's number (e.g. Sun 2026-12-27 -> 2026, week 52).
+ */
+export function weekOfYear(date: Date): { year: number; week: number } {
+  const start = startOfWeek(date);
+  const year = start.getFullYear();
+  const jan1 = new Date(year, 0, 1);
+  const firstSunday = addDays(jan1, (7 - jan1.getDay()) % 7);
+  const days = Math.round((start.getTime() - firstSunday.getTime()) / DAY_MS);
+  return { year, week: Math.floor(days / 7) + 1 };
+}
+
 /** True when the two local dates fall on the same calendar day. */
 export function sameDay(a: Date, b: Date): boolean {
   return dayKey(a) === dayKey(b);

@@ -13,8 +13,10 @@
 .notes-side__head {
   display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--chpli-border);
 }
@@ -24,6 +26,28 @@
   font-size: 16px;
 }
 
+.notes-side__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Notes toolbar: only present while the search/tag rail is collapsed. */
+.notes-toolbar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--chpli-border);
+}
+
+.notes-drawer-button {
+  color: var(--chpli-muted);
+  font-size: 12px;
+}
 
 .notes-empty,
 .notes-list__empty {
@@ -457,6 +481,18 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* Downward drawer handle for the title/publish form; collapsed state keeps
+   only this bar so the editor canvas can use the freed height. */
+.publish-form__drawer {
+  color: var(--chpli-muted);
+  font-size: 12px;
+}
+
+.publish-form--collapsed {
+  padding: 4px 12px;
+  gap: 0;
 }
 
 .publish-form__grid {

@@ -26,6 +26,18 @@ function localKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Node 26's own localStorage global shadows jsdom's; install a usable one. */
+function stubLocalStorage(initial: Record<string, string> = {}): Map<string, string> {
+  const store = new Map(Object.entries(initial));
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => void store.set(key, String(value)),
+    removeItem: (key: string) => void store.delete(key),
+    clear: () => store.clear(),
+  });
+  return store;
+}
+
 function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
@@ -99,6 +111,42 @@ describe('Memo app (M1)', () => {
     expect(weekdays).toEqual(['日', '一', '二', '三', '四', '五', '六']);
   });
 
+  it('labels the week title with year prefix, date range and week number', async () => {
+    stubLocalStorage({ 'chpli2-memo-anchor': '2026-11-22' });
+    stubFetch();
+    const first = render(<App />);
+    await waitFor(() =>
+      expect(screen.getByTestId('calendar-toolbar-title').textContent).toBe(
+        '2026年：11月22日 – 11月28日, 第47周',
+      ),
+    );
+    await waitFor(() => expect(screen.getAllByText('暂无备忘')).toHaveLength(7));
+    first.unmount();
+
+    await i18n.changeLanguage('en');
+    const second = render(<App />);
+    await waitFor(() =>
+      expect(screen.getByTestId('calendar-toolbar-title').textContent).toBe(
+        '2026: Nov 22 – Nov 28, Week 47',
+      ),
+    );
+    await waitFor(() => expect(screen.getAllByText('No memos')).toHaveLength(7));
+    second.unmount();
+    await i18n.changeLanguage('zh-CN');
+  });
+
+  it('widens the year label for a week that spans two calendar years', async () => {
+    stubLocalStorage({ 'chpli2-memo-anchor': '2026-12-27' });
+    stubFetch();
+    render(<App />);
+    await waitFor(() =>
+      expect(screen.getByTestId('calendar-toolbar-title').textContent).toBe(
+        '2026–2027年：12月27日 – 1月2日, 第52周',
+      ),
+    );
+    await waitFor(() => expect(screen.getAllByText('暂无备忘')).toHaveLength(7));
+  });
+
   it('expands a weekly memo onto every weekday of the week (A43)', async () => {
     stubFetch({
       memos: [memoDto({ id: 'm1', title: '周报', date: '2026-11-02', repeat: 'weekly' })],
@@ -143,15 +191,7 @@ describe('Memo app (M1)', () => {
   });
 
   it('persists the view preference across reloads (A42)', async () => {
-    // Node's own localStorage global shadows jsdom's in this environment;
-    // install a simple in-memory implementation for this test.
-    const store = new Map<string, string>();
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => store.get(key) ?? null,
-      setItem: (key: string, value: string) => void store.set(key, String(value)),
-      removeItem: (key: string) => void store.delete(key),
-      clear: () => store.clear(),
-    });
+    const store = stubLocalStorage();
     stubFetch();
     const first = render(<App />);
     await waitFor(() => expect(screen.getAllByText('暂无备忘')).toHaveLength(7));

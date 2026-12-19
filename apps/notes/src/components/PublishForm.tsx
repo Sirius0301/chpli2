@@ -11,6 +11,9 @@ interface PublishFormProps {
   /** Existing categories across the user's notes (dropdown candidates). */
   categories: string[];
   busy: boolean;
+  /** Collapsed downward so the editor body gets the freed height. */
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
   onDraftChange: (draft: NoteDraft) => void;
   onPublishAction: (action: PublishAction, publishAt?: string) => void;
 }
@@ -25,6 +28,8 @@ export default function PublishForm({
   draft,
   categories,
   busy,
+  collapsed,
+  onToggleCollapsed,
   onDraftChange,
   onPublishAction,
 }: PublishFormProps) {
@@ -49,8 +54,37 @@ export default function PublishForm({
     onPublishAction('scheduled', new Date(scheduleAt).toISOString());
   };
 
+  const drawerLabel = t(collapsed ? 'notes.pub.expand' : 'notes.pub.collapse');
+  const drawer = (
+    <Button
+      size="sm"
+      variant="text"
+      block
+      className="publish-form__drawer"
+      icon={<span aria-hidden="true">{collapsed ? '▾' : '▴'}</span>}
+      aria-label={drawerLabel}
+      title={drawerLabel}
+      aria-expanded={!collapsed}
+      onClick={onToggleCollapsed}
+    >
+      {t('notes.pub.drawer')}
+    </Button>
+  );
+
+  if (collapsed) {
+    return (
+      <div
+        className="publish-form publish-form--collapsed"
+        data-testid="publish-form"
+      >
+        {drawer}
+      </div>
+    );
+  }
+
   return (
-    <div className="publish-form">
+    <div className="publish-form" data-testid="publish-form">
+      {drawer}
       <div className="publish-form__grid">
         <Field className="publish-form__field publish-form__field--title" label={t('notes.pub.title')}>
           <Input
