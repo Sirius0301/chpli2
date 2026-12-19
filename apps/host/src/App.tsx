@@ -35,8 +35,8 @@ type View = 'home' | 'travel' | 'calendar' | 'notes' | 'bookmarks' | 'growth' | 
 
 const NAV_ITEMS: { view: View; icon: IconName }[] = [
   { view: 'home', icon: 'home' },
-  { view: 'travel', icon: 'travel' },
   { view: 'calendar', icon: 'calendar' },
+  { view: 'travel', icon: 'travel' },
   { view: 'notes', icon: 'notes' },
   { view: 'bookmarks', icon: 'bookmarks' },
   { view: 'growth', icon: 'growth' },
@@ -103,6 +103,9 @@ function clearStoredSession(): void {
 export default function App() {
   const { t } = useTranslation();
   const [view, setView] = useState<View>('home');
+  /** Incremented on navigation so re-clicking the active app remounts it at
+   *  its own home state instead of keeping its previous subview. */
+  const [navNonce, setNavNonce] = useState(0);
   const [tripId, setTripId] = useState<string | undefined>(undefined);
   const [auth, setAuth] = useState<AuthState>({ user: undefined });
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readSidebarCollapsed);
@@ -212,6 +215,7 @@ export default function App() {
   const selectView = (next: View) => {
     setTripId(undefined);
     setView(next);
+    setNavNonce((nonce) => nonce + 1);
   };
 
   if (auth.user === undefined || portalMode === 'unknown') {
@@ -343,7 +347,7 @@ export default function App() {
             )}
             {view !== 'home' && (
               <RemoteErrorBoundary
-                key={`${view}:${tripId ?? ''}`}
+                key={`${view}:${tripId ?? ''}:${navNonce}`}
                 moduleKey={view}
                 moduleUrl={REMOTE_URLS[view] ?? ''}
               >
