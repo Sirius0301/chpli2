@@ -228,6 +228,177 @@
         ]
       }
     },
+    "/api/travel/trips/{id}/activities": {
+      "post": {
+        "operationId": "TravelController_createActivity",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a trip activity",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/activities/{id}": {
+      "patch": {
+        "operationId": "TravelController_updateActivity",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update a trip activity",
+        "tags": [
+          "travel"
+        ]
+      },
+      "delete": {
+        "operationId": "TravelController_deleteActivity",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Activity deleted"
+          }
+        },
+        "summary": "Delete a trip activity",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/trips/{id}/meals": {
+      "post": {
+        "operationId": "TravelController_createMeal",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a trip meal",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/meals/{id}": {
+      "patch": {
+        "operationId": "TravelController_updateMeal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update a trip meal",
+        "tags": [
+          "travel"
+        ]
+      },
+      "delete": {
+        "operationId": "TravelController_deleteMeal",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Meal deleted"
+          }
+        },
+        "summary": "Delete a trip meal",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/trips/{id}/notes": {
+      "post": {
+        "operationId": "TravelController_createTripNote",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripNoteDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a local trip note",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/notes/{id}": {
+      "patch": {
+        "operationId": "TravelController_updateTripNote",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripNoteDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update a local trip note",
+        "tags": [
+          "travel"
+        ]
+      },
+      "delete": {
+        "operationId": "TravelController_deleteTripNote",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Trip note deleted"
+          }
+        },
+        "summary": "Delete a local trip note",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
     "/api/travel/trips/{id}/transports": {
       "post": {
         "operationId": "TravelController_createTransport",
@@ -2634,6 +2805,281 @@
           "updatedAt"
         ]
       },
+      "ActivityDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tripId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "date": {
+            "type": "string"
+          },
+          "timeSlot": {
+            "type": "string",
+            "enum": [
+              "MORNING",
+              "AFTERNOON",
+              "EVENING",
+              "NIGHT"
+            ],
+            "nullable": true
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "nullable": true
+          },
+          "locationPlaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "bookingUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "costMinor": {
+            "type": "integer",
+            "nullable": true
+          },
+          "costCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "actualDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "actualTimeSlot": {
+            "type": "string",
+            "enum": [
+              "MORNING",
+              "AFTERNOON",
+              "EVENING",
+              "NIGHT"
+            ],
+            "nullable": true
+          },
+          "rating": {
+            "type": "number",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "actualNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tripId",
+          "title",
+          "category",
+          "date",
+          "timeSlot",
+          "durationMinutes",
+          "locationPlaceId",
+          "bookingUrl",
+          "participants",
+          "costMinor",
+          "costCurrency",
+          "actualDate",
+          "actualTimeSlot",
+          "rating",
+          "notes",
+          "actualNotes",
+          "sortOrder",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "MealDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tripId": {
+            "type": "string"
+          },
+          "restaurant": {
+            "type": "string"
+          },
+          "mealType": {
+            "type": "string",
+            "enum": [
+              "BREAKFAST",
+              "LUNCH",
+              "DINNER",
+              "SNACK",
+              "OTHER"
+            ]
+          },
+          "date": {
+            "type": "string"
+          },
+          "timeSlot": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationPlaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "bookingUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "dishes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pricePerPersonMinor": {
+            "type": "integer",
+            "nullable": true
+          },
+          "priceCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "peopleCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "actualDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "actualTimeSlot": {
+            "type": "string",
+            "nullable": true
+          },
+          "rating": {
+            "type": "number",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "actualNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tripId",
+          "restaurant",
+          "mealType",
+          "date",
+          "timeSlot",
+          "locationPlaceId",
+          "address",
+          "bookingUrl",
+          "dishes",
+          "pricePerPersonMinor",
+          "priceCurrency",
+          "peopleCount",
+          "actualDate",
+          "actualTimeSlot",
+          "rating",
+          "notes",
+          "actualNotes",
+          "sortOrder",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "TripNoteDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tripId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locationPlaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tripId",
+          "title",
+          "body",
+          "date",
+          "tags",
+          "locationPlaceId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "TripDtoSchema": {
         "type": "object",
         "properties": {
@@ -2703,6 +3149,24 @@
             "items": {
               "$ref": "#/components/schemas/TransportDtoSchema"
             }
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityDtoSchema"
+            }
+          },
+          "meals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealDtoSchema"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripNoteDtoSchema"
+            }
           }
         },
         "required": [
@@ -2721,7 +3185,10 @@
           "updatedAt",
           "days",
           "places",
-          "transports"
+          "transports",
+          "activities",
+          "meals",
+          "notes"
         ]
       },
       "CalendarDtoSchema": {

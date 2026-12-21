@@ -55,7 +55,7 @@ chpli2/
 | 模块 | 位置 | 技术 | 职责 | 状态 |
 | --- | --- | --- | --- | --- |
 | Host | `apps/host` | React 18 + Rsbuild | 应用外壳：导航、语言切换、认证、Portal 集成、按需加载 6 个 Remote | ✅ 可用 |
-| Travel | `apps/travel` | React 18 + Rsbuild | 行程工作台：TripPlace 树、路线、计划/实际时间与日历投影（Option B I0 底座） | ✅ 可用 |
+| Travel | `apps/travel` | React 18 + Rsbuild | 行程工作台：TripPlace 树、路线、计划/实际时间、日程条目与日历投影（Option B I0/I1） | ✅ 可用 |
 | Calendar | `apps/calendar` | React 18 + Rsbuild | 备忘录化日历：月/周/日三视图、重复规则（含自定义按星期、按实例完成/删除）、标签筛选、农历、到期提醒 | ✅ 可用（当前形态已达标） |
 | Notes | `apps/notes` | React 18 + Rsbuild | Markdown 笔记（博客园风格编辑器）：自动保存+本地兜底、双链/反链、版本历史、附件、全文搜索、Mermaid 图表/思维导图、发布表单与阅读视图 | ✅ 可用（当前形态已达标） |
 | Bookmarks | `apps/bookmarks` | React 18 + Rsbuild | 书签：分类、封面、卡片/列表视图、点击统计、不活跃降级 | ✅ 可用 |
@@ -162,6 +162,15 @@ Host (:3000)
 | POST | `/travel/trips/:id/transports` | Travel | 创建同级交通段 → 201 |
 | PATCH | `/travel/transports/:id` | Travel | 修改交通段、计划/实际时间与端点时区 |
 | DELETE | `/travel/transports/:id` | Travel | 删除交通段并清理日历投影 → 204 |
+| POST | `/travel/trips/:id/activities` | Travel | 创建活动（计划/实际字段） |
+| PATCH | `/travel/activities/:id` | Travel | 更新活动 |
+| DELETE | `/travel/activities/:id` | Travel | 删除活动 → 204 |
+| POST | `/travel/trips/:id/meals` | Travel | 创建餐饮 |
+| PATCH | `/travel/meals/:id` | Travel | 更新餐饮 |
+| DELETE | `/travel/meals/:id` | Travel | 删除餐饮 → 204 |
+| POST | `/travel/trips/:id/notes` | Travel | 创建本地 Markdown 旅行笔记 |
+| PATCH | `/travel/notes/:id` | Travel | 更新旅行笔记 |
+| DELETE | `/travel/notes/:id` | Travel | 删除旅行笔记 → 204 |
 | GET | `/calendar/events?from=&to=` | Calendar | 事件列表（不含软删；from/to 可选） |
 | GET | `/api/docs-json` | - | OpenAPI（Swagger）JSON，接口文档的单一事实来源 |
 
@@ -173,6 +182,7 @@ Host (:3000)
 Trip 1───N TripDay（每个 local date 一行）
 Trip 1───N TripPlace（COUNTRY→CITY→LOCATION 自引用树，按 Trip 隔离）
 Trip 1───N Transport ── origin/destination → TripPlace（同级，地点同城）
+Trip 1───N Activity / Meal / TripNote（计划/实际或本地 Markdown，可选 TripPlace 关联）
 Trip / Transport ──(outbox 事件)──▶ CalendarEvent（sync_key 唯一）
 
 Transport：mode, code, originPlaceId, destinationPlaceId,

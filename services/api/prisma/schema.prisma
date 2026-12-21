@@ -8,24 +8,24 @@ datasource db {
 }
 
 model User {
-  id           String     @id @default(uuid())
-  username     String     @unique @db.VarChar(32)
-  passwordHash String?    @db.VarChar(128) // null = password login disabled (bootstrap user)
-  email        String?    @unique @db.VarChar(255) // stored lowercased (M0 增强)
-  phone        String?    @unique @db.VarChar(32) // normalized: digits, optional leading +
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  trips        Trip[]
-  calendars    Calendar[]
-  memos        Memo[]
-  notes        Note[]
-  bookmarks    Bookmark[]
-  goals        Goal[]
-  skills       Skill[]
-  reviews      Review[]
+  id             String         @id @default(uuid())
+  username       String         @unique @db.VarChar(32)
+  passwordHash   String?        @db.VarChar(128) // null = password login disabled (bootstrap user)
+  email          String?        @unique @db.VarChar(255) // stored lowercased (M0 增强)
+  phone          String?        @unique @db.VarChar(32) // normalized: digits, optional leading +
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  trips          Trip[]
+  calendars      Calendar[]
+  memos          Memo[]
+  notes          Note[]
+  bookmarks      Bookmark[]
+  goals          Goal[]
+  skills         Skill[]
+  reviews        Review[]
   lifeCategories LifeCategory[]
   lifeDocuments  LifeDocument[]
-  loginCodes   LoginCode[]
+  loginCodes     LoginCode[]
 
   @@map("users")
 }
@@ -46,6 +46,9 @@ model Trip {
   days           TripDay[]
   places         TripPlace[]
   transports     Transport[]
+  activities     Activity[]
+  meals          Meal[]
+  notes          TripNote[]
 
   @@index([userId])
   @@index([userId, status])
@@ -68,60 +71,136 @@ model TripDay {
 }
 
 model TripPlace {
-  id          String       @id @default(cuid())
-  tripId      String
-  trip        Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  parentId    String?
-  parent      TripPlace?   @relation("TripPlaceTree", fields: [parentId], references: [id], onDelete: Cascade)
-  children    TripPlace[]  @relation("TripPlaceTree")
-  level       String
-  name        String
-  timezone    String?
-  latitude    Float?
-  longitude   Float?
-  address     String?
-  category    String?
-  openHours   String?
-  bookingUrl  String?
-  status      String?
-  notes       String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  origins     Transport[]  @relation("TransportOrigin")
+  id           String      @id @default(cuid())
+  tripId       String
+  trip         Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  parentId     String?
+  parent       TripPlace?  @relation("TripPlaceTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children     TripPlace[] @relation("TripPlaceTree")
+  level        String
+  name         String
+  timezone     String?
+  latitude     Float?
+  longitude    Float?
+  address      String?
+  category     String?
+  openHours    String?
+  bookingUrl   String?
+  status       String?
+  notes        String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  origins      Transport[] @relation("TransportOrigin")
   destinations Transport[] @relation("TransportDestination")
-  days        TripDay[]    @relation("TripDayCity")
+  days         TripDay[]   @relation("TripDayCity")
+  activities   Activity[]  @relation("ActivityLocation")
+  meals        Meal[]      @relation("MealLocation")
+  tripNotes    TripNote[]  @relation("TripNoteLocation")
 
   @@index([tripId])
   @@index([tripId, level])
 }
 
 model Transport {
-  id                      String     @id @default(cuid())
-  tripId                  String
-  trip                    Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  mode                    String
-  code                    String?
-  originPlaceId           String
-  originPlace             TripPlace  @relation("TransportOrigin", fields: [originPlaceId], references: [id])
-  destinationPlaceId      String
-  destinationPlace        TripPlace  @relation("TransportDestination", fields: [destinationPlaceId], references: [id])
-  plannedDepartureAt      DateTime?
-  plannedArrivalAt        DateTime?
-  actualDepartureAt       DateTime?
-  actualArrivalAt         DateTime?
-  originTimezone          String?
-  destinationTimezone     String?
-  bookingPlatform         String?
-  confirmationCode        String?
-  priceMinor              Int?
-  priceCurrency           String?    @db.VarChar(3)
-  notes                   String?
-  syncToCalendar          Boolean    @default(true)
-  createdAt               DateTime   @default(now())
-  updatedAt               DateTime   @updatedAt
+  id                  String    @id @default(cuid())
+  tripId              String
+  trip                Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  mode                String
+  code                String?
+  originPlaceId       String
+  originPlace         TripPlace @relation("TransportOrigin", fields: [originPlaceId], references: [id])
+  destinationPlaceId  String
+  destinationPlace    TripPlace @relation("TransportDestination", fields: [destinationPlaceId], references: [id])
+  plannedDepartureAt  DateTime?
+  plannedArrivalAt    DateTime?
+  actualDepartureAt   DateTime?
+  actualArrivalAt     DateTime?
+  originTimezone      String?
+  destinationTimezone String?
+  bookingPlatform     String?
+  confirmationCode    String?
+  priceMinor          Int?
+  priceCurrency       String?   @db.VarChar(3)
+  notes               String?
+  syncToCalendar      Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   @@index([tripId])
   @@index([tripId, plannedDepartureAt])
+}
+
+model Activity {
+  id              String     @id @default(cuid())
+  tripId          String
+  trip            Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  title           String
+  category        String?
+  date            DateTime   @db.Date
+  timeSlot        String?
+  durationMinutes Int?
+  locationPlaceId String?
+  locationPlace   TripPlace? @relation("ActivityLocation", fields: [locationPlaceId], references: [id], onDelete: SetNull)
+  bookingUrl      String?
+  participants    String[]   @default([])
+  costMinor       Int?
+  costCurrency    String?    @db.VarChar(3)
+  actualDate      DateTime?  @db.Date
+  actualTimeSlot  String?
+  rating          Float?
+  notes           String?
+  actualNotes     String?
+  sortOrder       Int        @default(0)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([tripId, date])
+  @@index([tripId, sortOrder])
+}
+
+model Meal {
+  id                  String     @id @default(cuid())
+  tripId              String
+  trip                Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  restaurant          String
+  mealType            String
+  date                DateTime   @db.Date
+  timeSlot            String?
+  locationPlaceId     String?
+  locationPlace       TripPlace? @relation("MealLocation", fields: [locationPlaceId], references: [id], onDelete: SetNull)
+  address             String?
+  bookingUrl          String?
+  dishes              String[]   @default([])
+  pricePerPersonMinor Int?
+  priceCurrency       String?    @db.VarChar(3)
+  peopleCount         Int?
+  actualDate          DateTime?  @db.Date
+  actualTimeSlot      String?
+  rating              Float?
+  notes               String?
+  actualNotes         String?
+  sortOrder           Int        @default(0)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  @@index([tripId, date])
+  @@index([tripId, sortOrder])
+}
+
+model TripNote {
+  id              String     @id @default(cuid())
+  tripId          String
+  trip            Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  title           String
+  body            String     @default("")
+  date            DateTime?  @db.Date
+  tags            String[]   @default([])
+  locationPlaceId String?
+  locationPlace   TripPlace? @relation("TripNoteLocation", fields: [locationPlaceId], references: [id], onDelete: SetNull)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([tripId, date])
 }
 
 model OutboxEvent {
@@ -144,10 +223,9 @@ model CalendarEvent {
   sourceId     String
   syncKey      String    @unique
   deletedAt    DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
-
 
 // ---------------------------------------------------------------------------
 // Calendar module F1+F2: user calendars, events, reminders, holiday data.
@@ -185,7 +263,7 @@ model Event {
   endAt        DateTime   @db.Timestamptz
   allDay       Boolean    @default(false)
   // null = floating time (wall-clock anchored); an IANA name = fixed zone (F4).
-  timezone     String?    @db.VarChar(64) @default("UTC")
+  timezone     String?    @default("UTC") @db.VarChar(64)
   location     String?    @db.VarChar(256)
   description  String?
   sourceModule String? // reserved for F7 cross-module sync
@@ -251,24 +329,24 @@ model LoginCode {
 // ---------------------------------------------------------------------------
 
 model Memo {
-  id          String   @id // client-generated uuid: idempotent create anchor (E47)
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  title       String   @db.VarChar(256)
-  date        DateTime @db.Date // pure date, no time/timezone semantics (M1 D1)
-  priority    String   @default("none") @db.VarChar(8) // none | low | medium | high
-  note        String?
-  repeat      String   @default("none") @db.VarChar(16) // none + rules (M1 2.3; custom = free weekday pick)
-  repeatEnd   DateTime? @db.Date // inclusive; null = repeats forever
-  repeatDays  Int[]    @default([]) // custom rule only: 0=Sun…6=Sat
-  excludedDates DateTime[] @default([]) @db.Date // repeating memos: individually deleted instances
-  tags        String[] @default([]) // free-text labels (M2): <=10, each <=32 chars
-  completedAt DateTime? // non-repeating memos only; repeating use MemoCompletion (M1 D3)
-  deletedAt   DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  completions MemoCompletion[]
-  images      MemoImage[]
+  id            String           @id // client-generated uuid: idempotent create anchor (E47)
+  userId        String
+  user          User             @relation(fields: [userId], references: [id])
+  title         String           @db.VarChar(256)
+  date          DateTime         @db.Date // pure date, no time/timezone semantics (M1 D1)
+  priority      String           @default("none") @db.VarChar(8) // none | low | medium | high
+  note          String?
+  repeat        String           @default("none") @db.VarChar(16) // none + rules (M1 2.3; custom = free weekday pick)
+  repeatEnd     DateTime?        @db.Date // inclusive; null = repeats forever
+  repeatDays    Int[]            @default([]) // custom rule only: 0=Sun…6=Sat
+  excludedDates DateTime[]       @default([]) @db.Date // repeating memos: individually deleted instances
+  tags          String[]         @default([]) // free-text labels (M2): <=10, each <=32 chars
+  completedAt   DateTime? // non-repeating memos only; repeating use MemoCompletion (M1 D3)
+  deletedAt     DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  completions   MemoCompletion[]
+  images        MemoImage[]
 
   @@index([userId, date])
   @@map("memos")
@@ -305,28 +383,28 @@ model MemoImage {
 // ---------------------------------------------------------------------------
 
 model Note {
-  id        String   @id // client-generated uuid: idempotent create anchor
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  title     String   @db.VarChar(256)
-  body      String
-  priority  String   @default("none") @db.VarChar(8) // none | low | medium | high
-  tags      String[] @default([]) // <=10, each <=32 chars (Memo constraints)
+  id             String        @id // client-generated uuid: idempotent create anchor
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  title          String        @db.VarChar(256)
+  body           String
+  priority       String        @default("none") @db.VarChar(8) // none | low | medium | high
+  tags           String[]      @default([]) // <=10, each <=32 chars (Memo constraints)
   // N3 cnblog-style publish form
-  category       String?   @db.VarChar(32)
-  excerpt        String?   @db.VarChar(500)
-  allowComments  Boolean   @default(true)
-  pinned         Boolean   @default(false)
-  accessPassword String?   @db.VarChar(160) // scrypt$<salt>$<hash> = 103 chars, headroom
-  showOnHome     Boolean   @default(false)
-  publishStatus  String    @default("draft") @db.VarChar(12) // draft | published | scheduled
+  category       String?       @db.VarChar(32)
+  excerpt        String?       @db.VarChar(500)
+  allowComments  Boolean       @default(true)
+  pinned         Boolean       @default(false)
+  accessPassword String?       @db.VarChar(160) // scrypt$<salt>$<hash> = 103 chars, headroom
+  showOnHome     Boolean       @default(false)
+  publishStatus  String        @default("draft") @db.VarChar(12) // draft | published | scheduled
   publishAt      DateTime?
   publishedAt    DateTime?
-  deletedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  versions  NoteVersion[]
-  images    NoteImage[]
+  deletedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  versions       NoteVersion[]
+  images         NoteImage[]
 
   @@index([userId, updatedAt])
   @@map("notes")
@@ -368,22 +446,22 @@ model NoteImage {
 // ---------------------------------------------------------------------------
 
 model Bookmark {
-  id           String    @id // client-generated uuid: idempotent create anchor
-  userId       String
-  user         User      @relation(fields: [userId], references: [id])
-  title        String    @db.VarChar(256)
-  url          String    @db.VarChar(2048)
-  domain       String    @db.VarChar(255) // hostname captured at save time
-  description  String?
-  categories   String[]  @default([]) // <=10, each <=32 chars (Memo tag rules)
-  coverStorageKey String? @unique @db.VarChar(512)
-  coverFileName   String? @db.VarChar(256)
-  coverMimeType   String? @db.VarChar(64)
-  clickCount   Int       @default(0)
-  lastClickedAt DateTime?
-  deletedAt    DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id              String    @id // client-generated uuid: idempotent create anchor
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  title           String    @db.VarChar(256)
+  url             String    @db.VarChar(2048)
+  domain          String    @db.VarChar(255) // hostname captured at save time
+  description     String?
+  categories      String[]  @default([]) // <=10, each <=32 chars (Memo tag rules)
+  coverStorageKey String?   @unique @db.VarChar(512)
+  coverFileName   String?   @db.VarChar(256)
+  coverMimeType   String?   @db.VarChar(64)
+  clickCount      Int       @default(0)
+  lastClickedAt   DateTime?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([userId])
   @@map("bookmarks")
@@ -396,16 +474,16 @@ model Bookmark {
 // ---------------------------------------------------------------------------
 
 model Goal {
-  id          String    @id // client-generated uuid: idempotent create anchor
+  id          String      @id // client-generated uuid: idempotent create anchor
   userId      String
-  user        User      @relation(fields: [userId], references: [id])
-  title       String    @db.VarChar(256)
+  user        User        @relation(fields: [userId], references: [id])
+  title       String      @db.VarChar(256)
   description String?
-  status      String    @default("active") @db.VarChar(16) // active | paused | achieved | archived
-  targetDate  DateTime? @db.Date // pure date (G1 D4)
+  status      String      @default("active") @db.VarChar(16) // active | paused | achieved | archived
+  targetDate  DateTime?   @db.Date // pure date (G1 D4)
   deletedAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
   milestones  Milestone[]
   skills      Skill[]
   reviews     Review[]
@@ -460,18 +538,18 @@ model Skill {
 }
 
 model Review {
-  id          String    @id // client-generated uuid: idempotent create anchor
-  userId      String
-  user        User      @relation(fields: [userId], references: [id])
-  title       String    @db.VarChar(256)
-  content     String?
-  reviewedAt  DateTime  @db.Date // pure date (G2 D5)
-  goalId      String?
-  goal        Goal?     @relation(fields: [goalId], references: [id], onDelete: SetNull)
-  nextMemoId  String?   @unique // scheduled next-review memo (G2 D6)
-  deletedAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id         String    @id // client-generated uuid: idempotent create anchor
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  title      String    @db.VarChar(256)
+  content    String?
+  reviewedAt DateTime  @db.Date // pure date (G2 D5)
+  goalId     String?
+  goal       Goal?     @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  nextMemoId String?   @unique // scheduled next-review memo (G2 D6)
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
   @@index([userId, reviewedAt])
   @@map("reviews")
@@ -483,36 +561,36 @@ model Review {
 // ---------------------------------------------------------------------------
 
 model LifeCategory {
-  id        String    @id
+  id        String         @id
   userId    String? // null = built-in system category (read-only)
-  user      User?     @relation(fields: [userId], references: [id])
-  name      String    @db.VarChar(64)
+  user      User?          @relation(fields: [userId], references: [id])
+  name      String         @db.VarChar(64)
   parentId  String?
-  parent    LifeCategory? @relation("LifeCategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  parent    LifeCategory?  @relation("LifeCategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
   children  LifeCategory[] @relation("LifeCategoryTree")
-  sortOrder Int       @default(0)
+  sortOrder Int            @default(0)
   documents LifeDocument[]
 
   @@map("lf_categories")
 }
 
 model LifeDocument {
-  id         String   @id // client-generated uuid: idempotent create anchor
+  id         String       @id // client-generated uuid: idempotent create anchor
   userId     String
-  user       User     @relation(fields: [userId], references: [id])
+  user       User         @relation(fields: [userId], references: [id])
   categoryId String
   category   LifeCategory @relation(fields: [categoryId], references: [id])
-  title      String   @db.VarChar(256)
+  title      String       @db.VarChar(256)
   notes      String?
-  sensitive  Boolean  @default(true) // private by default (L1 D5)
+  sensitive  Boolean      @default(true) // private by default (L1 D5)
   templateId String?
-  storageKey String   @unique @db.VarChar(512)
-  fileName   String   @db.VarChar(256)
-  mimeType   String   @db.VarChar(64)
+  storageKey String       @unique @db.VarChar(512)
+  fileName   String       @db.VarChar(256)
+  mimeType   String       @db.VarChar(64)
   sizeBytes  Int
   deletedAt  DateTime?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 
   @@index([userId, categoryId])
   @@map("lf_documents")

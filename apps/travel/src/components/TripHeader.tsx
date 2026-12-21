@@ -1,18 +1,28 @@
 import { useTranslation } from 'react-i18next';
-import { Button } from '@chpli2/ui';
+import { Button, Tabs } from '@chpli2/ui';
 import type { TripDto } from '@chpli2/shared';
 import { formatDateKey } from '../utils/datetime';
+import type { TravelViewMode } from '../utils/schedule';
 import StatusBadge from './StatusBadge';
 
 interface TripHeaderProps {
   trip: TripDto;
   onBack: () => void;
+  viewMode: TravelViewMode;
+  onViewModeChange: (mode: TravelViewMode) => void;
   onEdit: () => void;
   onDelete: () => void;
 }
 
 /** Header for the I0 route editor. */
-export default function TripHeader({ trip, onBack, onEdit, onDelete }: TripHeaderProps) {
+export default function TripHeader({
+  trip,
+  onBack,
+  viewMode,
+  onViewModeChange,
+  onEdit,
+  onDelete,
+}: TripHeaderProps) {
   const { t, i18n } = useTranslation();
   const dates = `${formatDateKey(trip.startDate, i18n.language)} – ${formatDateKey(
     trip.endDate,
@@ -44,6 +54,17 @@ export default function TripHeader({ trip, onBack, onEdit, onDelete }: TripHeade
         </div>
       </div>
       <div className="travel-trip-header__actions">
+        <Tabs<TravelViewMode>
+          variant="pill"
+          size="sm"
+          items={[
+            { value: 'plan', label: t('travel.view.plan') },
+            { value: 'recall', label: t('travel.view.recall') },
+          ]}
+          value={viewMode}
+          onChange={onViewModeChange}
+          ariaLabel={t('travel.view.label')}
+        />
         <Button size="sm" onClick={onEdit}>
           {t('travel.editTrip')}
         </Button>

@@ -676,3 +676,419 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* I1: day timeline, inspector and type editor */
+
+.travel-editor-tabs {
+  margin-top: 2px;
+}
+
+.travel-editor-grid--schedule {
+  grid-template-columns: 210px minmax(0, 1fr) 290px;
+}
+
+.travel-day-rail {
+  min-width: 0;
+}
+
+.travel-day-rail__title {
+  margin: 0 0 8px;
+  color: var(--chpli-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.travel-day-rail__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.travel-day-button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--chpli-radius-lg);
+  background: transparent;
+  color: var(--chpli-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--chpli-motion), border-color var(--chpli-motion);
+}
+
+.travel-day-button:hover {
+  background: var(--chpli-surface);
+  border-color: var(--chpli-border-secondary);
+}
+
+.travel-day-button--active {
+  background: var(--chpli-surface);
+  border-color: var(--chpli-primary-border);
+  box-shadow: var(--chpli-shadow-sm);
+}
+
+.travel-day-button__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: var(--chpli-radius-sm);
+  color: var(--chpli-primary-active);
+  background: var(--chpli-primary-bg);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.travel-day-button__date {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.travel-day-button__date strong {
+  font-size: 12px;
+}
+
+.travel-day-button__date small {
+  color: var(--chpli-muted);
+  font-size: 11px;
+}
+
+.travel-day-button__count {
+  color: var(--chpli-primary-active);
+}
+
+.travel-schedule {
+  min-width: 0;
+}
+
+.travel-schedule-table-wrap {
+  overflow-x: auto;
+  margin-top: 4px;
+}
+
+.travel-schedule-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.travel-schedule-table th {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--chpli-border-secondary);
+  color: var(--chpli-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.travel-schedule-table th:first-child {
+  width: 48%;
+}
+
+.travel-schedule-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--chpli-border-secondary);
+  vertical-align: middle;
+}
+
+.travel-schedule-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.travel-schedule-row--selected td {
+  background: var(--chpli-selected);
+}
+
+.travel-schedule-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.travel-schedule-item__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.travel-schedule-item__text strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.travel-schedule-item__text small {
+  overflow: hidden;
+  color: var(--chpli-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.travel-kind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--chpli-radius);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.travel-kind--TRANSPORT {
+  color: var(--chpli-primary-active);
+  background: var(--chpli-primary-bg);
+}
+
+.travel-kind--ACTIVITY {
+  color: var(--chpli-tag-violet-text);
+  background: var(--chpli-tag-violet-bg);
+}
+
+.travel-kind--MEAL {
+  color: var(--chpli-warning-text);
+  background: var(--chpli-warning-bg);
+}
+
+.travel-kind--NOTE {
+  color: var(--chpli-tag-green-text);
+  background: var(--chpli-tag-green-bg);
+}
+
+.travel-kind--PLACE {
+  color: var(--chpli-tag-sky-text);
+  background: var(--chpli-tag-sky-bg);
+}
+
+.travel-schedule-time {
+  display: inline-block;
+  color: var(--chpli-text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.travel-schedule-time--empty {
+  color: var(--chpli-muted);
+  font-style: italic;
+}
+
+.travel-schedule-time--fallback {
+  color: var(--chpli-muted);
+}
+
+.travel-undated-notes {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--chpli-border-secondary);
+}
+
+.travel-undated-notes h3 {
+  margin: 0 0 8px;
+  color: var(--chpli-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.travel-schedule-note-button {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--chpli-border-secondary);
+  border-radius: var(--chpli-radius);
+  background: transparent;
+  color: var(--chpli-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.travel-schedule-note-button:hover {
+  background: var(--chpli-hover);
+}
+
+.travel-inspector {
+  min-width: 0;
+  position: sticky;
+  top: 0;
+}
+
+.travel-inspector__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+
+.travel-inspector__heading small {
+  color: var(--chpli-muted);
+  font-size: 11px;
+}
+
+.travel-inspector__heading h2 {
+  margin: 3px 0 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.travel-inspector__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+}
+
+.travel-inspector__facts div {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.travel-inspector__facts dt {
+  color: var(--chpli-muted);
+  font-size: 11px;
+}
+
+.travel-inspector__facts dd {
+  margin: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.travel-inspector__notes {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--chpli-radius);
+  background: var(--chpli-bg);
+  color: var(--chpli-text-secondary);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.travel-inspector__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.travel-type-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.travel-type-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--chpli-border-secondary);
+  border-radius: var(--chpli-radius-lg);
+  background: var(--chpli-surface);
+  color: var(--chpli-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--chpli-motion), border-color var(--chpli-motion);
+}
+
+.travel-type-option:hover {
+  background: var(--chpli-hover);
+  border-color: var(--chpli-primary-border);
+}
+
+.travel-type-option__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--chpli-radius);
+  color: var(--chpli-primary-active);
+  background: var(--chpli-primary-bg);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.travel-type-option strong,
+.travel-type-option small {
+  display: block;
+}
+
+.travel-type-option strong {
+  font-size: 14px;
+}
+
+.travel-type-option small {
+  margin-top: 3px;
+  color: var(--chpli-muted);
+  font-size: 11px;
+}
+
+.travel-form-section {
+  padding-top: 12px;
+  border-top: 1px solid var(--chpli-border-secondary);
+}
+
+.travel-form-section h3 {
+  margin: 0 0 3px;
+  font-size: 13px;
+}
+
+.travel-form-section p {
+  margin: 0;
+  color: var(--chpli-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 1180px) {
+  .travel-editor-grid--schedule {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .travel-editor-grid--schedule .travel-inspector {
+    position: static;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 860px) {
+  .travel-editor-grid--schedule {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .travel-day-rail__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}

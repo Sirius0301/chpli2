@@ -318,6 +318,11 @@ const addPlace = async (tripId, body) =>
   api('POST', `${travel}/trips/${tripId}/places`, body);
 const addTransport = async (tripId, body) =>
   api('POST', `${travel}/trips/${tripId}/transports`, body);
+const addActivity = async (tripId, body) =>
+  api('POST', `${travel}/trips/${tripId}/activities`, body);
+const addMeal = async (tripId, body) => api('POST', `${travel}/trips/${tripId}/meals`, body);
+const addTripNote = async (tripId, body) =>
+  api('POST', `${travel}/trips/${tripId}/notes`, body);
 
 const europe = await createSampleTrip(
   '2026 欧洲之旅',
@@ -388,6 +393,36 @@ await addTransport(europe.id, {
   syncToCalendar: false,
 });
 
+await addActivity(europe.id, {
+  title: 'Jodlerfest Basel',
+  category: 'Festival',
+  date: '2026-12-28',
+  timeSlot: 'AFTERNOON',
+  durationMinutes: 180,
+  locationPlaceId: basel.id,
+  bookingUrl: 'jodlerfestbasel.ch',
+  participants: ['CiCi', 'Shimin'],
+  notes: '与 Daniel、Karin 会合，下午看游行。',
+});
+await addMeal(europe.id, {
+  restaurant: 'Römer Pils Brunnen',
+  mealType: 'DINNER',
+  date: '2026-12-27',
+  timeSlot: '19:30',
+  locationPlaceId: munich.id,
+  address: 'München, Deutschland',
+  dishes: ['猪肘', '香肠', '苹果酒'],
+  peopleCount: 4,
+  notes: '第一顿德国晚餐。',
+});
+await addTripNote(europe.id, {
+  title: 'Day 2 · 巴塞尔',
+  date: '2026-12-28',
+  tags: ['行程', '美食'],
+  locationPlaceId: basel.id,
+  body: '10:00 早餐、13:00 Jodlerfest、19:00 晚餐。\n\n与 Daniel、Karin 会合。',
+});
+
 const kyushu = await createSampleTrip(
   '2025 福冈 · 温泉美食',
   '2025-05-26',
@@ -425,6 +460,37 @@ await addTransport(kyushu.id, {
   actualArrivalAt: '2025-05-27T10:32:00+09:00',
 });
 
+await addActivity(kyushu.id, {
+  title: 'Hakata Onsen',
+  category: '温泉',
+  date: '2025-05-27',
+  timeSlot: 'EVENING',
+  durationMinutes: 120,
+  locationPlaceId: fukuoka.id,
+  actualDate: '2025-05-27',
+  actualTimeSlot: 'EVENING',
+  rating: 4.5,
+  actualNotes: '温泉很舒服，天气很好。',
+});
+await addMeal(kyushu.id, {
+  restaurant: '博多拉面',
+  mealType: 'DINNER',
+  date: '2025-05-27',
+  timeSlot: '18:30',
+  locationPlaceId: fukuoka.id,
+  dishes: ['豚骨拉面', '明太子'],
+  peopleCount: 2,
+  actualDate: '2025-05-27',
+  actualTimeSlot: '18:45',
+  rating: 5,
+});
+await addTripNote(kyushu.id, {
+  title: '福冈 · 温泉与拉面',
+  date: '2025-05-27',
+  tags: ['回忆', '福冈'],
+  body: '下午泡温泉，晚上去吃了博多拉面。',
+});
+
 const jiangnan = await createSampleTrip(
   '2025 七夕 · 水韵江南',
   '2025-08-29',
@@ -458,9 +524,40 @@ await addTransport(jiangnan.id, {
   actualArrivalAt: '2025-08-30T09:41:00+08:00',
 });
 
+await addActivity(jiangnan.id, {
+  title: '苏州园林漫步',
+  category: '景点',
+  date: '2025-08-30',
+  timeSlot: 'AFTERNOON',
+  durationMinutes: 150,
+  locationPlaceId: suzhou.id,
+  actualDate: '2025-08-30',
+  actualTimeSlot: 'AFTERNOON',
+  rating: 4.5,
+});
+await addMeal(jiangnan.id, {
+  restaurant: '苏州面馆',
+  mealType: 'LUNCH',
+  date: '2025-08-30',
+  timeSlot: '12:00',
+  locationPlaceId: suzhou.id,
+  dishes: ['苏式汤面'],
+  peopleCount: 2,
+  actualDate: '2025-08-30',
+  actualTimeSlot: '12:10',
+  rating: 4,
+});
+await addTripNote(jiangnan.id, {
+  title: '七夕 · 苏州',
+  date: '2025-08-30',
+  tags: ['回忆', '江南'],
+  body: '水乡的七夕，慢慢走，慢慢吃。',
+});
+
 ok('行程 3 个：2026 欧洲之旅（计划）、2025 福冈、2025 七夕（回忆）');
 ok('TripPlace 树：国家/城市/地点三级，交通段按同级规则创建');
 ok('计划行程写入日历（未同步的市内段除外）；回忆行程不产生日历事件');
+ok('活动/餐饮/笔记样本：计划与实际字段分存，回忆视图可在实际为空时沿用计划');
 
 // ---------- 3. Notes ----------
 console.log('\n■ 笔记');

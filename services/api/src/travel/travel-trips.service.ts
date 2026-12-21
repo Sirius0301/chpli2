@@ -92,7 +92,7 @@ export class TravelTripsService {
       });
     });
 
-    return this.mapper.toTripDto(trip, trip.days, trip.places, trip.transports);
+    return this.mapper.toTripDto(trip, trip.days, trip.places, trip.transports, [], [], []);
   }
 
   async get(userId: string, id: string): Promise<TripDto> {
@@ -102,12 +102,23 @@ export class TravelTripsService {
         days: { orderBy: { date: 'asc' } },
         places: { orderBy: [{ level: 'asc' }, { name: 'asc' }] },
         transports: { orderBy: [{ plannedDepartureAt: 'asc' }, { createdAt: 'asc' }] },
+        activities: { orderBy: [{ date: 'asc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }] },
+        meals: { orderBy: [{ date: 'asc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }] },
+        notes: { orderBy: [{ date: 'asc' }, { createdAt: 'asc' }] },
       },
     });
     if (!trip) {
       throw notFoundException(ERROR_CODES.TRIP_NOT_FOUND, `trip ${id} not found`);
     }
-    return this.mapper.toTripDto(trip, trip.days, trip.places, trip.transports);
+    return this.mapper.toTripDto(
+      trip,
+      trip.days,
+      trip.places,
+      trip.transports,
+      trip.activities,
+      trip.meals,
+      trip.notes,
+    );
   }
 
   async update(userId: string, id: string, dto: UpdateTripDto): Promise<TripDto> {
@@ -130,6 +141,10 @@ export class TravelTripsService {
       dto.budgetCurrency === undefined
         ? existing.budgetCurrency
         : normalizeCurrency(dto.budgetCurrency);
+
+    if (dto.startDate !== undefined || dto.endDate !== undefined) {
+      await this.assertItineraryFitsRange(id, start, end);
+    }
 
     await this.prisma.$transaction(async (tx) => {
       await tx.trip.update({
@@ -166,6 +181,29 @@ export class TravelTripsService {
       }
       await tx.trip.delete({ where: { id } });
     });
+  }
+
+  private async assertItineraryFitsRange(tripId: string, start: Date, end: Date): Promise<void> {
+    const outside = { OR: [{ date: { lt: start } }, { date: { gt: end } }] };
+    const outsideWithActual = {
+      OR: [
+        { date: { lt: start } },
+        { date: { gt: end } },
+        { actualDate: { lt: start } },
+        { actualDate: { gt: end } },
+      ],
+    };
+    const [activities, meals, notes] = await Promise.all([
+      this.prisma.activity.count({ where: { tripId, ...outsideWithActual } }),
+      this.prisma.meal.count({ where: { tripId, ...outsideWithActual } }),
+      this.prisma.tripNote.count({ where: { tripId, ...outside } }),
+    ]);
+    if (activities + meals + notes > 0) {
+      throw new DomainException(
+        ERROR_CODES.VALIDATION_ERROR,
+        'trip date range would exclude existing itinerary entries',
+      );
+    }
   }
 
   private async syncDays(

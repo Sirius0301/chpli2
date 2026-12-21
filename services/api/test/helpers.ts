@@ -60,6 +60,9 @@ export async function resetDatabase(app: INestApplication): Promise<void> {
   await prisma.calendar.deleteMany();
   await prisma.calendarEvent.deleteMany();
   await prisma.outboxEvent.deleteMany();
+  await prisma.activity.deleteMany();
+  await prisma.meal.deleteMany();
+  await prisma.tripNote.deleteMany();
   await prisma.transport.deleteMany();
   await prisma.tripDay.deleteMany();
   await prisma.tripPlace.deleteMany();

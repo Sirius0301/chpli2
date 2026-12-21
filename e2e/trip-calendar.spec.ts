@@ -81,10 +81,15 @@ async function openTripFromHome(page: Page, title: string): Promise<void> {
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
 }
 
+async function openRoutesTab(page: Page): Promise<void> {
+  await page.getByRole('tab', { name: 'Routes' }).click();
+}
+
 async function addPlaceViaUi(
   page: Page,
   input: { level: 'COUNTRY' | 'CITY' | 'LOCATION'; name: string; parent?: string; timezone?: string },
 ): Promise<void> {
+  await openRoutesTab(page);
   await page.getByRole('button', { name: 'Add place', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add place' });
   await expect(dialog).toBeVisible();
@@ -113,6 +118,7 @@ async function addTransportViaUi(
     arrival: string;
   },
 ): Promise<void> {
+  await openRoutesTab(page);
   await page.getByRole('button', { name: 'Add transport', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add transport segment' });
   await expect(dialog).toBeVisible();
@@ -186,6 +192,7 @@ test('UI flow: synced transport, idempotent edit, reload and guarded delete', as
     timezone: 'UTC',
   });
 
+  await openRoutesTab(page);
   await page.getByRole('button', { name: 'Add transport', exact: true }).click();
   const addDialog = page.getByRole('dialog', { name: 'Add transport segment' });
   await expect(addDialog.getByRole('checkbox', { name: 'Sync to calendar' })).toBeChecked();
@@ -221,6 +228,7 @@ test('UI flow: synced transport, idempotent edit, reload and guarded delete', as
 
   await page.reload();
   await openTripFromHome(page, tripTitle);
+  await openRoutesTab(page);
   await expect(
     page.getByRole('button', { name: `Edit ${origin} → ${destination}` }),
   ).toBeVisible();
@@ -278,6 +286,7 @@ test('route rules: UI blocks same endpoint; API rejects cross-level and cross-ci
   });
 
   await openTripFromHome(page, `E2E-Validate-${stamp}`);
+  await openRoutesTab(page);
   await page.getByRole('button', { name: 'Add transport', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add transport segment' });
   await dialog.getByRole('combobox', { name: 'Origin' }).selectOption({ label: `CityA-${stamp}` });
@@ -343,6 +352,7 @@ test('ended trips default the calendar sync toggle off and create no event', asy
   const eventTitle = `TRAIN: ${origin.name} -> ${destination.name}`;
 
   await openTripFromHome(page, tripTitle);
+  await openRoutesTab(page);
   await page.getByRole('button', { name: 'Add transport', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add transport segment' });
   await expect(dialog.getByRole('checkbox', { name: 'Sync to calendar' })).not.toBeChecked();

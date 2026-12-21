@@ -1,14 +1,23 @@
 import type {
+  ActivityDto,
   ApiErrorBody,
+  CreateActivityDto,
+  CreateMealDto,
   CreateTransportDto,
   CreateTripDto,
+  CreateTripNoteDto,
   CreateTripPlaceDto,
+  MealDto,
   TransportDto,
   TripDto,
+  TripNoteDto,
   TripPlaceDto,
   TripSummaryDto,
+  UpdateActivityDto,
+  UpdateMealDto,
   UpdateTransportDto,
   UpdateTripDto,
+  UpdateTripNoteDto,
   UpdateTripPlaceDto,
 } from '@chpli2/shared';
 import { authFetchHeaders, handleAuthFailure } from '@chpli2/shared';
@@ -90,4 +99,43 @@ export const api = {
     }),
   deleteTransport: (id: string) =>
     request<void>(`/travel/transports/${id}`, { method: 'DELETE' }),
+
+  createActivity: (tripId: string, body: CreateActivityDto) =>
+    request<ActivityDto>(`/travel/trips/${tripId}/activities`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateActivity: (id: string, body: UpdateActivityDto) =>
+    request<ActivityDto>(`/travel/activities/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteActivity: (id: string) =>
+    request<void>(`/travel/activities/${id}`, { method: 'DELETE' }),
+
+  createMeal: (tripId: string, body: CreateMealDto) =>
+    request<MealDto>(`/travel/trips/${tripId}/meals`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateMeal: (id: string, body: UpdateMealDto) =>
+    request<MealDto>(`/travel/meals/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteMeal: (id: string) =>
+    request<void>(`/travel/meals/${id}`, { method: 'DELETE' }),
+
+  createTripNote: (tripId: string, body: CreateTripNoteDto) =>
+    request<TripNoteDto>(`/travel/trips/${tripId}/notes`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateTripNote: (id: string, body: UpdateTripNoteDto) =>
+    request<TripNoteDto>(`/travel/notes/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteTripNote: (id: string) =>
+    request<void>(`/travel/notes/${id}`, { method: 'DELETE' }),
 };

@@ -1,11 +1,13 @@
 import type {
   CalendarType,
+  MealType,
   ReminderPreset,
   ReminderStatus,
   RouteLevel,
   TransportMode,
   TripPlaceStatus,
   TripStatus,
+  TripTimeSlot,
 } from './types.js';
 
 /** A route endpoint reference. The caller resolves the city context for LOCATION level. */
@@ -121,6 +123,9 @@ export interface TripDto extends TripSummaryDto {
   days: TripDayDto[];
   places: TripPlaceDto[];
   transports: TransportDto[];
+  activities: ActivityDto[];
+  meals: MealDto[];
+  notes: TripNoteDto[];
 }
 
 export interface CreateTransportDto {
@@ -161,6 +166,161 @@ export interface UpdateTransportDto {
   priceCurrency?: string | null;
   notes?: string | null;
   syncToCalendar?: boolean;
+}
+
+export interface ActivityDto {
+  id: string;
+  tripId: string;
+  title: string;
+  category: string | null;
+  /** Planned local date. */
+  date: string;
+  timeSlot: TripTimeSlot | null;
+  durationMinutes: number | null;
+  locationPlaceId: string | null;
+  bookingUrl: string | null;
+  participants: string[];
+  costMinor: number | null;
+  costCurrency: string | null;
+  /** Actual arrival date; null means the recall view falls back to planned. */
+  actualDate: string | null;
+  actualTimeSlot: TripTimeSlot | null;
+  rating: number | null;
+  notes: string | null;
+  actualNotes: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateActivityDto {
+  title: string;
+  category?: string | null;
+  date: string;
+  timeSlot?: TripTimeSlot | null;
+  durationMinutes?: number | null;
+  locationPlaceId?: string | null;
+  bookingUrl?: string | null;
+  participants?: string[];
+  costMinor?: number | null;
+  costCurrency?: string | null;
+  actualDate?: string | null;
+  actualTimeSlot?: TripTimeSlot | null;
+  rating?: number | null;
+  notes?: string | null;
+  actualNotes?: string | null;
+  sortOrder?: number;
+}
+
+export interface UpdateActivityDto {
+  title?: string;
+  category?: string | null;
+  date?: string;
+  timeSlot?: TripTimeSlot | null;
+  durationMinutes?: number | null;
+  locationPlaceId?: string | null;
+  bookingUrl?: string | null;
+  participants?: string[];
+  costMinor?: number | null;
+  costCurrency?: string | null;
+  actualDate?: string | null;
+  actualTimeSlot?: TripTimeSlot | null;
+  rating?: number | null;
+  notes?: string | null;
+  actualNotes?: string | null;
+  sortOrder?: number;
+}
+
+export interface MealDto {
+  id: string;
+  tripId: string;
+  restaurant: string;
+  mealType: MealType;
+  date: string;
+  timeSlot: string | null;
+  locationPlaceId: string | null;
+  address: string | null;
+  bookingUrl: string | null;
+  dishes: string[];
+  pricePerPersonMinor: number | null;
+  priceCurrency: string | null;
+  peopleCount: number | null;
+  actualDate: string | null;
+  actualTimeSlot: string | null;
+  rating: number | null;
+  notes: string | null;
+  actualNotes: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateMealDto {
+  restaurant: string;
+  mealType: MealType;
+  date: string;
+  timeSlot?: string | null;
+  locationPlaceId?: string | null;
+  address?: string | null;
+  bookingUrl?: string | null;
+  dishes?: string[];
+  pricePerPersonMinor?: number | null;
+  priceCurrency?: string | null;
+  peopleCount?: number | null;
+  actualDate?: string | null;
+  actualTimeSlot?: string | null;
+  rating?: number | null;
+  notes?: string | null;
+  actualNotes?: string | null;
+  sortOrder?: number;
+}
+
+export interface UpdateMealDto {
+  restaurant?: string;
+  mealType?: MealType;
+  date?: string;
+  timeSlot?: string | null;
+  locationPlaceId?: string | null;
+  address?: string | null;
+  bookingUrl?: string | null;
+  dishes?: string[];
+  pricePerPersonMinor?: number | null;
+  priceCurrency?: string | null;
+  peopleCount?: number | null;
+  actualDate?: string | null;
+  actualTimeSlot?: string | null;
+  rating?: number | null;
+  notes?: string | null;
+  actualNotes?: string | null;
+  sortOrder?: number;
+}
+
+export interface TripNoteDto {
+  id: string;
+  tripId: string;
+  title: string;
+  body: string;
+  date: string | null;
+  tags: string[];
+  locationPlaceId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTripNoteDto {
+  title: string;
+  body?: string;
+  date?: string | null;
+  tags?: string[];
+  locationPlaceId?: string | null;
+}
+
+export interface UpdateTripNoteDto {
+  title?: string;
+  body?: string;
+  date?: string | null;
+  tags?: string[];
+  locationPlaceId?: string | null;
 }
 
 export interface CalendarSyncStateDto {

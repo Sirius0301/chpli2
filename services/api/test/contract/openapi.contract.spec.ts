@@ -119,6 +119,12 @@ describe('OpenAPI contract', () => {
       '/api/travel/places/{id}',
       '/api/travel/trips/{id}/transports',
       '/api/travel/transports/{id}',
+      '/api/travel/trips/{id}/activities',
+      '/api/travel/activities/{id}',
+      '/api/travel/trips/{id}/meals',
+      '/api/travel/meals/{id}',
+      '/api/travel/trips/{id}/notes',
+      '/api/travel/notes/{id}',
       '/api/calendar/calendars',
       '/api/calendar/calendars/{id}',
       '/api/calendar/events',
@@ -229,14 +235,56 @@ describe('OpenAPI contract', () => {
     expect(transportRes.status).toBe(201);
     validateAgainstSchema(transportRes.body, schemas.TransportDto, schemas, '$');
 
+    const activityRes = await api(app)
+      .post(`/api/travel/trips/${tripRes.body.id}/activities`)
+      .send({
+        title: 'Contract activity',
+        date: '2026-12-02',
+        timeSlot: 'AFTERNOON',
+        locationPlaceId: berlinRes.body.id,
+      });
+    expect(activityRes.status).toBe(201);
+    validateAgainstSchema(activityRes.body, schemas.ActivityDto, schemas, '$');
+
+    const mealRes = await api(app)
+      .post(`/api/travel/trips/${tripRes.body.id}/meals`)
+      .send({
+        restaurant: 'Contract restaurant',
+        mealType: 'DINNER',
+        date: '2026-12-02',
+        timeSlot: '19:30',
+        dishes: ['Noodles'],
+      });
+    expect(mealRes.status).toBe(201);
+    validateAgainstSchema(mealRes.body, schemas.MealDto, schemas, '$');
+
+    const tripNoteRes = await api(app)
+      .post(`/api/travel/trips/${tripRes.body.id}/notes`)
+      .send({ title: 'Contract trip note', body: '# note', date: '2026-12-02', tags: ['c'] });
+    expect(tripNoteRes.status).toBe(201);
+    validateAgainstSchema(tripNoteRes.body, schemas.TripNoteDto, schemas, '$');
+
     const tripGet = await api(app).get(`/api/travel/trips/${tripRes.body.id}`);
     validateAgainstSchema(tripGet.body, schemas.TripDto, schemas, '$');
     validateAgainstSchema(
-      tripGet.body.days,
-      { type: 'array', items: schemas.TripDayDto },
+      tripGet.body.activities,
+      { type: 'array', items: schemas.ActivityDto },
       schemas,
       '$',
     );
+    validateAgainstSchema(
+      tripGet.body.meals,
+      { type: 'array', items: schemas.MealDto },
+      schemas,
+      '$',
+    );
+    validateAgainstSchema(
+      tripGet.body.notes,
+      { type: 'array', items: schemas.TripNoteDto },
+      schemas,
+      '$',
+    );
+    validateAgainstSchema(tripGet.body.days, { type: 'array', items: schemas.TripDayDto }, schemas, '$');
 
     const tripList = await api(app).get('/api/travel/trips');
     expect(tripList.status).toBe(200);

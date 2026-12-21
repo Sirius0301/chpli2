@@ -1,42 +1,85 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Button, Loading } from '@chpli2/ui';
-import type { TransportDto, TripDto, TripPlaceDto } from '@chpli2/shared';
+import { Alert, Button, Loading, Tabs } from '@chpli2/ui';
+import type {
+  ActivityDto,
+  MealDto,
+  TransportDto,
+  TripDto,
+  TripNoteDto,
+  TripPlaceDto,
+} from '@chpli2/shared';
 import { api } from '../api';
+import { localDateKey } from '../utils/datetime';
 import { translatedError } from '../utils/errors';
+import { buildScheduleEntries, type ScheduleEntry, type TravelViewMode } from '../utils/schedule';
+import ActivityModal from './ActivityModal';
 import ConfirmDialog from './ConfirmDialog';
+import DayRail from './DayRail';
+import ItemInspector from './ItemInspector';
+import ItemTypePickerModal, { type PickerItemType } from './ItemTypePickerModal';
+import MealModal from './MealModal';
 import PlaceModal from './PlaceModal';
 import PlacesPanel from './PlacesPanel';
 import RoutesPanel from './RoutesPanel';
+import SchedulePanel from './SchedulePanel';
 import TransportModal from './TransportModal';
 import TripFormModal from './TripFormModal';
 import TripHeader from './TripHeader';
+import TripNoteModal from './TripNoteModal';
 
 type PlaceModalState = { mode: 'create' } | { mode: 'edit'; place: TripPlaceDto } | null;
 type TransportModalState =
   | { mode: 'create' }
   | { mode: 'edit'; transport: TransportDto }
   | null;
+type ActivityModalState =
+  | { mode: 'create' }
+  | { mode: 'edit'; activity: ActivityDto }
+  | null;
+type MealModalState = { mode: 'create' } | { mode: 'edit'; meal: MealDto } | null;
+type TripNoteModalState =
+  | { mode: 'create' }
+  | { mode: 'edit'; note: TripNoteDto }
+  | null;
 type DeleteTarget =
   | { kind: 'trip' }
   | { kind: 'place'; place: TripPlaceDto }
   | { kind: 'transport'; transport: TransportDto }
+  | { kind: 'activity'; activity: ActivityDto }
+  | { kind: 'meal'; meal: MealDto }
+  | { kind: 'tripNote'; note: TripNoteDto }
   | null;
+type EditorTab = 'schedule' | 'routes';
 
 interface TripEditorProps {
   tripId: string;
   onBack: () => void;
 }
 
-/** I0 route editor shell: places on the left, transport list on the right. */
+function initialDay(trip: TripDto): string {
+  const today = localDateKey();
+  if (trip.days.some((day) => day.date === today)) return today;
+  return trip.days[0]?.date ?? trip.startDate;
+}
+
+/** B-style editor: day schedule, place/route management and typed entry editors. */
 export default function TripEditor({ tripId, onBack }: TripEditorProps) {
   const { t } = useTranslation();
   const [trip, setTrip] = useState<TripDto | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [activeTab, setActiveTab] = useState<EditorTab>('schedule');
+  const [viewMode, setViewMode] = useState<TravelViewMode>('plan');
+  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [editingTrip, setEditingTrip] = useState(false);
   const [placeModal, setPlaceModal] = useState<PlaceModalState>(null);
   const [transportModal, setTransportModal] = useState<TransportModalState>(null);
+  const [activityModal, setActivityModal] = useState<ActivityModalState>(null);
+  const [mealModal, setMealModal] = useState<MealModalState>(null);
+  const [tripNoteModal, setTripNoteModal] = useState<TripNoteModalState>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -57,10 +100,45 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
     };
   }, [reloadKey, t, tripId]);
 
+  useEffect(() => {
+    if (!trip) return;
+    setViewMode(trip.status === 'ENDED' ? 'recall' : 'plan');
+  }, [trip?.id]);
+
+  useEffect(() => {
+    if (!trip) return;
+    setSelectedDate((current) =>
+      current && trip.days.some((day) => day.date === current) ? current : initialDay(trip),
+    );
+  }, [trip]);
+
+  const entries = useMemo(
+    () => (trip ? buildScheduleEntries(trip, viewMode) : []),
+    [trip, viewMode],
+  );
+  const selectedEntry = selectedKey
+    ? entries.find((entry) => entry.key === selectedKey) ?? null
+    : null;
+  const dayCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const entry of entries) {
+      if (entry.effectiveDate) counts[entry.effectiveDate] = (counts[entry.effectiveDate] ?? 0) + 1;
+    }
+    return counts;
+  }, [entries]);
+
+  useEffect(() => {
+    if (selectedKey && !entries.some((entry) => entry.key === selectedKey)) {
+      setSelectedKey(null);
+    }
+  }, [entries, selectedKey]);
+
   const reload = () => {
     setActionError(null);
     setReloadKey((value) => value + 1);
   };
+
+  const clearSelection = () => setSelectedKey(null);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -74,8 +152,17 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
         return;
       }
       if (deleteTarget.kind === 'place') await api.deletePlace(deleteTarget.place.id);
-      else await api.deleteTransport(deleteTarget.transport.id);
+      else if (deleteTarget.kind === 'transport') {
+        await api.deleteTransport(deleteTarget.transport.id);
+      } else if (deleteTarget.kind === 'activity') {
+        await api.deleteActivity(deleteTarget.activity.id);
+      } else if (deleteTarget.kind === 'meal') {
+        await api.deleteMeal(deleteTarget.meal.id);
+      } else {
+        await api.deleteTripNote(deleteTarget.note.id);
+      }
       setDeleteTarget(null);
+      clearSelection();
       reload();
     } catch (caught) {
       setDeleteTarget(null);
@@ -83,6 +170,39 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
     } finally {
       setDeleting(false);
     }
+  };
+
+  const openEditorFor = (entry: ScheduleEntry) => {
+    if (entry.kind === 'TRANSPORT') {
+      setTransportModal({ mode: 'edit', transport: entry.item as TransportDto });
+    } else if (entry.kind === 'ACTIVITY') {
+      setActivityModal({ mode: 'edit', activity: entry.item as ActivityDto });
+    } else if (entry.kind === 'MEAL') {
+      setMealModal({ mode: 'edit', meal: entry.item as MealDto });
+    } else {
+      setTripNoteModal({ mode: 'edit', note: entry.item as TripNoteDto });
+    }
+  };
+
+  const requestDeleteFor = (entry: ScheduleEntry) => {
+    if (entry.kind === 'TRANSPORT') {
+      setDeleteTarget({ kind: 'transport', transport: entry.item as TransportDto });
+    } else if (entry.kind === 'ACTIVITY') {
+      setDeleteTarget({ kind: 'activity', activity: entry.item as ActivityDto });
+    } else if (entry.kind === 'MEAL') {
+      setDeleteTarget({ kind: 'meal', meal: entry.item as MealDto });
+    } else {
+      setDeleteTarget({ kind: 'tripNote', note: entry.item as TripNoteDto });
+    }
+  };
+
+  const handleTypeSelect = (type: PickerItemType) => {
+    setPickerOpen(false);
+    if (type === 'TRANSPORT') setTransportModal({ mode: 'create' });
+    else if (type === 'ACTIVITY') setActivityModal({ mode: 'create' });
+    else if (type === 'MEAL') setMealModal({ mode: 'create' });
+    else if (type === 'NOTE') setTripNoteModal({ mode: 'create' });
+    else setPlaceModal({ mode: 'create' });
   };
 
   if (loadError) {
@@ -102,27 +222,29 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
   const deleteCopy = (() => {
     if (!deleteTarget) return null;
     if (deleteTarget.kind === 'trip') {
-      return {
-        title: t('travel.deleteTripTitle'),
-        message: t('travel.deleteTripMessage'),
-      };
+      return { title: t('travel.deleteTripTitle'), message: t('travel.deleteTripMessage') };
     }
     if (deleteTarget.kind === 'place') {
-      return {
-        title: t('travel.deletePlaceTitle'),
-        message: t('travel.deletePlaceMessage'),
-      };
+      return { title: t('travel.deletePlaceTitle'), message: t('travel.deletePlaceMessage') };
     }
-    return {
-      title: t('transport.deleteTitle'),
-      message: t('transport.deleteMessage'),
-    };
+    if (deleteTarget.kind === 'transport') {
+      return { title: t('transport.deleteTitle'), message: t('transport.deleteMessage') };
+    }
+    if (deleteTarget.kind === 'activity') {
+      return { title: t('travel.activity.deleteTitle'), message: t('travel.activity.deleteMessage') };
+    }
+    if (deleteTarget.kind === 'meal') {
+      return { title: t('travel.meal.deleteTitle'), message: t('travel.meal.deleteMessage') };
+    }
+    return { title: t('travel.note.deleteTitle'), message: t('travel.note.deleteMessage') };
   })();
 
   return (
     <section className="travel-page travel-trip-editor">
       <TripHeader
         trip={trip}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
         onBack={onBack}
         onEdit={() => setEditingTrip(true)}
         onDelete={() => setDeleteTarget({ kind: 'trip' })}
@@ -132,21 +254,66 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
           {actionError}
         </Alert>
       )}
-      <div className="travel-editor-grid">
-        <PlacesPanel
-          places={trip.places}
-          onAdd={() => setPlaceModal({ mode: 'create' })}
-          onEdit={(place) => setPlaceModal({ mode: 'edit', place })}
-          onDelete={(place) => setDeleteTarget({ kind: 'place', place })}
-        />
-        <RoutesPanel
-          transports={trip.transports}
-          onAdd={() => setTransportModal({ mode: 'create' })}
-          onEdit={(transport) => setTransportModal({ mode: 'edit', transport })}
-          onDelete={(transport) => setDeleteTarget({ kind: 'transport', transport })}
-        />
-      </div>
+      <Tabs<EditorTab>
+        variant="underline"
+        items={[
+          { value: 'schedule', label: t('travel.schedule.tab') },
+          { value: 'routes', label: t('travel.trip.routes') },
+        ]}
+        value={activeTab}
+        onChange={setActiveTab}
+        ariaLabel={t('travel.trip.tabsLabel')}
+        className="travel-editor-tabs"
+      />
 
+      {activeTab === 'schedule' ? (
+        <div className="travel-editor-grid travel-editor-grid--schedule">
+          <DayRail
+            days={trip.days}
+            selectedDate={selectedDate}
+            counts={dayCounts}
+            onSelect={(date) => {
+              setSelectedDate(date);
+              clearSelection();
+            }}
+          />
+          <SchedulePanel
+            trip={trip}
+            entries={entries}
+            selectedDate={selectedDate}
+            selectedKey={selectedKey}
+            mode={viewMode}
+            onSelect={(entry) => setSelectedKey(entry.key)}
+            onAdd={() => setPickerOpen(true)}
+          />
+          <ItemInspector
+            trip={trip}
+            entry={selectedEntry}
+            mode={viewMode}
+            onEdit={openEditorFor}
+            onDelete={requestDeleteFor}
+          />
+        </div>
+      ) : (
+        <div className="travel-editor-grid">
+          <PlacesPanel
+            places={trip.places}
+            onAdd={() => setPlaceModal({ mode: 'create' })}
+            onEdit={(place) => setPlaceModal({ mode: 'edit', place })}
+            onDelete={(place) => setDeleteTarget({ kind: 'place', place })}
+          />
+          <RoutesPanel
+            transports={trip.transports}
+            onAdd={() => setTransportModal({ mode: 'create' })}
+            onEdit={(transport) => setTransportModal({ mode: 'edit', transport })}
+            onDelete={(transport) => setDeleteTarget({ kind: 'transport', transport })}
+          />
+        </div>
+      )}
+
+      {pickerOpen && (
+        <ItemTypePickerModal onClose={() => setPickerOpen(false)} onSelect={handleTypeSelect} />
+      )}
       {editingTrip && (
         <TripFormModal
           mode="edit"
@@ -176,6 +343,42 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
           onClose={() => setTransportModal(null)}
           onSaved={() => {
             setTransportModal(null);
+            reload();
+          }}
+        />
+      )}
+      {activityModal && (
+        <ActivityModal
+          trip={trip}
+          activity={activityModal.mode === 'edit' ? activityModal.activity : undefined}
+          defaultDate={selectedDate}
+          onClose={() => setActivityModal(null)}
+          onSaved={() => {
+            setActivityModal(null);
+            reload();
+          }}
+        />
+      )}
+      {mealModal && (
+        <MealModal
+          trip={trip}
+          meal={mealModal.mode === 'edit' ? mealModal.meal : undefined}
+          defaultDate={selectedDate}
+          onClose={() => setMealModal(null)}
+          onSaved={() => {
+            setMealModal(null);
+            reload();
+          }}
+        />
+      )}
+      {tripNoteModal && (
+        <TripNoteModal
+          trip={trip}
+          note={tripNoteModal.mode === 'edit' ? tripNoteModal.note : undefined}
+          defaultDate={selectedDate}
+          onClose={() => setTripNoteModal(null)}
+          onSaved={() => {
+            setTripNoteModal(null);
             reload();
           }}
         />

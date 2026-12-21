@@ -707,7 +707,7 @@ pnpm add -D @nestjs/testing supertest @types/supertest vitest tsx typescript
 
 > 当前 v2（2026-12-21 I0）：旧 `Country/City/Location` 与 `Trip.type` 已移除，改为 Trip 内 `TripPlace` 树（COUNTRY→CITY→LOCATION）+ `TripDay` + `Transport`；本节的旧日课仅作历史训练材料，下面的正式契约与现仓库一致。
 
-数据模型：`Trip 1─N TripDay`；`Trip 1─N TripPlace`（自引用树）；`Trip 1─N Transport`（端点 → TripPlace）；`OutboxEvent`（`CalendarEvent` 在 P6 加）。
+数据模型：`Trip 1─N TripDay`；`Trip 1─N TripPlace`（自引用树）；`Trip 1─N Transport`（端点 → TripPlace）；`Trip 1─N Activity / Meal / TripNote`；`OutboxEvent`（`CalendarEvent` 在 P6 加）。
 
 路由（与现仓库一致）：
 
@@ -724,6 +724,15 @@ pnpm add -D @nestjs/testing supertest @types/supertest vitest tsx typescript
 | POST | `/api/travel/trips/:id/transports` | 创建同级交通段 |
 | PATCH | `/api/travel/transports/:id` | 修改交通段 |
 | DELETE | `/api/travel/transports/:id` | 删除交通段并清理投影 |
+| POST | `/api/travel/trips/:id/activities` | 创建活动 |
+| PATCH | `/api/travel/activities/:id` | 更新活动 |
+| DELETE | `/api/travel/activities/:id` | 删除活动 |
+| POST | `/api/travel/trips/:id/meals` | 创建餐饮 |
+| PATCH | `/api/travel/meals/:id` | 更新餐饮 |
+| DELETE | `/api/travel/meals/:id` | 删除餐饮 |
+| POST | `/api/travel/trips/:id/notes` | 创建旅行笔记 |
+| PATCH | `/api/travel/notes/:id` | 更新旅行笔记 |
+| DELETE | `/api/travel/notes/:id` | 删除旅行笔记 |
 
 校验分层：DTO 形态错误 400；Travel 领域错误（同端点/跨级/跨城/时间倒序/时区非法）也是 400，但带稳定 `errorCode`；Memo/Growth 等模块的领域错误用 422。`validateRoute` 放 shared，前后端共用；后端仍要再校验一次。复刻时保持「同模块内一致 + 错误码稳定」，不要为了统一数字改动既有契约。
 

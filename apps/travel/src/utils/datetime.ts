@@ -86,3 +86,37 @@ export function addDaysToDateKey(dateKey: string, days: number): string {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
+
+/** Local day key of an instant in a specific IANA timezone. */
+export function dateKeyInTimeZone(iso: string, timeZone: string | null | undefined): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const zone = timeZone || browserTimeZone();
+  try {
+    const wall = wallClockOf(date, zone);
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${wall.year}-${pad(wall.month)}-${pad(wall.day)}`;
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
+/** Localized time-of-day label in a specific IANA timezone. */
+export function formatTimeInZone(
+  iso: string,
+  language: string,
+  timeZone: string | null | undefined,
+): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const zone = timeZone || browserTimeZone();
+  try {
+    return date.toLocaleTimeString(language, {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: zone,
+    });
+  } catch {
+    return date.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
+  }
+}

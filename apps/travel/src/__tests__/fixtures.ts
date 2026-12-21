@@ -1,5 +1,12 @@
 import { vi } from 'vitest';
-import type { TripDto, TripPlaceDto, TransportDto } from '@chpli2/shared';
+import type {
+  ActivityDto,
+  MealDto,
+  TransportDto,
+  TripDto,
+  TripNoteDto,
+  TripPlaceDto,
+} from '@chpli2/shared';
 
 const created = '2026-12-01T00:00:00.000Z';
 
@@ -115,6 +122,74 @@ export function makeTransport(overrides: Partial<TransportDto> = {}): TransportD
   };
 }
 
+export function makeActivity(overrides: Partial<ActivityDto> = {}): ActivityDto {
+  return {
+    id: 'act1',
+    tripId: 't1',
+    title: 'Jodlerfest Basel',
+    category: 'Festival',
+    date: '2099-06-02',
+    timeSlot: 'AFTERNOON',
+    durationMinutes: 180,
+    locationPlaceId: 'loc1',
+    bookingUrl: 'jodlerfestbasel.ch',
+    participants: ['CiCi', 'Shimin'],
+    costMinor: null,
+    costCurrency: null,
+    actualDate: null,
+    actualTimeSlot: null,
+    rating: null,
+    notes: 'Meet Daniel and Karin.',
+    actualNotes: null,
+    sortOrder: 0,
+    createdAt: created,
+    updatedAt: created,
+    ...overrides,
+  };
+}
+
+export function makeMeal(overrides: Partial<MealDto> = {}): MealDto {
+  return {
+    id: 'meal1',
+    tripId: 't1',
+    restaurant: 'Römer Pils Brunnen',
+    mealType: 'DINNER',
+    date: '2099-06-02',
+    timeSlot: '19:30',
+    locationPlaceId: 'loc1',
+    address: 'Römerberg, Frankfurt',
+    bookingUrl: 'roemerpilsbrunnen.de',
+    dishes: ['Pork', 'Sausage'],
+    pricePerPersonMinor: 2800,
+    priceCurrency: 'EUR',
+    peopleCount: 4,
+    actualDate: null,
+    actualTimeSlot: null,
+    rating: null,
+    notes: 'First German dinner.',
+    actualNotes: null,
+    sortOrder: 1,
+    createdAt: created,
+    updatedAt: created,
+    ...overrides,
+  };
+}
+
+export function makeTripNote(overrides: Partial<TripNoteDto> = {}): TripNoteDto {
+  return {
+    id: 'note1',
+    tripId: 't1',
+    title: 'Day 2 · Basel',
+    body: '10:00 breakfast, 13:00 Jodlerfest, 19:00 dinner.',
+    date: '2099-06-02',
+    tags: ['trip', 'food'],
+    locationPlaceId: 'loc1',
+    createdAt: created,
+    updatedAt: created,
+    ...overrides,
+  };
+}
+
 export function makeTrip(overrides: Partial<TripDto> = {}): TripDto {
   return {
     id: 't1',
@@ -137,6 +212,9 @@ export function makeTrip(overrides: Partial<TripDto> = {}): TripDto {
     ],
     places,
     transports: [makeTransport()],
+    activities: [makeActivity()],
+    meals: [makeMeal()],
+    notes: [makeTripNote()],
     ...overrides,
   };
 }

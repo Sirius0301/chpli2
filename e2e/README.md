@@ -19,6 +19,12 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 - `notes-n2.spec.ts`（N-03/N-04 追加）：全量搜索标题/摘要/命中标签 `<mark>` 高亮；工具栏历史图标、版本保留说明、版本「对比」当前/上一版行级 Diff。
 - `notes-n3.spec.ts`（分页/卡片追加）：NotesHome `/api/notes/page` 首屏 20 条 + 滚动/按钮继续加载；卡片/列表标题、摘要、日期、分类、标签。
 
+单规格文件 `trip-itinerary.spec.ts`：
+
+1. **时间轴编辑** — B 风格日程页按天显示位置、活动、餐饮、笔记；通过“添加条目”类型选择新建 Activity / Meal / TripNote。
+2. **计划/回忆** — Plan/Recall 切换；实际为空时显示沿用计划。
+3. **条目操作** — 点选条目后在右侧属性栏编辑活动标题；从属性栏删除活动，覆盖取消和确认两条路径。
+
 单规格文件 `trip-calendar.spec.ts`：
 
 1. **完整闭环** — B 风格首页新建行程 → 添加国家/城市地点 → 添加同级交通段（同步开关默认开）→

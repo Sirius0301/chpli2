@@ -7,13 +7,19 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type {
+  ActivityDto,
+  MealDto,
   TransportDto,
   TripDto,
+  TripNoteDto,
   TripPlaceDto,
   TripSummaryDto,
 } from '@chpli2/shared';
 import { CurrentUser, type AuthPrincipal } from '../auth/current-user.decorator';
 import { ValidatedBody, ValidatedQuery } from '../shared/validate-dto';
+import { TravelActivitiesService } from './travel-activities.service';
+import { TravelMealsService } from './travel-meals.service';
+import { TravelNotesService } from './travel-notes.service';
 import { TravelPlacesService } from './travel-places.service';
 import { TravelTransportsService } from './travel-transports.service';
 import { TravelTripsService } from './travel-trips.service';
@@ -30,6 +36,17 @@ import {
   UpdateTripBody,
   UpdateTripPlaceBody,
 } from './travel.dto';
+import {
+  ActivityDtoSchema,
+  CreateActivityBody,
+  CreateMealBody,
+  CreateTripNoteBody,
+  MealDtoSchema,
+  TripNoteDtoSchema,
+  UpdateActivityBody,
+  UpdateMealBody,
+  UpdateTripNoteBody,
+} from './travel-itinerary.dto';
 
 @ApiTags('travel')
 @Controller('travel')
@@ -38,6 +55,9 @@ export class TravelController {
     @Inject(TravelTripsService) private readonly trips: TravelTripsService,
     @Inject(TravelPlacesService) private readonly places: TravelPlacesService,
     @Inject(TravelTransportsService) private readonly transports: TravelTransportsService,
+    @Inject(TravelActivitiesService) private readonly activities: TravelActivitiesService,
+    @Inject(TravelMealsService) private readonly meals: TravelMealsService,
+    @Inject(TravelNotesService) private readonly notes: TravelNotesService,
   ) {}
 
   // ------------------------------------------------------------------ trips
@@ -118,6 +138,102 @@ export class TravelController {
   @ApiNoContentResponse({ description: 'Place deleted' })
   async deletePlace(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
     await this.places.delete(user.userId, id);
+  }
+
+  // ---------------------------------------------------------------- activities
+
+  @Post('trips/:id/activities')
+  @ApiOperation({ summary: 'Create a trip activity' })
+  @ApiCreatedResponse({ type: ActivityDtoSchema })
+  createActivity(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+    @ValidatedBody(CreateActivityBody) body: CreateActivityBody,
+  ): Promise<ActivityDto> {
+    return this.activities.create(user.userId, tripId, body);
+  }
+
+  @Patch('activities/:id')
+  @ApiOperation({ summary: 'Update a trip activity' })
+  @ApiOkResponse({ type: ActivityDtoSchema })
+  updateActivity(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') id: string,
+    @ValidatedBody(UpdateActivityBody) body: UpdateActivityBody,
+  ): Promise<ActivityDto> {
+    return this.activities.update(user.userId, id, body);
+  }
+
+  @Delete('activities/:id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete a trip activity' })
+  @ApiNoContentResponse({ description: 'Activity deleted' })
+  async deleteActivity(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
+    await this.activities.delete(user.userId, id);
+  }
+
+  // -------------------------------------------------------------------- meals
+
+  @Post('trips/:id/meals')
+  @ApiOperation({ summary: 'Create a trip meal' })
+  @ApiCreatedResponse({ type: MealDtoSchema })
+  createMeal(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+    @ValidatedBody(CreateMealBody) body: CreateMealBody,
+  ): Promise<MealDto> {
+    return this.meals.create(user.userId, tripId, body);
+  }
+
+  @Patch('meals/:id')
+  @ApiOperation({ summary: 'Update a trip meal' })
+  @ApiOkResponse({ type: MealDtoSchema })
+  updateMeal(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') id: string,
+    @ValidatedBody(UpdateMealBody) body: UpdateMealBody,
+  ): Promise<MealDto> {
+    return this.meals.update(user.userId, id, body);
+  }
+
+  @Delete('meals/:id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete a trip meal' })
+  @ApiNoContentResponse({ description: 'Meal deleted' })
+  async deleteMeal(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
+    await this.meals.delete(user.userId, id);
+  }
+
+  // --------------------------------------------------------------- trip notes
+
+  @Post('trips/:id/notes')
+  @ApiOperation({ summary: 'Create a local trip note' })
+  @ApiCreatedResponse({ type: TripNoteDtoSchema })
+  createTripNote(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+    @ValidatedBody(CreateTripNoteBody) body: CreateTripNoteBody,
+  ): Promise<TripNoteDto> {
+    return this.notes.create(user.userId, tripId, body);
+  }
+
+  @Patch('notes/:id')
+  @ApiOperation({ summary: 'Update a local trip note' })
+  @ApiOkResponse({ type: TripNoteDtoSchema })
+  updateTripNote(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') id: string,
+    @ValidatedBody(UpdateTripNoteBody) body: UpdateTripNoteBody,
+  ): Promise<TripNoteDto> {
+    return this.notes.update(user.userId, id, body);
+  }
+
+  @Delete('notes/:id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete a local trip note' })
+  @ApiNoContentResponse({ description: 'Trip note deleted' })
+  async deleteTripNote(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
+    await this.notes.delete(user.userId, id);
   }
 
   // ------------------------------------------------------------ transports

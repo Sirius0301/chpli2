@@ -8,6 +8,37 @@ export type TripPlaceStatus = 'WISHLIST' | 'VISITED';
 
 export const TRIP_PLACE_STATUSES: readonly TripPlaceStatus[] = ['WISHLIST', 'VISITED'];
 
+/** Planned/actual time-of-day buckets used by Travel activities. */
+export type TripTimeSlot = 'MORNING' | 'AFTERNOON' | 'EVENING' | 'NIGHT';
+
+export const TRIP_TIME_SLOTS: readonly TripTimeSlot[] = [
+  'MORNING',
+  'AFTERNOON',
+  'EVENING',
+  'NIGHT',
+];
+
+/** Meal categories used by Travel meal entries. */
+export type MealType = 'BREAKFAST' | 'LUNCH' | 'DINNER' | 'SNACK' | 'OTHER';
+
+export const MEAL_TYPES: readonly MealType[] = [
+  'BREAKFAST',
+  'LUNCH',
+  'DINNER',
+  'SNACK',
+  'OTHER',
+];
+
+/** Discriminant for the B editor's current item types. */
+export type TripItemType = 'TRANSPORT' | 'ACTIVITY' | 'MEAL' | 'NOTE';
+
+export const TRIP_ITEM_TYPES: readonly TripItemType[] = [
+  'TRANSPORT',
+  'ACTIVITY',
+  'MEAL',
+  'NOTE',
+];
+
 /** Hierarchy levels for travel routing. Routes may only connect same-level endpoints. */
 export type RouteLevel = 'COUNTRY' | 'CITY' | 'LOCATION';
 

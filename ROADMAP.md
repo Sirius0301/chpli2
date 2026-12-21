@@ -6,6 +6,7 @@
 
 ## 当前状态（2026-12-21）
 
+- **Travel I1 时间轴与日常条目（2026-12-21）**：新增 `Activity`、`Meal`、`TripNote` 三张分类表与 CRUD API；`TripDto` 聚合活动/餐饮/笔记；行程日期缩小会拒绝排除已有条目；B 风格编辑页增加“日程/路线”切换、日期轨、计划/实际表、右侧属性栏、类型选择与三类编辑器；TripHeader 提供计划/回忆切换和实际为空时沿用计划的视图。验证：`pnpm verify:test` 491（API 252、travel 17、其余按模块回归）；`trip-calendar` 4 + `trip-itinerary` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库已应用 I1 迁移并生成含活动/餐饮/笔记的样本数据。
 - **Travel I0 新行程与路线底座（2026-12-21）**：按已确认的无迁移方案删除旧 `Trip`/`Transport`/`Country`/`City`/`Location` 及 Travel 来源的日历/outbox 行，落地新 `Trip`、`TripDay`、`TripPlace`、`Transport`；API 改为 Trip/Place/Transport CRUD，支持同级与同城校验、端点时区、用户隔离与日历投影；Option B 首页（服务器列表/筛选/统计/下一程/概览/创建）与路线编辑壳（地点树/路线表/三套弹窗/删除确认）上线；旧 localStorage trip id、旧 geo API 与 `Trip.type` 全部移除。`scripts/create-test-data.mjs` 已生成三趟新模型样本；旧 geo seed 删除。验证：`pnpm verify:test` 480（shared 67、ui 34、API 248、host 23、calendar 35、notes 46、travel 10、bookmarks 5、growth 8、lifefolder 4）；`pnpm test:e2e:test` 92 通过；开发库迁移与新版规则测试数据已写入。
 - **Travel 解冻与无迁移重建决策（2026-12-19）**：用户确认保留并采用 **Option B · 行程工作台** UI 设计，明确解冻 Travel；旧 Travel 未实际使用，明确**不做旧数据迁移**，旧测试数据可删除。设计依据：[travel-mockups/README.md](.kimi-code/agents/docs/travel-mockups/README.md)（总览 `gallery-b.html`）；计划：[Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)（v2，已确认；I0 已交付）。
 - **Host 侧边栏导航（2026-12-19）**：按用户本轮指令解冻 Host（仅调整侧边栏顺序与点击重置导航，未修改其他冻结 app）；顺序调整为 首页 → 日历 → 行程 → 笔记 → 书签 → 成长 → 人生文件夹。每次点击模块项都会递增导航 nonce 并重新挂载对应 remote，点击当前 app 也会回到其主页（如 Notes 编辑器 → NotesHome、Travel 详情 → 行程列表、Growth 子页 → 目标页）。新增 Host 单测与 `host-nav` e2e（顺序、Notes 回主页）。测试：Host 23、`host-nav` e2e 2 项通过；全量 e2e 91 通过、1 项 `user-journey` 日历用例因周六无「次日列」而失败（与本次无关）。
@@ -84,11 +85,13 @@
 | Life Folder | L2 | 对话协助（OpenAI 兼容网关，env 配置，未配置 503 降级） | 待启动（网关设计见 L1 决策） |
 
 ### Travel 模块（2026-12-19 起无迁移重建）
+- **I1 已交付（2026-12-21）**：Activity/Meal/TripNote 分类入口、计划/回忆切换与实际回退、B 日程表/日期轨/属性栏、类型选择弹层与条目删除；I2 继续 Stay 与展示页。
 - **I0 已交付（2026-12-21）**：新 Trip/TripDay/TripPlace/Transport 数据模型、Trip/Place/Transport API、B 首页与路线编辑壳、按 Transport 计划时间与端点时区的日历投影、三语与用户隔离；I1 起继续 Activity/Meal/Note、展示页、照片、导入、地图等迭代。
 - 旧 Plan/Memory 双形态与全局 Country/City/Location 参考数据已删除；旧 Travel 未实际使用，不迁移旧数据、不保留旧 API/数据兼容。
 
 ## 已决策事项
 
+- 2026-12-21 **Travel I1 时间轴**：三张新表、日程/路线切换、计划/回忆切换与属性栏编辑/删除已交付；验证 491 tests、目标 e2e 11。
 - 2026-12-19 **Travel 无迁移重建**：旧 Travel 未实际使用；用户确认不迁移旧数据、旧测试数据可删除，按新的 TripPlace/分类对象模型和新测试数据直接重建；计划 v2 见 `.kimi-code/agents/docs/Travel-Iteration-Plan.md`。**2026-12-21 I0 已交付**：新表/新 API/Option B 首页与路线壳/日历投影；旧 geo seed 删除，三趟样本由 `scripts/create-test-data.mjs` 生成。
 - 2026-12-19 **Travel 解冻与 UI 设计确认**：用户确认保留/采用 Option B UI（见 `.kimi-code/agents/docs/travel-mockups/`），明确解冻 Travel，进入迭代开发计划讨论；计划见 `.kimi-code/agents/docs/Travel-Iteration-Plan.md`，已确认，I0 于 2026-12-21 交付。
 - 2026-12-18 **UI 视觉升级方向（用户选择 + 全 app 解冻）**：用户确认方向四「玻璃拟态」的品牌蓝轻量版——保留 CHPLI 蓝色 Logo 与 C/H/P/L/I 价值观、浅蓝渐变背景、玻璃质感卡片、柔和阴影、山景 hero、图标导航/模块卡、笔记缩略图；**保留现有信息架构与操作习惯**，不改导航模块、不新增悬浮入口。用户明确「UI 设计可以解冻所有 app」，本轮 UI 设计覆盖 Host 及 6 个 remote；产品仍保留逐 app 迁移、逐 app 跑测试的纪律。实现落点：`packages/ui` token + `Icon`、Host 壳层/首页、HomeNotes 缩略图、`NoteHomeCardDto.coverImageId`（共享契约 + API + 快照）。

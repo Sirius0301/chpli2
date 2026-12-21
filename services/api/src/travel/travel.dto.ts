@@ -22,18 +22,26 @@ import {
   TRANSPORT_MODES,
   TRIP_PLACE_STATUSES,
   TRIP_STATUSES,
+  type ActivityDto,
   type CalendarSyncStateDto,
+  type MealDto,
   type RouteEndpointDto,
   type RouteEndpointRef,
   type TransportDto,
   type TransportMode,
   type TripDayDto,
   type TripDto,
+  type TripNoteDto,
   type TripPlaceDto,
   type TripPlaceStatus,
   type TripStatus,
   type TripSummaryDto,
 } from '@chpli2/shared';
+import {
+  ActivityDtoSchema,
+  MealDtoSchema,
+  TripNoteDtoSchema,
+} from './travel-itinerary.dto';
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const CURRENCY = /^[A-Z]{3}$/;
@@ -481,4 +489,7 @@ export class TripDtoSchema extends TripSummaryDtoSchema implements TripDto {
   @ApiProperty({ type: [TripDayDtoSchema] }) days!: TripDayDto[];
   @ApiProperty({ type: [TripPlaceDtoSchema] }) places!: TripPlaceDto[];
   @ApiProperty({ type: [TransportDtoSchema] }) transports!: TransportDto[];
+  @ApiProperty({ type: [ActivityDtoSchema] }) activities!: ActivityDto[];
+  @ApiProperty({ type: [MealDtoSchema] }) meals!: MealDto[];
+  @ApiProperty({ type: [TripNoteDtoSchema] }) notes!: TripNoteDto[];
 }

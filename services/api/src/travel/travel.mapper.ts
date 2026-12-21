@@ -1,16 +1,29 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Trip, TripDay, TripPlace, Transport } from '@prisma/client';
+import type {
+  Activity,
+  Meal,
+  Trip,
+  TripDay,
+  TripNote,
+  TripPlace,
+  Transport,
+} from '@prisma/client';
 import {
   transportSyncKey,
+  type ActivityDto,
+  type MealDto,
+  type MealType,
   type RouteEndpointDto,
   type RouteLevel,
   type TransportDto,
   type TripDayDto,
   type TripDto,
+  type TripNoteDto,
   type TripPlaceDto,
   type TripPlaceStatus,
   type TripStatus,
   type TripSummaryDto,
+  type TripTimeSlot,
 } from '@chpli2/shared';
 import { PrismaService } from '../shared/prisma.service';
 import { CalendarSyncStatusService } from '../calendar/calendar-sync-status.service';
@@ -49,6 +62,71 @@ export function toTripDayDto(dayRow: TripDay): TripDayDto {
   };
 }
 
+export function toActivityDto(activity: Activity): ActivityDto {
+  return {
+    id: activity.id,
+    tripId: activity.tripId,
+    title: activity.title,
+    category: activity.category,
+    date: day(activity.date),
+    timeSlot: activity.timeSlot as TripTimeSlot | null,
+    durationMinutes: activity.durationMinutes,
+    locationPlaceId: activity.locationPlaceId,
+    bookingUrl: activity.bookingUrl,
+    participants: activity.participants,
+    costMinor: activity.costMinor,
+    costCurrency: activity.costCurrency,
+    actualDate: activity.actualDate ? day(activity.actualDate) : null,
+    actualTimeSlot: activity.actualTimeSlot as TripTimeSlot | null,
+    rating: activity.rating,
+    notes: activity.notes,
+    actualNotes: activity.actualNotes,
+    sortOrder: activity.sortOrder,
+    createdAt: activity.createdAt.toISOString(),
+    updatedAt: activity.updatedAt.toISOString(),
+  };
+}
+
+export function toMealDto(meal: Meal): MealDto {
+  return {
+    id: meal.id,
+    tripId: meal.tripId,
+    restaurant: meal.restaurant,
+    mealType: meal.mealType as MealType,
+    date: day(meal.date),
+    timeSlot: meal.timeSlot,
+    locationPlaceId: meal.locationPlaceId,
+    address: meal.address,
+    bookingUrl: meal.bookingUrl,
+    dishes: meal.dishes,
+    pricePerPersonMinor: meal.pricePerPersonMinor,
+    priceCurrency: meal.priceCurrency,
+    peopleCount: meal.peopleCount,
+    actualDate: meal.actualDate ? day(meal.actualDate) : null,
+    actualTimeSlot: meal.actualTimeSlot,
+    rating: meal.rating,
+    notes: meal.notes,
+    actualNotes: meal.actualNotes,
+    sortOrder: meal.sortOrder,
+    createdAt: meal.createdAt.toISOString(),
+    updatedAt: meal.updatedAt.toISOString(),
+  };
+}
+
+export function toTripNoteDto(note: TripNote): TripNoteDto {
+  return {
+    id: note.id,
+    tripId: note.tripId,
+    title: note.title,
+    body: note.body,
+    date: note.date ? day(note.date) : null,
+    tags: note.tags,
+    locationPlaceId: note.locationPlaceId,
+    createdAt: note.createdAt.toISOString(),
+    updatedAt: note.updatedAt.toISOString(),
+  };
+}
+
 @Injectable()
 export class TravelMapper {
   constructor(
@@ -83,6 +161,9 @@ export class TravelMapper {
     days: TripDay[],
     places: TripPlace[],
     transports: Transport[],
+    activities: Activity[],
+    meals: Meal[],
+    notes: TripNote[],
   ): Promise<TripDto> {
     return {
       ...this.toTripSummaryDto(trip, {
@@ -93,6 +174,9 @@ export class TravelMapper {
       days: days.map(toTripDayDto),
       places: places.map(toTripPlaceDto),
       transports: await this.toTransportDtos(transports),
+      activities: activities.map(toActivityDto),
+      meals: meals.map(toMealDto),
+      notes: notes.map(toTripNoteDto),
     };
   }
 
