@@ -1,5 +1,7 @@
 import type {
   CalendarType,
+  ImportBatchStatus,
+  ImportSourceType,
   MealType,
   ReminderPreset,
   ReminderStatus,
@@ -417,6 +419,45 @@ export interface UpdatePhotoDto {
   locationPlaceId?: string | null;
   isCover?: boolean;
   hidden?: boolean;
+}
+
+export interface ImportPreviewCounts {
+  places: number;
+  transports: number;
+  activities: number;
+  meals: number;
+  notes: number;
+  stays: number;
+  photos: number;
+}
+
+export interface ImportPreviewItem {
+  type: 'PLACE' | 'TRANSPORT' | 'ACTIVITY' | 'MEAL' | 'NOTE' | 'STAY' | 'PHOTO';
+  title: string;
+  date: string | null;
+}
+
+export interface ImportPreviewDto {
+  counts: ImportPreviewCounts;
+  items: ImportPreviewItem[];
+  mapping: string[];
+  warnings: string[];
+  sourceTextPreview: string | null;
+}
+
+export interface ImportBatchDto {
+  id: string;
+  tripId: string;
+  sourceType: ImportSourceType;
+  fileName: string;
+  sizeBytes: number;
+  status: ImportBatchStatus;
+  preview: ImportPreviewDto;
+  importedAt: string | null;
+  importedCount: number;
+  error: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface RecentPhotoDto extends PhotoDto {

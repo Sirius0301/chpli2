@@ -8,6 +8,7 @@ import type {
   CreateTripDto,
   CreateTripNoteDto,
   CreateTripPlaceDto,
+  ImportBatchDto,
   MealDto,
   PhotoDto,
   RecentPhotoDto,
@@ -17,6 +18,7 @@ import type {
   TripNoteDto,
   TripPlaceDto,
   TripSummaryDto,
+  TravelExportFormat,
   UpdateActivityDto,
   UpdateMealDto,
   UpdatePhotoDto,
@@ -181,6 +183,60 @@ export const api = {
     }),
   deleteStay: (id: string) =>
     request<void>(`/travel/stays/${id}`, { method: 'DELETE' }),
+
+  listImports: (tripId: string) =>
+    request<ImportBatchDto[]>(`/travel/trips/${tripId}/imports`),
+  createImport: async (tripId: string, file: File): Promise<ImportBatchDto> => {
+    const form = new FormData();
+    form.set('file', file);
+    let response: Response;
+    try {
+      response = await fetch(`/api/travel/trips/${tripId}/imports`, {
+        method: 'POST',
+        headers: authFetchHeaders(),
+        body: form,
+      });
+    } catch {
+      throw new ApiError(0, 'NETWORK', 'Network request failed');
+    }
+    return parseResponse<ImportBatchDto>(response);
+  },
+  confirmImport: (id: string) =>
+    request<ImportBatchDto>(`/travel/imports/${id}/confirm`, { method: 'POST' }),
+  exportTrip: async (
+    tripId: string,
+    options: {
+      format: TravelExportFormat;
+      includePhotos: boolean;
+      hideConfirmations: boolean;
+      hidePrices: boolean;
+    },
+  ): Promise<{ blob: Blob; fileName: string }> => {
+    const query = new URLSearchParams({
+      format: options.format,
+      includePhotos: String(options.includePhotos),
+      hideConfirmations: String(options.hideConfirmations),
+      hidePrices: String(options.hidePrices),
+    });
+    let response: Response;
+    try {
+      response = await fetch(`/api/travel/trips/${tripId}/export?${query.toString()}`, {
+        headers: authFetchHeaders(),
+      });
+    } catch {
+      throw new ApiError(0, 'NETWORK', 'Network request failed');
+    }
+    if (!response.ok) {
+      handleAuthFailure(response.status);
+      throw new ApiError(response.status, 'UNKNOWN', `HTTP ${response.status}`);
+    }
+    const disposition = response.headers.get('content-disposition') ?? '';
+    const match = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+    return {
+      blob: await response.blob(),
+      fileName: decodeURIComponent(match?.[1] ?? 'travel-export'),
+    };
+  },
 
   listRecentPhotos: (limit = 8) =>
     request<RecentPhotoDto[]>(`/travel/photos/recent?limit=${limit}`),

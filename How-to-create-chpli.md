@@ -707,7 +707,7 @@ pnpm add -D @nestjs/testing supertest @types/supertest vitest tsx typescript
 
 > 当前 v2（2026-12-21 I0）：旧 `Country/City/Location` 与 `Trip.type` 已移除，改为 Trip 内 `TripPlace` 树（COUNTRY→CITY→LOCATION）+ `TripDay` + `Transport`；本节的旧日课仅作历史训练材料，下面的正式契约与现仓库一致。
 
-数据模型：`Trip 1─N TripDay`；`Trip 1─N TripPlace`（自引用树）；`Trip 1─N Transport`（端点 → TripPlace）；`Trip 1─N Activity / Meal / TripNote / Stay / Photo`；`OutboxEvent`（`CalendarEvent` 在 P6 加）。
+数据模型：`Trip 1─N TripDay`；`Trip 1─N TripPlace`（自引用树）；`Trip 1─N Transport`（端点 → TripPlace）；`Trip 1─N Activity / Meal / TripNote / Stay / Photo`；`Trip 1─N ImportBatch`；`OutboxEvent`（`CalendarEvent` 在 P6 加）。
 
 路由（与现仓库一致）：
 
@@ -741,6 +741,10 @@ pnpm add -D @nestjs/testing supertest @types/supertest vitest tsx typescript
 | DELETE | `/api/travel/photos/:id` | 删除照片与对象 |
 | GET | `/api/travel/photos/:id/file` | 鉴权读取照片 |
 | GET | `/api/travel/photos/recent` | 最近照片 |
+| POST | `/api/travel/trips/:id/imports` | 上传导入文件并解析预览 |
+| GET | `/api/travel/trips/:id/imports` | 导入批次列表 |
+| POST | `/api/travel/imports/:id/confirm` | 确认导入批次 |
+| GET | `/api/travel/trips/:id/export` | 导出 JSON / 行程表 / 回忆册 |
 
 校验分层：DTO 形态错误 400；Travel 领域错误（同端点/跨级/跨城/时间倒序/时区非法）也是 400，但带稳定 `errorCode`；Memo/Growth 等模块的领域错误用 422。`validateRoute` 放 shared，前后端共用；后端仍要再校验一次。复刻时保持「同模块内一致 + 错误码稳定」，不要为了统一数字改动既有契约。
 

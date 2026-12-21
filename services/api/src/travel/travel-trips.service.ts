@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import {
   ERROR_CODES,
@@ -10,6 +10,7 @@ import {
   type UpdateTripDto,
 } from '@chpli2/shared';
 import { PrismaService } from '../shared/prisma.service';
+import { ObjectStorageService } from '../shared/object-storage.service';
 import { DomainException, notFoundException } from '../shared/http-error';
 import { dateKeyOf, enumerateDateKeys, parseDateKey } from './travel-dates';
 import { writeTransportOutbox } from './travel-events';
@@ -33,10 +34,13 @@ function normalizeCurrency(value: string | null | undefined): string | null {
 
 @Injectable()
 export class TravelTripsService {
+  private readonly logger = new Logger(TravelTripsService.name);
+
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(TravelMapper) private readonly mapper: TravelMapper,
     @Inject(TravelPhotosService) private readonly photos: TravelPhotosService,
+    @Inject(ObjectStorageService) private readonly storage: ObjectStorageService,
   ) {}
 
   async list(
@@ -183,6 +187,12 @@ export class TravelTripsService {
       throw notFoundException(ERROR_CODES.TRIP_NOT_FOUND, `trip ${id} not found`);
     }
     const photoKeys = await this.photos.storageKeysForTrip(id);
+    const importKeys = (
+      await this.prisma.importBatch.findMany({
+        where: { tripId: id },
+        select: { storageKey: true },
+      })
+    ).map((row) => row.storageKey);
     await this.prisma.$transaction(async (tx) => {
       for (const transport of trip.transports) {
         await writeTransportOutbox(tx, 'TransportDeleted', { trip, transport });
@@ -190,6 +200,15 @@ export class TravelTripsService {
       await tx.trip.delete({ where: { id } });
     });
     await this.photos.removeObjects(photoKeys);
+    for (const key of importKeys) {
+      try {
+        await this.storage.remove(key);
+      } catch (error) {
+        this.logger.warn(
+          `failed to remove import object ${key} after trip deletion: ${(error as Error).message}`,
+        );
+      }
+    }
   }
 
   private async assertItineraryFitsRange(tripId: string, start: Date, end: Date): Promise<void> {

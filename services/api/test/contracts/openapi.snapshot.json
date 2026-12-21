@@ -399,6 +399,88 @@
         ]
       }
     },
+    "/api/travel/trips/{id}/imports": {
+      "get": {
+        "operationId": "TravelController_listImports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportBatchDtoSchema"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List import batches for a trip",
+        "tags": [
+          "travel"
+        ]
+      },
+      "post": {
+        "operationId": "TravelController_createImport",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatchDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Upload a PDF/Markdown/text/JSON file and create a preview batch",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/imports/{id}/confirm": {
+      "post": {
+        "operationId": "TravelController_confirmImport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatchDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confirm and apply an import preview",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/trips/{id}/export": {
+      "get": {
+        "operationId": "TravelController_exportTrip",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Export a trip as JSON backup, itinerary table or memory book",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
     "/api/travel/trips/{id}/photos": {
       "post": {
         "operationId": "TravelController_uploadPhoto",
@@ -3542,6 +3624,155 @@
           "notes",
           "stays",
           "photos"
+        ]
+      },
+      "ImportPreviewCountsSchema": {
+        "type": "object",
+        "properties": {
+          "places": {
+            "type": "integer"
+          },
+          "transports": {
+            "type": "integer"
+          },
+          "activities": {
+            "type": "integer"
+          },
+          "meals": {
+            "type": "integer"
+          },
+          "notes": {
+            "type": "integer"
+          },
+          "stays": {
+            "type": "integer"
+          },
+          "photos": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "places",
+          "transports",
+          "activities",
+          "meals",
+          "notes",
+          "stays",
+          "photos"
+        ]
+      },
+      "ImportPreviewItemSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "date"
+        ]
+      },
+      "ImportPreviewDtoSchema": {
+        "type": "object",
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/ImportPreviewCountsSchema"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportPreviewItemSchema"
+            }
+          },
+          "mapping": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceTextPreview": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "counts",
+          "items",
+          "mapping",
+          "warnings",
+          "sourceTextPreview"
+        ]
+      },
+      "ImportBatchDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tripId": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/ImportPreviewDtoSchema"
+          },
+          "importedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "importedCount": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tripId",
+          "sourceType",
+          "fileName",
+          "sizeBytes",
+          "status",
+          "preview",
+          "importedAt",
+          "importedCount",
+          "error",
+          "createdAt",
+          "updatedAt"
         ]
       },
       "RecentPhotoDtoSchema": {

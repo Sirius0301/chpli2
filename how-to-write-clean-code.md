@@ -177,13 +177,14 @@
 | 2026-11-30 | Memo 日视图 Notes 栏对齐 | Notes 栏与主区域同宽，默认右边比工具栏 Day 按钮多 16px，视觉未对齐 | 桌面 `.day-view` 增加右侧 16px 内边距，使 Notes 栏与 toolbar 内容右边缘一致；编辑面板打开时随主区域收缩；几何 e2e 覆盖默认对齐和面板打开位移 | Calendar 28；e2e 60；`pnpm verify:test` 467 | 视觉对齐、受控布局、可测试 |
 | 2026-11-30 | Memo due-card 跳转可见性 | due 卡片使用全局未过滤数据，日视图使用标签/优先级筛选数据；点击后编辑器打开但目标 Memo 不在列表 | `openDueInstance` 在目标不匹配当前筛选时清空筛选，并始终清空搜索；匹配时保留筛选；e2e 覆盖筛选与搜索排除 | Calendar 28；e2e 59；`pnpm verify:test` 467 | 数据一致性、状态边界、可测试 |
 | 2026-11-27 | 验证基础设施 | `resetDatabase()` 与开发库冲突；e2e 私有 class 无门禁；i18n 只靠人工 | 新增 `verify:test` / `test:e2e:test`（隔离库）；selector 基线与 `check:e2e-selectors`；`check:i18n`；GitHub Actions CI | `pnpm verify:test` 448；selector 246 不增加；i18n parity OK | 可测试性、反馈闭环 |
+| 2026-12-21 | Travel I4 导入导出 | 导入没有批次/幂等模型；文本/PDF 内容无法预览与确认；JSON 无法回读地点/交通/条目；导出没有隐私与照片选项 | 新增 `ImportBatch` 与内容哈希去重；拆 `travel-import-parser.ts`（PDF/文本/JSON 预览）和 `travel-imports.service.ts`（批次生命周期/恢复）；拆 `TravelExportsService` 生成 JSON/Markdown 与隐私选项；UI 拆 `TripTransfer` 与 `TripImportPreview` | `pnpm verify:test` 509；目标 e2e 14；详见 ROADMAP | SRP、幂等、可测试性、隐私边界 |
 | 2026-12-21 | Travel I3 照片 | 照片没有数据模型；无法多选上传、取消和编辑最新图；展示页与首页没有相册；文件体与元数据没有分开；封面/隐藏语义缺失 | 新增 `Photo` 表、对象存储 Service/Mapper/日期与 MIME 校验；`PhotoUploadQueue` 独立处理队列、取消和失败；拆 `PhotoCarousel`、`PhotoModal`、`PhotoEditForm`、`DisplayPhotos`、`HomeRecentPhotos`；首页/展示页/编辑器统一按更新时间排序 | `pnpm verify:test` 505；目标 e2e 13；详见 ROADMAP | SRP、DRY、状态边界、可测试性 |
 | 2026-12-21 | Travel I2 住宿与展示 | 首页直达编辑壳，缺少只读展示层；没有住宿数据模型与住宿编辑入口；住宿和交通的计划/实际缺少统一的只读视图 | 新增 `Stay` 表/Service/Mapper 与日期范围守卫；拆 `TripDisplayHeader`、`DisplayOverview`、`DisplaySchedule`、`DisplayScheduleLine`、`DisplayStayTransport`、`DisplayTransportCard`、`StayCard`、`DisplayStats`、`StayModal`；抽出共享 `ViewModeTabs`；首页→展示→编辑导航 | `pnpm verify:test` 498；目标 e2e 12；详见 ROADMAP | SRP、DRY、信息分层、可测试性 |
 | 2026-12-21 | Travel I1 时间轴与日常条目 | 路线编辑壳没有日期时间轴；计划/实际只有交通；Activity/Meal/TripNote 表单、排序与回退逻辑容易重复；日期缩小可能留下不可见条目 | 新增 Activity/Meal/TripNote 分类表与三个 Service；`schedule.ts` 统一有效日期/排序，`schedule-labels.ts` 统一展示；拆 DayRail、SchedulePanel、ScheduleRow、ItemInspector、ItemTypePickerModal、ActivityModal、MealModal、TripNoteModal；`TripEditor` 切换日程/路线与计划/回忆；日期缩小在服务层校验已有条目 | `pnpm verify:test` 491；目标 e2e 11；详见 ROADMAP | SRP、DRY、领域不变量、可测试性 |
 | 2026-12-21 | Travel I0 无迁移重建 | 旧 Travel 依赖全局 Country/City/Location、localStorage trip id、Trip.type 与 calendars tripType；UI 列表/详情/表单耦合；服务层按对象混在一起 | 新 Trip/TripDay/TripPlace/Transport；API 拆 TravelTripsService / TravelPlacesService / TravelTransportsService + TravelMapper；UI 拆 TravelHome、HomeStats、HomeSide、HomeTripRow、TripEditor、TripHeader、PlacesPanel、RoutesPanel、TripFormModal、PlaceModal、TransportModal、StatusBadge；删除旧组件与 geo/seed；TransportModal 保留单个受控表单（348 行，I1 统一类型编辑器时评估再拆） | `pnpm verify:test` 480；`pnpm test:e2e:test` 92；详见 ROADMAP | SRP、模块边界、单一事实源、去兼容层 |
 | 2026-12-18 | UI 视觉升级（Design System + Host 首页） | 7 个导航按钮/6 个模块卡逐个手写重复；ui 组件散落 `#fff`、焦点环、遮罩、抽屉阴影硬编码；首页笔记卡片没有缩略图数据 | 新增 `Icon` 原子组件（内联 SVG + test）；Host 导航与模块卡改数据驱动渲染；ui 组件硬编码色收口为 `on-primary`/`focus-ring`/`overlay`/`shadow-lg` token；`NoteHomeCardDto` 增加 `coverImageId` 由正文首图派生并由 Host 经鉴权接口加载；其余 6 个 app 源码 CSS 硬编码色归零并移除 Notes 颜色兜底 | `pnpm verify:test` 473；`pnpm test:e2e:test` 全套 | 组件库优先、DRY、数据驱动、单一事实源、无硬编码 |
 
-验证口径（2026-12-21）：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（505 tests，未触碰开发库）；另运行 `pnpm check:e2e-selectors`、`pnpm check:i18n`、`pnpm typecheck`。Travel 相关目标 e2e 13 通过（`trip-calendar` 4、`trip-display` 1、`trip-itinerary` 1、`trip-photos` 1、`user-journey` 6，复用了正在运行的本地 dev 服务）；未重新跑全量 e2e，具体数字以命令输出为准。
+验证口径（2026-12-21）：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（509 tests，未触碰开发库）；另运行 `pnpm check:e2e-selectors`、`pnpm check:i18n`、`pnpm typecheck`。Travel 相关目标 e2e 14 通过（`trip-calendar` 4、`trip-display` 1、`trip-itinerary` 1、`trip-photos` 1、`trip-transfer` 1、`user-journey` 6，复用了正在运行的本地 dev 服务）；未重新跑全量 e2e，具体数字以命令输出为准。
 
 ---
 
@@ -197,6 +198,7 @@
 - **未迁移的 app**：Host、Travel、Bookmarks、Growth、LifeFolder 仍使用各自布局，按垂直切片逐个迁移；迁移前先补库能力，不要在 app 里临时复制。
 - **有意的例外**：`DetailPanel` 仍有约 350 行、12 个表单状态；它共享校验、dirty snapshot 和 imperative submit handle，拆分会增加跨组件状态传递。保留单组件并在下次引入表单 reducer 时再拆分，属于“评估后暂不拆”，不是遗漏。
 - **Travel I0 表单例外**：`TransportModal` 约 348 行，保留路线字段、端点选择、时区换算、校验与提交的单一受控状态；I1 引入通用类型编辑器表单模型时再拆，当前拆分会增加大量透传 props。
+- **Travel I4 导入服务例外**：`TravelImportsService` 约 391 行，涵盖批次生命周期与 JSON 全量恢复；解析已拆到 `travel-import-parser.ts`，后续再把恢复执行器拆成独立服务。
 - **Travel I1/I2/I3 编辑页例外**：`TripEditor` 约 439 行，集中页面数据加载、视图模式、选中条目、四类弹窗/删除确认与路线/日程切换；子组件已拆分，后续再抽 modal controller hook，当前保留单一页面状态边界。
 
 ---

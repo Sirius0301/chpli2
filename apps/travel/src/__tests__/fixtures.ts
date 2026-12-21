@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import type {
   ActivityDto,
+  ImportBatchDto,
   MealDto,
   PhotoDto,
   RecentPhotoDto,
@@ -269,6 +270,38 @@ export function makeTrip(overrides: Partial<TripDto> = {}): TripDto {
     notes: [makeTripNote()],
     stays: [makeStay()],
     photos: [makePhoto()],
+    ...overrides,
+  };
+}
+
+export function makeImportBatch(overrides: Partial<ImportBatchDto> = {}): ImportBatchDto {
+  return {
+    id: 'import1',
+    tripId: 't1',
+    sourceType: 'MARKDOWN',
+    fileName: 'notes.md',
+    sizeBytes: 42,
+    status: 'PREVIEW',
+    preview: {
+      counts: {
+        places: 0,
+        transports: 0,
+        activities: 0,
+        meals: 0,
+        notes: 1,
+        stays: 0,
+        photos: 0,
+      },
+      items: [{ type: 'NOTE', title: 'Day 1 · Museum', date: '2099-06-01' }],
+      mapping: ['text_day_sections_to_notes'],
+      warnings: [],
+      sourceTextPreview: 'Day 1: Museum\nMuseum visit',
+    },
+    importedAt: null,
+    importedCount: 0,
+    error: null,
+    createdAt: created,
+    updatedAt: created,
     ...overrides,
   };
 }

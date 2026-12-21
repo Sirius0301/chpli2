@@ -16,6 +16,7 @@ model User {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   trips          Trip[]
+  importBatches  ImportBatch[]
   calendars      Calendar[]
   memos          Memo[]
   notes          Note[]
@@ -31,18 +32,18 @@ model User {
 }
 
 model Trip {
-  id             String      @id @default(cuid())
+  id             String        @id @default(cuid())
   userId         String
-  user           User        @relation(fields: [userId], references: [id])
+  user           User          @relation(fields: [userId], references: [id])
   title          String
-  startDate      DateTime    @db.Date
-  endDate        DateTime    @db.Date
-  status         String      @default("PLANNED")
-  travelers      String[]    @default([])
+  startDate      DateTime      @db.Date
+  endDate        DateTime      @db.Date
+  status         String        @default("PLANNED")
+  travelers      String[]      @default([])
   budgetMinor    Int?
-  budgetCurrency String?     @db.VarChar(3)
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  budgetCurrency String?       @db.VarChar(3)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
   days           TripDay[]
   places         TripPlace[]
   transports     Transport[]
@@ -51,6 +52,7 @@ model Trip {
   notes          TripNote[]
   stays          Stay[]
   photos         Photo[]
+  importBatches  ImportBatch[]
 
   @@index([userId])
   @@index([userId, status])
@@ -260,6 +262,32 @@ model Photo {
   @@index([tripId, createdAt])
   @@index([tripId, isCover])
   @@index([uploadBatchId])
+}
+
+model ImportBatch {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId        String
+  trip          Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  sourceType    String
+  fileName      String
+  mimeType      String
+  sizeBytes     Int
+  storageKey    String
+  contentHash   String
+  status        String    @default("PREVIEW")
+  preview       Json
+  result        Json?
+  importedAt    DateTime?
+  importedCount Int       @default(0)
+  error         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([tripId, contentHash])
+  @@index([tripId, createdAt])
+  @@index([userId])
 }
 
 model OutboxEvent {

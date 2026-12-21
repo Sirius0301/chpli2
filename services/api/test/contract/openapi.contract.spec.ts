@@ -134,6 +134,9 @@ describe('OpenAPI contract', () => {
       '/api/travel/photos/{id}',
       '/api/travel/photos/{id}/file',
       '/api/travel/photos/recent',
+      '/api/travel/trips/{id}/imports',
+      '/api/travel/imports/{id}/confirm',
+      '/api/travel/trips/{id}/export',
       '/api/calendar/calendars',
       '/api/calendar/calendars/{id}',
       '/api/calendar/events',
@@ -294,6 +297,21 @@ describe('OpenAPI contract', () => {
     const recentRes = await api(app).get('/api/travel/photos/recent');
     expect(recentRes.status).toBe(200);
     validateAgainstSchema(recentRes.body, { type: 'array', items: schemas.RecentPhotoDto }, schemas, '$');
+
+    const importRes = await api(app)
+      .post(`/api/travel/trips/${tripRes.body.id}/imports`)
+      .attach('file', Buffer.from('Day 1: Contract note\nMuseum visit'), 'contract.md');
+    expect(importRes.status).toBe(201);
+    validateAgainstSchema(importRes.body, schemas.ImportBatchDto, schemas, '$');
+    const confirmRes = await api(app).post(`/api/travel/imports/${importRes.body.id}/confirm`);
+    expect(confirmRes.status).toBe(200);
+    validateAgainstSchema(confirmRes.body, schemas.ImportBatchDto, schemas, '$');
+
+    const exportRes = await api(app).get(
+      `/api/travel/trips/${tripRes.body.id}/export?format=JSON&includePhotos=true`,
+    );
+    expect(exportRes.status).toBe(200);
+    expect(exportRes.headers['content-disposition']).toContain('attachment');
 
     const tripGet = await api(app).get(`/api/travel/trips/${tripRes.body.id}`);
     validateAgainstSchema(tripGet.body, schemas.TripDto, schemas, '$');

@@ -9,6 +9,7 @@
  * 前置：本地 pnpm dev 已在运行（API :4000，前端 :3000）。
  */
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 const API = 'http://localhost:4000';
@@ -331,6 +332,14 @@ const addPhoto = async (tripId, id, filename, metadata) => {
     imgForm(PNG, filename, { id, uploadBatchId: 'sample-photos' }),
   );
   return api('PATCH', `${travel}/photos/${id}`, metadata);
+};
+const importReference = async (tripId, path) => {
+  const fileName = path.split('/').pop();
+  const form = new FormData();
+  form.append('file', new Blob([readFileSync(path)], { type: 'application/pdf' }), fileName);
+  const batch = await api('POST', `${travel}/trips/${tripId}/imports`, form);
+  if (batch.status !== 'PREVIEW') return batch;
+  return api('POST', `${travel}/imports/${batch.id}/confirm`, {});
 };
 
 const europe = await createSampleTrip(
@@ -675,6 +684,10 @@ await addPhoto(jiangnan.id, '71000000-0000-4000-8000-000000000022', 'watertown.p
   hidden: false,
 });
 
+await importReference(europe.id, 'references/2026欧洲之旅备忘录.pdf');
+await importReference(kyushu.id, 'references/202505:26-31 日本福冈.pdf');
+await importReference(jiangnan.id, 'references/2025-七夕.pdf');
+ok('导入批次 3 个：参考 PDF 已解析、预览并确认导入（重复上传按内容哈希幂等）');
 ok('行程 3 个：2026 欧洲之旅（计划）、2025 福冈、2025 七夕（回忆）');
 ok('TripPlace 树：国家/城市/地点三级，交通段按同级规则创建');
 ok('计划行程写入日历（未同步的市内段除外）；回忆行程不产生日历事件');

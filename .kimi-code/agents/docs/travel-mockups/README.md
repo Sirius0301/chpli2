@@ -1,6 +1,6 @@
 # Travel UI Mockups（2026-12-19）
 
-本目录保留为 Travel **Option B · 行程工作台** 的 UI 设计依据。Travel 已于 2026-12-19 按用户指令解冻；应用代码 I0/I1/I2/I3 已于 2026-12-21 落地，迭代计划见 [Travel-Iteration-Plan.md](../Travel-Iteration-Plan.md)（已确认）。
+本目录保留为 Travel **Option B · 行程工作台** 的 UI 设计依据。Travel 已于 2026-12-19 按用户指令解冻；应用代码 I0–I4 已于 2026-12-21 落地，迭代计划见 [Travel-Iteration-Plan.md](../Travel-Iteration-Plan.md)（已确认）。
 
 素材来源：
 

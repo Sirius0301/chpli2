@@ -7,6 +7,8 @@ import { TravelMealsService } from './travel-meals.service';
 import { TravelNotesService } from './travel-notes.service';
 import { TravelStaysService } from './travel-stays.service';
 import { TravelPhotosService } from './travel-photos.service';
+import { TravelImportsService } from './travel-imports.service';
+import { TravelExportsService } from './travel-exports.service';
 import { TravelPlacesService } from './travel-places.service';
 import { TravelTransportsService } from './travel-transports.service';
 import { TravelTripsService } from './travel-trips.service';
@@ -23,6 +25,8 @@ import { TravelTripsService } from './travel-trips.service';
     TravelNotesService,
     TravelStaysService,
     TravelPhotosService,
+    TravelImportsService,
+    TravelExportsService,
     TravelMapper,
   ],
 })

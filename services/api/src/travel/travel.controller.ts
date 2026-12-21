@@ -27,6 +27,7 @@ import {
 } from '@nestjs/swagger';
 import type {
   ActivityDto,
+  ImportBatchDto,
   MealDto,
   PhotoDto,
   RecentPhotoDto,
@@ -44,6 +45,8 @@ import { TravelMealsService } from './travel-meals.service';
 import { TravelNotesService } from './travel-notes.service';
 import { TravelStaysService } from './travel-stays.service';
 import { TravelPhotosService } from './travel-photos.service';
+import { TravelImportsService } from './travel-imports.service';
+import { TravelExportsService } from './travel-exports.service';
 import { TravelPlacesService } from './travel-places.service';
 import { TravelTransportsService } from './travel-transports.service';
 import { TravelTripsService } from './travel-trips.service';
@@ -82,6 +85,7 @@ import {
   UpdatePhotoBody,
   UploadPhotoBody,
 } from './travel-photo.dto';
+import { ImportBatchDtoSchema } from './travel-transfer.dto';
 
 @ApiTags('travel')
 @Controller('travel')
@@ -95,6 +99,8 @@ export class TravelController {
     @Inject(TravelNotesService) private readonly notes: TravelNotesService,
     @Inject(TravelStaysService) private readonly stays: TravelStaysService,
     @Inject(TravelPhotosService) private readonly photos: TravelPhotosService,
+    @Inject(TravelImportsService) private readonly imports: TravelImportsService,
+    @Inject(TravelExportsService) private readonly exports: TravelExportsService,
   ) {}
 
   // ------------------------------------------------------------------ trips
@@ -271,6 +277,81 @@ export class TravelController {
   @ApiNoContentResponse({ description: 'Trip note deleted' })
   async deleteTripNote(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
     await this.notes.delete(user.userId, id);
+  }
+
+  // ------------------------------------------------------------ imports/exports
+
+  @Get('trips/:id/imports')
+  @ApiOperation({ summary: 'List import batches for a trip' })
+  @ApiOkResponse({ type: [ImportBatchDtoSchema] })
+  listImports(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+  ): Promise<ImportBatchDto[]> {
+    return this.imports.list(user.userId, tripId);
+  }
+
+  @Post('trips/:id/imports')
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload a PDF/Markdown/text/JSON file and create a preview batch' })
+  @ApiCreatedResponse({ type: ImportBatchDtoSchema })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: 30 * 1024 * 1024, files: 1 },
+    }),
+  )
+  createImport(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ): Promise<ImportBatchDto> {
+    if (!file) throw new BadRequestException('file is required');
+    return this.imports.create(user.userId, tripId, {
+      buffer: file.buffer,
+      originalName: file.originalname,
+      size: file.size,
+      mimeType: file.mimetype,
+    });
+  }
+
+  @Post('imports/:id/confirm')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Confirm and apply an import preview' })
+  @ApiOkResponse({ type: ImportBatchDtoSchema })
+  confirmImport(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') id: string,
+  ): Promise<ImportBatchDto> {
+    return this.imports.confirm(user.userId, id);
+  }
+
+  @Get('trips/:id/export')
+  @ApiOperation({ summary: 'Export a trip as JSON backup, itinerary table or memory book' })
+  async exportTrip(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+    @Res() res: Response,
+    @Query('format') format?: string,
+    @Query('includePhotos') includePhotos?: string,
+    @Query('hideConfirmations') hideConfirmations?: string,
+    @Query('hidePrices') hidePrices?: string,
+  ): Promise<void> {
+    const result = await this.exports.export(user.userId, tripId, {
+      format: (format?.toUpperCase() ?? 'JSON') as
+        | 'JSON'
+        | 'ITINERARY'
+        | 'MEMORY',
+      includePhotos: includePhotos !== 'false',
+      hideConfirmations: hideConfirmations === 'true',
+      hidePrices: hidePrices === 'true',
+    });
+    res.setHeader('Content-Type', result.mimeType);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename*=UTF-8''${encodeURIComponent(result.fileName)}`,
+    );
+    res.send(result.body);
   }
 
   // ------------------------------------------------------------------- photos

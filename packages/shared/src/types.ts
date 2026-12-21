@@ -111,3 +111,7 @@ export const HOLIDAY_REGION_CODES = [
 ] as const;
 
 export type HolidayRegionCode = (typeof HOLIDAY_REGION_CODES)[number];
+
+export type ImportSourceType = 'TEXT' | 'MARKDOWN' | 'JSON' | 'PDF';
+export type ImportBatchStatus = 'PREVIEW' | 'IMPORTED' | 'FAILED' | 'UNDONE';
+export type TravelExportFormat = 'JSON' | 'ITINERARY' | 'MEMORY';

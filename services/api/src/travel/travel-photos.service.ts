@@ -166,6 +166,25 @@ export class TravelPhotosService {
     }
   }
 
+  async buffer(userId: string, id: string): Promise<{ buffer: Buffer; fileName: string; mimeType: string }> {
+    const photo = await this.prisma.photo.findFirst({ where: { id, trip: { userId } } });
+    if (!photo) throw notFoundException(ERROR_CODES.PHOTO_NOT_FOUND, 'photo not found');
+    try {
+      const stored = await this.storage.get(photo.storageKey);
+      const chunks: Buffer[] = [];
+      for await (const chunk of stored.stream as AsyncIterable<Buffer | string>) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      }
+      return {
+        buffer: Buffer.concat(chunks),
+        fileName: photo.fileName,
+        mimeType: photo.mimeType,
+      };
+    } catch (error) {
+      throw storageUnavailable((error as Error).message);
+    }
+  }
+
   async listRecent(userId: string, limit: number): Promise<RecentPhotoDto[]> {
     const take = Math.min(Math.max(Math.trunc(limit), 1), 20);
     const rows = await this.prisma.photo.findMany({

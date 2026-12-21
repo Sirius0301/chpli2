@@ -10,9 +10,10 @@ import DisplayOverview from './DisplayOverview';
 import DisplaySchedule from './DisplaySchedule';
 import DisplayPhotos from './DisplayPhotos';
 import DisplayStayTransport from './DisplayStayTransport';
+import TripTransfer from './TripTransfer';
 import TripDisplayHeader from './TripDisplayHeader';
 
-type DisplayTab = 'overview' | 'schedule' | 'photos' | 'stays';
+type DisplayTab = 'overview' | 'schedule' | 'photos' | 'stays' | 'transfer';
 
 interface TripDisplayProps {
   tripId: string;
@@ -34,6 +35,7 @@ export default function TripDisplay({ tripId, onBack, onEdit }: TripDisplayProps
   const [mode, setMode] = useState<TravelViewMode>('plan');
   const [selectedDate, setSelectedDate] = useState('');
   const [tab, setTab] = useState<DisplayTab>('overview');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,7 +51,7 @@ export default function TripDisplay({ tripId, onBack, onEdit }: TripDisplayProps
     return () => {
       cancelled = true;
     };
-  }, [t, tripId]);
+  }, [t, tripId, reloadKey]);
 
   useEffect(() => {
     if (!trip) return;
@@ -98,6 +100,7 @@ export default function TripDisplay({ tripId, onBack, onEdit }: TripDisplayProps
           { value: 'schedule', label: t('travel.schedule.tab') },
           { value: 'stays', label: t('travel.display.staysTransports') },
           { value: 'photos', label: t('travel.photo.tab') },
+          { value: 'transfer', label: t('travel.transfer.tab') },
         ]}
         value={tab}
         onChange={setTab}
@@ -127,6 +130,9 @@ export default function TripDisplay({ tripId, onBack, onEdit }: TripDisplayProps
       )}
       {tab === 'photos' && <DisplayPhotos trip={trip} />}
       {tab === 'stays' && <DisplayStayTransport trip={trip} mode={mode} />}
+      {tab === 'transfer' && (
+        <TripTransfer trip={trip} onChanged={() => setReloadKey((value) => value + 1)} />
+      )}
     </section>
   );
 }
