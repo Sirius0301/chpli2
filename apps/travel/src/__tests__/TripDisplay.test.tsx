@@ -29,6 +29,9 @@ describe('TripDisplay', () => {
     expect(screen.getByRole('button', { name: /D1/ })).toBeTruthy();
     expect(screen.getByText('当天住宿')).toBeTruthy();
 
+    fireEvent.click(screen.getByRole('tab', { name: '照片' }));
+    expect(screen.getByText('回忆相册')).toBeTruthy();
+
     fireEvent.click(screen.getByRole('tab', { name: '住宿交通' }));
     expect(screen.getByText('Hotel Central')).toBeTruthy();
     expect(screen.getByText('Berlin → Munich')).toBeTruthy();

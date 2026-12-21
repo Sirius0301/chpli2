@@ -2,14 +2,14 @@ import { useTranslation } from 'react-i18next';
 import { Button, Modal } from '@chpli2/ui';
 import type { TripItemType } from '@chpli2/shared';
 
-export type PickerItemType = TripItemType | 'PLACE';
+export type PickerItemType = TripItemType | 'PLACE' | 'PHOTO';
 
 interface ItemTypePickerModalProps {
   onClose: () => void;
   onSelect: (type: PickerItemType) => void;
 }
 
-const OPTIONS: PickerItemType[] = ['TRANSPORT', 'STAY', 'ACTIVITY', 'MEAL', 'NOTE', 'PLACE'];
+const OPTIONS: PickerItemType[] = ['TRANSPORT', 'STAY', 'ACTIVITY', 'MEAL', 'NOTE', 'PLACE', 'PHOTO'];
 
 /** B-style item type menu; only currently implemented types are shown. */
 export default function ItemTypePickerModal({ onClose, onSelect }: ItemTypePickerModalProps) {

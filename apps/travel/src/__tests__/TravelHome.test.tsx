@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import i18n from '../i18n';
 import TravelHome from '../components/TravelHome';
-import { jsonResponse, makeTrip, stubFetch } from './fixtures';
+import { jsonResponse, makeRecentPhoto, makeTrip, stubFetch } from './fixtures';
 
 const europe = makeTrip();
 const fukuoka = makeTrip({
@@ -47,6 +47,21 @@ describe('TravelHome', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '查看 2025 福冈' }));
     expect(onOpen).toHaveBeenCalledWith('t2');
+  });
+
+  it('renders the recent-memories carousel and opens its trip', async () => {
+    const onOpen = vi.fn();
+    const onNewTrip = vi.fn();
+    stubFetch((url) => {
+      if (url === '/api/travel/trips') return jsonResponse([europe]);
+      if (url.startsWith('/api/travel/photos/recent')) return jsonResponse([makeRecentPhoto()]);
+      return jsonResponse({}, 404);
+    });
+    render(<TravelHome onOpen={onOpen} onNewTrip={onNewTrip} />);
+    expect(await screen.findByText('最近回忆')).toBeTruthy();
+    const recent = screen.getByRole('region', { name: '最近回忆' });
+    fireEvent.click(within(recent).getByRole('button', { name: '打开行程' }));
+    expect(onOpen).toHaveBeenCalledWith('t1');
   });
 
   it('creates a trip through the modal and opens the editor', async () => {

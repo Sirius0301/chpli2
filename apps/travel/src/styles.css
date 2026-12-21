@@ -1463,3 +1463,286 @@
     grid-row: 1 / span 3;
   }
 }
+
+/* I3: photo album, upload queue and home memories */
+
+.travel-photo-count {
+  color: var(--chpli-muted);
+  font-size: 12px;
+}
+
+.travel-recent-photos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.travel-photo-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.travel-photo-carousel__main {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--chpli-radius-lg);
+  background: var(--chpli-bg);
+}
+
+.travel-photo-carousel__main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.travel-photo-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--chpli-muted);
+  font-size: 12px;
+}
+
+.travel-photo-carousel__caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 22px 12px 10px;
+  color: var(--chpli-hero-text);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--chpli-text) 80%, transparent));
+  font-size: 12px;
+}
+
+.travel-photo-carousel__caption strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.travel-photo-carousel__caption span {
+  flex: none;
+  opacity: 0.85;
+}
+
+.travel-photo-carousel__arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chpli-text) 50%, transparent);
+  color: var(--chpli-on-primary);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.travel-photo-carousel__arrow--prev {
+  left: 10px;
+}
+
+.travel-photo-carousel__arrow--next {
+  right: 10px;
+}
+
+.travel-photo-carousel__thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.travel-photo-carousel__thumb {
+  flex: 0 0 64px;
+  overflow: hidden;
+  height: 46px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--chpli-radius-md);
+  background: var(--chpli-bg);
+  cursor: pointer;
+}
+
+.travel-photo-carousel__thumb--active {
+  border-color: var(--chpli-primary);
+}
+
+.travel-photo-carousel__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.travel-photo-carousel__thumb span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  overflow: hidden;
+  color: var(--chpli-muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+}
+
+.travel-photo-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+
+.travel-photo-upload__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.travel-photo-upload__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.travel-photo-upload__input {
+  display: none;
+}
+
+.travel-photo-upload__pending {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.travel-photo-upload__item {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid var(--chpli-border-secondary);
+  border-radius: var(--chpli-radius-md);
+  background: var(--chpli-bg);
+}
+
+.travel-photo-upload__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.75;
+}
+
+.travel-photo-upload__item span {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 4px 6px;
+  color: var(--chpli-hero-text);
+  background: color-mix(in srgb, var(--chpli-text) 65%, transparent);
+  font-size: 10px;
+  text-align: center;
+}
+
+.travel-photo-upload__item button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chpli-text) 70%, transparent);
+  color: var(--chpli-on-primary);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.travel-photo-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.travel-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.travel-photo-grid__item {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--chpli-radius-md);
+  background: var(--chpli-bg);
+  cursor: pointer;
+}
+
+.travel-photo-grid__item--active {
+  border-color: var(--chpli-primary);
+}
+
+.travel-photo-grid__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.travel-photo-grid__badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chpli-text) 65%, transparent);
+  color: var(--chpli-on-primary);
+  font-size: 10px;
+}
+
+.travel-photo-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--chpli-border-secondary);
+}
+
+.travel-photo-edit__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.travel-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--chpli-text-secondary);
+  font-size: 13px;
+}
+
+.travel-checkbox input {
+  accent-color: var(--chpli-primary);
+}
+
+@media (max-width: 860px) {
+  .travel-photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

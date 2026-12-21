@@ -89,6 +89,9 @@ interface OpenApiDoc {
   paths: Record<string, unknown>;
 }
 
+const PNG_BASE64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAKklEQVR4nGP8//8/AzGAiShVDAwM/0kBI0Datm0bIcDIyEiCu0eNBgIAAP//w9keAWU54LEAAAAASUVORK5CYII=';
+
 describe('OpenAPI contract', () => {
   let app: INestApplication;
   let doc: OpenApiDoc;
@@ -127,6 +130,10 @@ describe('OpenAPI contract', () => {
       '/api/travel/notes/{id}',
       '/api/travel/trips/{id}/stays',
       '/api/travel/stays/{id}',
+      '/api/travel/trips/{id}/photos',
+      '/api/travel/photos/{id}',
+      '/api/travel/photos/{id}/file',
+      '/api/travel/photos/recent',
       '/api/calendar/calendars',
       '/api/calendar/calendars/{id}',
       '/api/calendar/events',
@@ -277,6 +284,17 @@ describe('OpenAPI contract', () => {
     expect(stayRes.status).toBe(201);
     validateAgainstSchema(stayRes.body, schemas.StayDto, schemas, '$');
 
+    const photoRes = await api(app)
+      .post(`/api/travel/trips/${tripRes.body.id}/photos`)
+      .field('id', '30000000-0000-4000-8000-000000000001')
+      .attach('file', Buffer.from(PNG_BASE64, 'base64'), 'contract.png');
+    expect(photoRes.status).toBe(201);
+    validateAgainstSchema(photoRes.body, schemas.PhotoDto, schemas, '$');
+
+    const recentRes = await api(app).get('/api/travel/photos/recent');
+    expect(recentRes.status).toBe(200);
+    validateAgainstSchema(recentRes.body, { type: 'array', items: schemas.RecentPhotoDto }, schemas, '$');
+
     const tripGet = await api(app).get(`/api/travel/trips/${tripRes.body.id}`);
     validateAgainstSchema(tripGet.body, schemas.TripDto, schemas, '$');
     validateAgainstSchema(
@@ -300,6 +318,12 @@ describe('OpenAPI contract', () => {
     validateAgainstSchema(
       tripGet.body.stays,
       { type: 'array', items: schemas.StayDto },
+      schemas,
+      '$',
+    );
+    validateAgainstSchema(
+      tripGet.body.photos,
+      { type: 'array', items: schemas.PhotoDto },
       schemas,
       '$',
     );

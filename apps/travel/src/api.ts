@@ -9,6 +9,8 @@ import type {
   CreateTripNoteDto,
   CreateTripPlaceDto,
   MealDto,
+  PhotoDto,
+  RecentPhotoDto,
   StayDto,
   TransportDto,
   TripDto,
@@ -17,6 +19,7 @@ import type {
   TripSummaryDto,
   UpdateActivityDto,
   UpdateMealDto,
+  UpdatePhotoDto,
   UpdateStayDto,
   UpdateTransportDto,
   UpdateTripDto,
@@ -61,6 +64,30 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(response.status, errorCode, message);
   }
 
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+export interface PhotoUploadOptions {
+  id?: string;
+  uploadBatchId?: string;
+  signal?: AbortSignal;
+}
+
+async function parseResponse<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    handleAuthFailure(response.status);
+    let errorCode = 'UNKNOWN';
+    let message = `HTTP ${response.status}`;
+    try {
+      const body = (await response.json()) as Partial<ApiErrorBody>;
+      errorCode = typeof body.errorCode === 'string' ? body.errorCode : errorCode;
+      message = typeof body.message === 'string' ? body.message : message;
+    } catch {
+      /* body was not JSON; keep defaults */
+    }
+    throw new ApiError(response.status, errorCode, message);
+  }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
@@ -154,4 +181,51 @@ export const api = {
     }),
   deleteStay: (id: string) =>
     request<void>(`/travel/stays/${id}`, { method: 'DELETE' }),
+
+  listRecentPhotos: (limit = 8) =>
+    request<RecentPhotoDto[]>(`/travel/photos/recent?limit=${limit}`),
+  uploadPhoto: async (
+    tripId: string,
+    file: File,
+    options: PhotoUploadOptions = {},
+  ): Promise<PhotoDto> => {
+    const form = new FormData();
+    form.set('id', options.id ?? crypto.randomUUID());
+    if (options.uploadBatchId) form.set('uploadBatchId', options.uploadBatchId);
+    form.set('file', file);
+    let response: Response;
+    try {
+      response = await fetch(`/api/travel/trips/${tripId}/photos`, {
+        method: 'POST',
+        headers: authFetchHeaders(),
+        body: form,
+        signal: options.signal,
+      });
+    } catch (error) {
+      if ((error as Error).name === 'AbortError') throw error;
+      throw new ApiError(0, 'NETWORK', 'Network request failed');
+    }
+    return parseResponse<PhotoDto>(response);
+  },
+  updatePhoto: (id: string, body: UpdatePhotoDto) =>
+    request<PhotoDto>(`/travel/photos/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deletePhoto: (id: string) => request<void>(`/travel/photos/${id}`, { method: 'DELETE' }),
+  photoUrl: async (id: string): Promise<string> => {
+    let response: Response;
+    try {
+      response = await fetch(`/api/travel/photos/${id}/file`, {
+        headers: authFetchHeaders(),
+      });
+    } catch {
+      throw new ApiError(0, 'NETWORK', 'Network request failed');
+    }
+    if (!response.ok) {
+      handleAuthFailure(response.status);
+      throw new ApiError(response.status, 'UNKNOWN', `HTTP ${response.status}`);
+    }
+    return URL.createObjectURL(await response.blob());
+  },
 };

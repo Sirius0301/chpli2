@@ -1,16 +1,18 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@chpli2/ui';
-import type { TripSummaryDto } from '@chpli2/shared';
+import type { RecentPhotoDto, TripSummaryDto } from '@chpli2/shared';
 import { formatDateKey, localDateKey } from '../utils/datetime';
+import HomeRecentPhotos from './HomeRecentPhotos';
 
 interface HomeSideProps {
   trips: TripSummaryDto[];
+  recentPhotos: RecentPhotoDto[];
   onOpen: (tripId: string) => void;
 }
 
 /** Next-trip card plus derived overview numbers; no fake photos before I3. */
-export default function HomeSide({ trips, onOpen }: HomeSideProps) {
+export default function HomeSide({ trips, recentPhotos, onOpen }: HomeSideProps) {
   const { t, i18n } = useTranslation();
   const today = localDateKey();
   const nextTrip = useMemo(() => {
@@ -33,6 +35,7 @@ export default function HomeSide({ trips, onOpen }: HomeSideProps) {
       days: trips.reduce((total, trip) => total + trip.dayCount, 0),
       places: trips.reduce((total, trip) => total + trip.placeCount, 0),
       transports: trips.reduce((total, trip) => total + trip.transportCount, 0),
+      photos: trips.reduce((total, trip) => total + trip.photoCount, 0),
     }),
     [trips],
   );
@@ -76,8 +79,13 @@ export default function HomeSide({ trips, onOpen }: HomeSideProps) {
             <dt>{t('travel.overview.transports')}</dt>
             <dd>{overview.transports}</dd>
           </div>
+          <div>
+            <dt>{t('travel.overview.photos')}</dt>
+            <dd>{overview.photos}</dd>
+          </div>
         </dl>
       </section>
+      <HomeRecentPhotos photos={recentPhotos} onOpen={onOpen} />
     </aside>
   );
 }

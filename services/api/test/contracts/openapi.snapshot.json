@@ -399,6 +399,103 @@
         ]
       }
     },
+    "/api/travel/trips/{id}/photos": {
+      "post": {
+        "operationId": "TravelController_uploadPhoto",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Upload a trip photo (multipart: file + id; idempotent)",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/photos/recent": {
+      "get": {
+        "operationId": "TravelController_listRecentPhotos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecentPhotoDtoSchema"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List recent visible photos across the current user trips",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/photos/{id}/file": {
+      "get": {
+        "operationId": "TravelController_photoFile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Download a trip photo through the authenticated API",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/photos/{id}": {
+      "patch": {
+        "operationId": "TravelController_updatePhoto",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update photo metadata",
+        "tags": [
+          "travel"
+        ]
+      },
+      "delete": {
+        "operationId": "TravelController_deletePhoto",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Photo deleted"
+          }
+        },
+        "summary": "Delete a trip photo and its object",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
     "/api/travel/trips/{id}/stays": {
       "post": {
         "operationId": "TravelController_createStay",
@@ -2542,6 +2639,9 @@
           "dayCount": {
             "type": "integer"
           },
+          "photoCount": {
+            "type": "integer"
+          },
           "createdAt": {
             "type": "string"
           },
@@ -2561,6 +2661,7 @@
           "placeCount",
           "transportCount",
           "dayCount",
+          "photoCount",
           "createdAt",
           "updatedAt"
         ]
@@ -3246,6 +3347,74 @@
           "updatedAt"
         ]
       },
+      "PhotoDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tripId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          },
+          "takenAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "date": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationPlaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "isCover": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "uploadBatchId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tripId",
+          "fileName",
+          "mimeType",
+          "sizeBytes",
+          "caption",
+          "takenAt",
+          "date",
+          "locationPlaceId",
+          "isCover",
+          "hidden",
+          "uploadBatchId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "TripDtoSchema": {
         "type": "object",
         "properties": {
@@ -3290,6 +3459,9 @@
             "type": "integer"
           },
           "dayCount": {
+            "type": "integer"
+          },
+          "photoCount": {
             "type": "integer"
           },
           "createdAt": {
@@ -3339,6 +3511,12 @@
             "items": {
               "$ref": "#/components/schemas/StayDtoSchema"
             }
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhotoDtoSchema"
+            }
           }
         },
         "required": [
@@ -3353,6 +3531,7 @@
           "placeCount",
           "transportCount",
           "dayCount",
+          "photoCount",
           "createdAt",
           "updatedAt",
           "days",
@@ -3361,7 +3540,88 @@
           "activities",
           "meals",
           "notes",
-          "stays"
+          "stays",
+          "photos"
+        ]
+      },
+      "RecentPhotoDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tripId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          },
+          "takenAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "date": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationPlaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "isCover": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "uploadBatchId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "tripTitle": {
+            "type": "string"
+          },
+          "tripStartDate": {
+            "type": "string"
+          },
+          "tripEndDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tripId",
+          "fileName",
+          "mimeType",
+          "sizeBytes",
+          "caption",
+          "takenAt",
+          "date",
+          "locationPlaceId",
+          "isCover",
+          "hidden",
+          "uploadBatchId",
+          "createdAt",
+          "updatedAt",
+          "tripTitle",
+          "tripStartDate",
+          "tripEndDate"
         ]
       },
       "CalendarDtoSchema": {

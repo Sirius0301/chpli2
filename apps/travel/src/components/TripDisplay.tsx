@@ -8,10 +8,11 @@ import { translatedError } from '../utils/errors';
 import { buildScheduleEntries, type TravelViewMode } from '../utils/schedule';
 import DisplayOverview from './DisplayOverview';
 import DisplaySchedule from './DisplaySchedule';
+import DisplayPhotos from './DisplayPhotos';
 import DisplayStayTransport from './DisplayStayTransport';
 import TripDisplayHeader from './TripDisplayHeader';
 
-type DisplayTab = 'overview' | 'schedule' | 'stays';
+type DisplayTab = 'overview' | 'schedule' | 'photos' | 'stays';
 
 interface TripDisplayProps {
   tripId: string;
@@ -96,6 +97,7 @@ export default function TripDisplay({ tripId, onBack, onEdit }: TripDisplayProps
           { value: 'overview', label: t('travel.display.overview') },
           { value: 'schedule', label: t('travel.schedule.tab') },
           { value: 'stays', label: t('travel.display.staysTransports') },
+          { value: 'photos', label: t('travel.photo.tab') },
         ]}
         value={tab}
         onChange={setTab}
@@ -123,6 +125,7 @@ export default function TripDisplay({ tripId, onBack, onEdit }: TripDisplayProps
           onSelectDay={setSelectedDate}
         />
       )}
+      {tab === 'photos' && <DisplayPhotos trip={trip} />}
       {tab === 'stays' && <DisplayStayTransport trip={trip} mode={mode} />}
     </section>
   );

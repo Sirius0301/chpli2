@@ -25,6 +25,7 @@ import PlacesPanel from './PlacesPanel';
 import RoutesPanel from './RoutesPanel';
 import SchedulePanel from './SchedulePanel';
 import StayModal from './StayModal';
+import PhotoModal from './PhotoModal';
 import TransportModal from './TransportModal';
 import TripFormModal from './TripFormModal';
 import TripHeader from './TripHeader';
@@ -85,6 +86,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
   const [mealModal, setMealModal] = useState<MealModalState>(null);
   const [tripNoteModal, setTripNoteModal] = useState<TripNoteModalState>(null);
   const [stayModal, setStayModal] = useState<StayModalState>(null);
+  const [photoModal, setPhotoModal] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -214,6 +216,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
     else if (type === 'MEAL') setMealModal({ mode: 'create' });
     else if (type === 'NOTE') setTripNoteModal({ mode: 'create' });
     else if (type === 'STAY') setStayModal({ mode: 'create' });
+    else if (type === 'PHOTO') setPhotoModal(true);
     else setPlaceModal({ mode: 'create' });
   };
 
@@ -382,6 +385,15 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
           onClose={() => setMealModal(null)}
           onSaved={() => {
             setMealModal(null);
+            reload();
+          }}
+        />
+      )}
+      {photoModal && (
+        <PhotoModal
+          trip={trip}
+          onClose={() => {
+            setPhotoModal(false);
             reload();
           }}
         />

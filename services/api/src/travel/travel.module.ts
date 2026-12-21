@@ -6,6 +6,7 @@ import { TravelActivitiesService } from './travel-activities.service';
 import { TravelMealsService } from './travel-meals.service';
 import { TravelNotesService } from './travel-notes.service';
 import { TravelStaysService } from './travel-stays.service';
+import { TravelPhotosService } from './travel-photos.service';
 import { TravelPlacesService } from './travel-places.service';
 import { TravelTransportsService } from './travel-transports.service';
 import { TravelTripsService } from './travel-trips.service';
@@ -21,6 +22,7 @@ import { TravelTripsService } from './travel-trips.service';
     TravelMealsService,
     TravelNotesService,
     TravelStaysService,
+    TravelPhotosService,
     TravelMapper,
   ],
 })

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type {
   Activity,
   Meal,
+  Photo,
   Stay,
   Trip,
   TripDay,
@@ -14,6 +15,8 @@ import {
   type ActivityDto,
   type MealDto,
   type MealType,
+  type PhotoDto,
+  type RecentPhotoDto,
   type RouteEndpointDto,
   type RouteLevel,
   type StayDto,
@@ -115,6 +118,34 @@ export function toMealDto(meal: Meal): MealDto {
   };
 }
 
+export function toPhotoDto(photo: Photo): PhotoDto {
+  return {
+    id: photo.id,
+    tripId: photo.tripId,
+    fileName: photo.fileName,
+    mimeType: photo.mimeType,
+    sizeBytes: photo.sizeBytes,
+    caption: photo.caption,
+    takenAt: iso(photo.takenAt),
+    date: photo.date ? day(photo.date) : null,
+    locationPlaceId: photo.locationPlaceId,
+    isCover: photo.isCover,
+    hidden: photo.hidden,
+    uploadBatchId: photo.uploadBatchId,
+    createdAt: photo.createdAt.toISOString(),
+    updatedAt: photo.updatedAt.toISOString(),
+  };
+}
+
+export function toRecentPhotoDto(photo: Photo, trip: Trip): RecentPhotoDto {
+  return {
+    ...toPhotoDto(photo),
+    tripTitle: trip.title,
+    tripStartDate: day(trip.startDate),
+    tripEndDate: day(trip.endDate),
+  };
+}
+
 export function toStayDto(stay: Stay): StayDto {
   return {
     id: stay.id,
@@ -166,7 +197,7 @@ export class TravelMapper {
 
   toTripSummaryDto(
     trip: Trip,
-    counts: { days: number; places: number; transports: number },
+    counts: { days: number; places: number; transports: number; photos: number },
   ): TripSummaryDto {
     return {
       id: trip.id,
@@ -180,6 +211,7 @@ export class TravelMapper {
       placeCount: counts.places,
       transportCount: counts.transports,
       dayCount: counts.days,
+      photoCount: counts.photos,
       createdAt: trip.createdAt.toISOString(),
       updatedAt: trip.updatedAt.toISOString(),
     };
@@ -194,12 +226,14 @@ export class TravelMapper {
     meals: Meal[],
     notes: TripNote[],
     stays: Stay[],
+    photos: Photo[],
   ): Promise<TripDto> {
     return {
       ...this.toTripSummaryDto(trip, {
         days: days.length,
         places: places.length,
         transports: transports.length,
+        photos: photos.length,
       }),
       days: days.map(toTripDayDto),
       places: places.map(toTripPlaceDto),
@@ -208,6 +242,7 @@ export class TravelMapper {
       meals: meals.map(toMealDto),
       notes: notes.map(toTripNoteDto),
       stays: stays.map(toStayDto),
+      photos: photos.map(toPhotoDto),
     };
   }
 

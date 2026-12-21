@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Button, Input, Loading, Tabs } from '@chpli2/ui';
 import {
   TRIP_STATUSES,
+  type RecentPhotoDto,
   type TripDto,
   type TripStatus,
   type TripSummaryDto,
@@ -24,6 +25,7 @@ type TripFilter = 'ALL' | TripStatus;
 export default function TravelHome({ onOpen, onNewTrip }: TravelHomeProps) {
   const { t } = useTranslation();
   const [trips, setTrips] = useState<TripSummaryDto[] | null>(null);
+  const [recentPhotos, setRecentPhotos] = useState<RecentPhotoDto[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [query, setQuery] = useState('');
@@ -40,6 +42,21 @@ export default function TravelHome({ onOpen, onNewTrip }: TravelHomeProps) {
       })
       .catch(() => {
         if (!cancelled) setLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void api
+      .listRecentPhotos(5)
+      .then((result) => {
+        if (!cancelled) setRecentPhotos(result);
+      })
+      .catch(() => {
+        if (!cancelled) setRecentPhotos([]);
       });
     return () => {
       cancelled = true;
@@ -140,7 +157,7 @@ export default function TravelHome({ onOpen, onNewTrip }: TravelHomeProps) {
                 </div>
               )}
             </section>
-            <HomeSide trips={trips} onOpen={onOpen} />
+            <HomeSide trips={trips} recentPhotos={recentPhotos} onOpen={onOpen} />
           </div>
         </>
       )}

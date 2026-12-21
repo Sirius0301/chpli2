@@ -1,5 +1,24 @@
-import { Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post } from '@nestjs/common';
 import {
+  BadRequestException,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Res,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
+import type { Response } from 'express';
+import { Readable } from 'node:stream';
+import {
+  ApiConsumes,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
@@ -9,6 +28,8 @@ import {
 import type {
   ActivityDto,
   MealDto,
+  PhotoDto,
+  RecentPhotoDto,
   StayDto,
   TransportDto,
   TripDto,
@@ -22,6 +43,7 @@ import { TravelActivitiesService } from './travel-activities.service';
 import { TravelMealsService } from './travel-meals.service';
 import { TravelNotesService } from './travel-notes.service';
 import { TravelStaysService } from './travel-stays.service';
+import { TravelPhotosService } from './travel-photos.service';
 import { TravelPlacesService } from './travel-places.service';
 import { TravelTransportsService } from './travel-transports.service';
 import { TravelTripsService } from './travel-trips.service';
@@ -54,6 +76,12 @@ import {
   StayDtoSchema,
   UpdateStayBody,
 } from './travel-stay.dto';
+import {
+  PhotoDtoSchema,
+  RecentPhotoDtoSchema,
+  UpdatePhotoBody,
+  UploadPhotoBody,
+} from './travel-photo.dto';
 
 @ApiTags('travel')
 @Controller('travel')
@@ -66,6 +94,7 @@ export class TravelController {
     @Inject(TravelMealsService) private readonly meals: TravelMealsService,
     @Inject(TravelNotesService) private readonly notes: TravelNotesService,
     @Inject(TravelStaysService) private readonly stays: TravelStaysService,
+    @Inject(TravelPhotosService) private readonly photos: TravelPhotosService,
   ) {}
 
   // ------------------------------------------------------------------ trips
@@ -242,6 +271,78 @@ export class TravelController {
   @ApiNoContentResponse({ description: 'Trip note deleted' })
   async deleteTripNote(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
     await this.notes.delete(user.userId, id);
+  }
+
+  // ------------------------------------------------------------------- photos
+
+  @Post('trips/:id/photos')
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload a trip photo (multipart: file + id; idempotent)' })
+  @ApiCreatedResponse({ type: PhotoDtoSchema })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+    }),
+  )
+  uploadPhoto(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+    @ValidatedBody(UploadPhotoBody) body: UploadPhotoBody,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ): Promise<PhotoDto> {
+    if (!file) throw new BadRequestException('file is required');
+    return this.photos.upload(user.userId, tripId, body.id, body.uploadBatchId ?? null, {
+      buffer: file.buffer,
+      originalName: file.originalname,
+      size: file.size,
+    });
+  }
+
+  @Get('photos/recent')
+  @ApiOperation({ summary: 'List recent visible photos across the current user trips' })
+  @ApiOkResponse({ type: [RecentPhotoDtoSchema] })
+  listRecentPhotos(
+    @CurrentUser() user: AuthPrincipal,
+    @Query('limit') limit?: string,
+  ): Promise<RecentPhotoDto[]> {
+    return this.photos.listRecent(user.userId, Number(limit) || 8);
+  }
+
+  @Get('photos/:id/file')
+  @ApiOperation({ summary: 'Download a trip photo through the authenticated API' })
+  async photoFile(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.photos.file(user.userId, id);
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Content-Length', String(file.size));
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
+    );
+    (file.stream as unknown as Readable).pipe(res);
+  }
+
+  @Patch('photos/:id')
+  @ApiOperation({ summary: 'Update photo metadata' })
+  @ApiOkResponse({ type: PhotoDtoSchema })
+  updatePhoto(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') id: string,
+    @ValidatedBody(UpdatePhotoBody) body: UpdatePhotoBody,
+  ): Promise<PhotoDto> {
+    return this.photos.update(user.userId, id, body);
+  }
+
+  @Delete('photos/:id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete a trip photo and its object' })
+  @ApiNoContentResponse({ description: 'Photo deleted' })
+  async deletePhoto(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
+    await this.photos.delete(user.userId, id);
   }
 
   // -------------------------------------------------------------------- stays

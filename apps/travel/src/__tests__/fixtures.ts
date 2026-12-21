@@ -2,6 +2,8 @@ import { vi } from 'vitest';
 import type {
   ActivityDto,
   MealDto,
+  PhotoDto,
+  RecentPhotoDto,
   StayDto,
   TransportDto,
   TripDto,
@@ -123,6 +125,26 @@ export function makeTransport(overrides: Partial<TransportDto> = {}): TransportD
   };
 }
 
+export function makePhoto(overrides: Partial<PhotoDto> = {}): PhotoDto {
+  return {
+    id: 'photo1',
+    tripId: 't1',
+    fileName: 'alps.png',
+    mimeType: 'image/png',
+    sizeBytes: 1024,
+    caption: 'Alpine lake',
+    takenAt: null,
+    date: '2099-06-02',
+    locationPlaceId: 'loc1',
+    isCover: true,
+    hidden: false,
+    uploadBatchId: 'batch1',
+    createdAt: created,
+    updatedAt: created,
+    ...overrides,
+  };
+}
+
 export function makeStay(overrides: Partial<StayDto> = {}): StayDto {
   return {
     id: 'stay1',
@@ -232,6 +254,7 @@ export function makeTrip(overrides: Partial<TripDto> = {}): TripDto {
     placeCount: places.length,
     transportCount: 1,
     dayCount: 3,
+    photoCount: 1,
     createdAt: created,
     updatedAt: created,
     days: [
@@ -245,6 +268,19 @@ export function makeTrip(overrides: Partial<TripDto> = {}): TripDto {
     meals: [makeMeal()],
     notes: [makeTripNote()],
     stays: [makeStay()],
+    photos: [makePhoto()],
+    ...overrides,
+  };
+}
+
+export function makeRecentPhoto(
+  overrides: Partial<RecentPhotoDto> = {},
+): RecentPhotoDto {
+  return {
+    ...makePhoto(),
+    tripTitle: '2026 欧洲之旅',
+    tripStartDate: '2099-06-01',
+    tripEndDate: '2099-06-03',
     ...overrides,
   };
 }

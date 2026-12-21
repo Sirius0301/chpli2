@@ -39,6 +39,7 @@ export interface TripSummaryDto {
   placeCount: number;
   transportCount: number;
   dayCount: number;
+  photoCount: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -127,6 +128,7 @@ export interface TripDto extends TripSummaryDto {
   meals: MealDto[];
   notes: TripNoteDto[];
   stays: StayDto[];
+  photos: PhotoDto[];
 }
 
 export interface CreateTransportDto {
@@ -389,6 +391,38 @@ export interface UpdateStayDto {
   notes?: string | null;
   actualNotes?: string | null;
   sortOrder?: number;
+}
+
+export interface PhotoDto {
+  id: string;
+  tripId: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  caption: string | null;
+  takenAt: string | null;
+  date: string | null;
+  locationPlaceId: string | null;
+  isCover: boolean;
+  hidden: boolean;
+  uploadBatchId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpdatePhotoDto {
+  caption?: string | null;
+  takenAt?: string | null;
+  date?: string | null;
+  locationPlaceId?: string | null;
+  isCover?: boolean;
+  hidden?: boolean;
+}
+
+export interface RecentPhotoDto extends PhotoDto {
+  tripTitle: string;
+  tripStartDate: string;
+  tripEndDate: string;
 }
 
 export interface CalendarSyncStateDto {

@@ -14,6 +14,7 @@ import { DomainException, notFoundException } from '../shared/http-error';
 import { dateKeyOf, enumerateDateKeys, parseDateKey } from './travel-dates';
 import { writeTransportOutbox } from './travel-events';
 import { TravelMapper } from './travel.mapper';
+import { TravelPhotosService } from './travel-photos.service';
 
 function assertStatus(value: string): asserts value is TripStatus {
   if (!TRIP_STATUSES.includes(value as TripStatus)) {
@@ -35,6 +36,7 @@ export class TravelTripsService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(TravelMapper) private readonly mapper: TravelMapper,
+    @Inject(TravelPhotosService) private readonly photos: TravelPhotosService,
   ) {}
 
   async list(
@@ -52,13 +54,14 @@ export class TravelTripsService {
     const trips = await this.prisma.trip.findMany({
       where,
       orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
-      include: { _count: { select: { days: true, places: true, transports: true } } },
+      include: { _count: { select: { days: true, places: true, transports: true, photos: true } } },
     });
     return trips.map((trip) =>
       this.mapper.toTripSummaryDto(trip, {
         days: trip._count.days,
         places: trip._count.places,
         transports: trip._count.transports,
+        photos: trip._count.photos,
       }),
     );
   }
@@ -92,7 +95,7 @@ export class TravelTripsService {
       });
     });
 
-    return this.mapper.toTripDto(trip, trip.days, trip.places, trip.transports, [], [], [], []);
+    return this.mapper.toTripDto(trip, trip.days, trip.places, trip.transports, [], [], [], [], []);
   }
 
   async get(userId: string, id: string): Promise<TripDto> {
@@ -106,6 +109,7 @@ export class TravelTripsService {
         meals: { orderBy: [{ date: 'asc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }] },
         notes: { orderBy: [{ date: 'asc' }, { createdAt: 'asc' }] },
         stays: { orderBy: [{ checkInDate: 'asc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }] },
+        photos: { orderBy: [{ updatedAt: 'desc' }, { createdAt: 'desc' }] },
       },
     });
     if (!trip) {
@@ -120,6 +124,7 @@ export class TravelTripsService {
       trip.meals,
       trip.notes,
       trip.stays,
+      trip.photos,
     );
   }
 
@@ -177,12 +182,14 @@ export class TravelTripsService {
     if (!trip) {
       throw notFoundException(ERROR_CODES.TRIP_NOT_FOUND, `trip ${id} not found`);
     }
+    const photoKeys = await this.photos.storageKeysForTrip(id);
     await this.prisma.$transaction(async (tx) => {
       for (const transport of trip.transports) {
         await writeTransportOutbox(tx, 'TransportDeleted', { trip, transport });
       }
       await tx.trip.delete({ where: { id } });
     });
+    await this.photos.removeObjects(photoKeys);
   }
 
   private async assertItineraryFitsRange(tripId: string, start: Date, end: Date): Promise<void> {
@@ -195,10 +202,11 @@ export class TravelTripsService {
         { actualDate: { gt: end } },
       ],
     };
-    const [activities, meals, notes, stays] = await Promise.all([
+    const [activities, meals, notes, stays, photos] = await Promise.all([
       this.prisma.activity.count({ where: { tripId, ...outsideWithActual } }),
       this.prisma.meal.count({ where: { tripId, ...outsideWithActual } }),
       this.prisma.tripNote.count({ where: { tripId, ...outside } }),
+      this.prisma.photo.count({ where: { tripId, ...outside } }),
       this.prisma.stay.count({
         where: {
           tripId,
@@ -215,7 +223,7 @@ export class TravelTripsService {
         },
       }),
     ]);
-    if (activities + meals + notes + stays > 0) {
+    if (activities + meals + notes + stays + photos > 0) {
       throw new DomainException(
         ERROR_CODES.VALIDATION_ERROR,
         'trip date range would exclude existing itinerary entries',

@@ -324,6 +324,14 @@ const addMeal = async (tripId, body) => api('POST', `${travel}/trips/${tripId}/m
 const addTripNote = async (tripId, body) =>
   api('POST', `${travel}/trips/${tripId}/notes`, body);
 const addStay = async (tripId, body) => api('POST', `${travel}/trips/${tripId}/stays`, body);
+const addPhoto = async (tripId, id, filename, metadata) => {
+  await api(
+    'POST',
+    `${travel}/trips/${tripId}/photos`,
+    imgForm(PNG, filename, { id, uploadBatchId: 'sample-photos' }),
+  );
+  return api('PATCH', `${travel}/photos/${id}`, metadata);
+};
 
 const europe = await createSampleTrip(
   '2026 欧洲之旅',
@@ -555,6 +563,25 @@ await addStay(kyushu.id, {
   actualNotes: '房间安静，晚饭会席很好吃。',
 });
 
+await addPhoto(kyushu.id, '71000000-0000-4000-8000-000000000011', 'yufuin.png', {
+  caption: '由布院温泉',
+  date: '2025-05-27',
+  locationPlaceId: fukuoka.id,
+  takenAt: '2025-05-27T18:20:00+09:00',
+  isCover: true,
+});
+await addPhoto(kyushu.id, '71000000-0000-4000-8000-000000000012', 'ramen.png', {
+  caption: '博多拉面',
+  date: '2025-05-27',
+  locationPlaceId: fukuoka.id,
+  takenAt: '2025-05-27T19:10:00+09:00',
+});
+await addPhoto(kyushu.id, '71000000-0000-4000-8000-000000000013', 'fukuoka.png', {
+  caption: '博多街头',
+  date: '2025-05-26',
+  locationPlaceId: fukuoka.id,
+});
+
 const jiangnan = await createSampleTrip(
   '2025 七夕 · 水韵江南',
   '2025-08-29',
@@ -635,10 +662,23 @@ await addStay(jiangnan.id, {
   notes: '临水房，院子里可以喝茶。',
 });
 
+await addPhoto(jiangnan.id, '71000000-0000-4000-8000-000000000021', 'suzhou.png', {
+  caption: '苏州园林',
+  date: '2025-08-30',
+  locationPlaceId: suzhou.id,
+  isCover: true,
+});
+await addPhoto(jiangnan.id, '71000000-0000-4000-8000-000000000022', 'watertown.png', {
+  caption: '水乡夜色',
+  date: '2025-08-30',
+  locationPlaceId: suzhou.id,
+  hidden: false,
+});
+
 ok('行程 3 个：2026 欧洲之旅（计划）、2025 福冈、2025 七夕（回忆）');
 ok('TripPlace 树：国家/城市/地点三级，交通段按同级规则创建');
 ok('计划行程写入日历（未同步的市内段除外）；回忆行程不产生日历事件');
-ok('活动/餐饮/笔记/住宿样本：计划与实际字段分存，回忆视图可在实际为空时沿用计划');
+ok('活动/餐饮/笔记/住宿/照片样本：计划与实际字段分存，回忆视图可在实际为空时沿用计划');
 
 // ---------- 3. Notes ----------
 console.log('\n■ 笔记');

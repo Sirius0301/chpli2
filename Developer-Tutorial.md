@@ -154,7 +154,7 @@ Host (:3000)
 | --- | --- | --- | --- |
 | GET | `/travel/trips` | Travel | 行程摘要列表（`TripSummaryDto[]`） |
 | POST | `/travel/trips` | Travel | 创建行程 `{title, startDate, endDate, status?}` → 201 |
-| GET | `/travel/trips/:id` | Travel | 行程详情（含 days / places / transports / activities / meals / notes / stays） |
+| GET | `/travel/trips/:id` | Travel | 行程详情（含 days / places / transports / activities / meals / notes / stays / photos） |
 | PATCH | `/travel/trips/:id` | Travel | 修改标题/日期/状态/同行人/预算 |
 | DELETE | `/travel/trips/:id` | Travel | 删除行程及子数据并清理日历投影 → 204 |
 | POST | `/travel/trips/:id/places` | Travel | 创建 TripPlace（国家/城市/地点树） |
@@ -175,6 +175,11 @@ Host (:3000)
 | POST | `/travel/trips/:id/stays` | Travel | 创建住宿（计划/实际入住退房） |
 | PATCH | `/travel/stays/:id` | Travel | 更新住宿 |
 | DELETE | `/travel/stays/:id` | Travel | 删除住宿 → 204 |
+| POST | `/travel/trips/:id/photos` | Travel | 上传照片（multipart: id + 可选 uploadBatchId + file） |
+| PATCH | `/travel/photos/:id` | Travel | 更新照片说明/拍摄时间/日期/地点/封面/隐藏 |
+| DELETE | `/travel/photos/:id` | Travel | 删除照片并清理对象 → 204 |
+| GET | `/travel/photos/:id/file` | Travel | 鉴权下载照片文件 |
+| GET | `/travel/photos/recent` | Travel | 最近可见照片（首页最近回忆） |
 | GET | `/calendar/events?from=&to=` | Calendar | 事件列表（不含软删；from/to 可选） |
 | GET | `/api/docs-json` | - | OpenAPI（Swagger）JSON，接口文档的单一事实来源 |
 
@@ -186,7 +191,7 @@ Host (:3000)
 Trip 1───N TripDay（每个 local date 一行）
 Trip 1───N TripPlace（COUNTRY→CITY→LOCATION 自引用树，按 Trip 隔离）
 Trip 1───N Transport ── origin/destination → TripPlace（同级，地点同城）
-Trip 1───N Activity / Meal / TripNote / Stay（计划/实际或本地 Markdown，可选 TripPlace 关联）
+Trip 1───N Activity / Meal / TripNote / Stay / Photo（计划/实际或本地 Markdown，可选 TripPlace 关联；照片体在对象存储）
 Trip / Transport ──(outbox 事件)──▶ CalendarEvent（sync_key 唯一）
 
 Transport：mode, code, originPlaceId, destinationPlaceId,
