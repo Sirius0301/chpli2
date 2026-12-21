@@ -9,6 +9,7 @@ import {
 import type {
   ActivityDto,
   MealDto,
+  StayDto,
   TransportDto,
   TripDto,
   TripNoteDto,
@@ -20,6 +21,7 @@ import { ValidatedBody, ValidatedQuery } from '../shared/validate-dto';
 import { TravelActivitiesService } from './travel-activities.service';
 import { TravelMealsService } from './travel-meals.service';
 import { TravelNotesService } from './travel-notes.service';
+import { TravelStaysService } from './travel-stays.service';
 import { TravelPlacesService } from './travel-places.service';
 import { TravelTransportsService } from './travel-transports.service';
 import { TravelTripsService } from './travel-trips.service';
@@ -47,6 +49,11 @@ import {
   UpdateMealBody,
   UpdateTripNoteBody,
 } from './travel-itinerary.dto';
+import {
+  CreateStayBody,
+  StayDtoSchema,
+  UpdateStayBody,
+} from './travel-stay.dto';
 
 @ApiTags('travel')
 @Controller('travel')
@@ -58,6 +65,7 @@ export class TravelController {
     @Inject(TravelActivitiesService) private readonly activities: TravelActivitiesService,
     @Inject(TravelMealsService) private readonly meals: TravelMealsService,
     @Inject(TravelNotesService) private readonly notes: TravelNotesService,
+    @Inject(TravelStaysService) private readonly stays: TravelStaysService,
   ) {}
 
   // ------------------------------------------------------------------ trips
@@ -234,6 +242,38 @@ export class TravelController {
   @ApiNoContentResponse({ description: 'Trip note deleted' })
   async deleteTripNote(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
     await this.notes.delete(user.userId, id);
+  }
+
+  // -------------------------------------------------------------------- stays
+
+  @Post('trips/:id/stays')
+  @ApiOperation({ summary: 'Create a trip stay' })
+  @ApiCreatedResponse({ type: StayDtoSchema })
+  createStay(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+    @ValidatedBody(CreateStayBody) body: CreateStayBody,
+  ): Promise<StayDto> {
+    return this.stays.create(user.userId, tripId, body);
+  }
+
+  @Patch('stays/:id')
+  @ApiOperation({ summary: 'Update a trip stay' })
+  @ApiOkResponse({ type: StayDtoSchema })
+  updateStay(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') id: string,
+    @ValidatedBody(UpdateStayBody) body: UpdateStayBody,
+  ): Promise<StayDto> {
+    return this.stays.update(user.userId, id, body);
+  }
+
+  @Delete('stays/:id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete a trip stay' })
+  @ApiNoContentResponse({ description: 'Stay deleted' })
+  async deleteStay(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
+    await this.stays.delete(user.userId, id);
   }
 
   // ------------------------------------------------------------ transports

@@ -49,6 +49,7 @@ model Trip {
   activities     Activity[]
   meals          Meal[]
   notes          TripNote[]
+  stays          Stay[]
 
   @@index([userId])
   @@index([userId, status])
@@ -96,6 +97,7 @@ model TripPlace {
   activities   Activity[]  @relation("ActivityLocation")
   meals        Meal[]      @relation("MealLocation")
   tripNotes    TripNote[]  @relation("TripNoteLocation")
+  stays        Stay[]      @relation("StayLocation")
 
   @@index([tripId])
   @@index([tripId, level])
@@ -201,6 +203,36 @@ model TripNote {
   updatedAt       DateTime   @updatedAt
 
   @@index([tripId, date])
+}
+
+model Stay {
+  id                 String     @id @default(cuid())
+  tripId             String
+  trip               Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  name               String
+  locationPlaceId    String?
+  locationPlace      TripPlace? @relation("StayLocation", fields: [locationPlaceId], references: [id], onDelete: SetNull)
+  address            String?
+  checkInDate        DateTime   @db.Date
+  checkOutDate       DateTime   @db.Date
+  roomType           String?
+  bookingPlatform    String?
+  confirmationCode   String?
+  bookingUrl         String?
+  priceMinor         Int?
+  priceCurrency      String?    @db.VarChar(3)
+  cancellationPolicy String?
+  actualCheckInDate  DateTime?  @db.Date
+  actualCheckOutDate DateTime?  @db.Date
+  rating             Float?
+  notes              String?
+  actualNotes        String?
+  sortOrder          Int        @default(0)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  @@index([tripId, checkInDate])
+  @@index([tripId, sortOrder])
 }
 
 model OutboxEvent {

@@ -120,3 +120,10 @@ export function formatTimeInZone(
     return date.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
   }
 }
+
+/** Number of nights between two local date keys (end - start). */
+export function nightsBetween(startDateKey: string, endDateKey: string): number {
+  const start = new Date(`${startDateKey}T00:00:00.000Z`).getTime();
+  const end = new Date(`${endDateKey}T00:00:00.000Z`).getTime();
+  return Math.max(0, Math.round((end - start) / 86_400_000));
+}

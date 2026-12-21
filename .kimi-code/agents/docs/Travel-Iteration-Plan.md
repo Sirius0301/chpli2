@@ -1,6 +1,6 @@
 # Travel 迭代开发计划 v2（无迁移重建）
 
-> 2026-12-19 规划 · 2026-12-21 I0/I1 交付 · 状态：**已确认，I0 与 I1 已实施**。
+> 2026-12-19 规划 · 2026-12-21 I0/I1/I2 交付 · 状态：**已确认，I0、I1 与 I2 已实施**。
 >
 > 用户决定：旧 Travel 未实际使用，**不做旧数据迁移**；旧测试数据可以删除；按新功能直接建新表、新测试数据。
 > UI 设计已确认：**Option B · 行程工作台**。设计依据：`.kimi-code/agents/docs/travel-mockups/README.md`、`gallery-b.html`。
@@ -13,7 +13,7 @@
 - **旧数据清理**：migration `20261219000000_travel_rebuild` 删除旧 `Trip`/`Transport`/`Country`/`City`/`Location`，并清理 Travel 来源的 `CalendarEvent` 与 `Transport*` outbox 行为；其他模块数据不动。
 - **新底座**：`Trip`（手动状态、必填起止日期、同行人/预算）、`TripDay`、`TripPlace`（国家/城市/地点树，坐标/时区）、`Transport`（同级端点、端点时区、计划/实际时间、日历同步开关）与手写 DTO/OpenAPI。
 - **API**：Trip 列表/创建/详情/更新/删除；TripPlace 创建/更新/删除；Transport 创建/更新/删除；同级、同城、时间顺序、时区与用户隔离校验；计划时间经 outbox 投影到 Calendar，删行程/删交通段同步移除投影。
-- **Travel UI**：Option B 风格首页（服务器列表、状态筛选、搜索、统计、下一程、概览、创建弹窗）与路线编辑壳（地点树、路线表、Trip/Place/Transport 弹窗、删除确认、三语）。I0 只展示已实现的边界；时间轴由 I1 加入，展示页留待 I2。
+- **Travel UI**：Option B 风格首页（服务器列表、状态筛选、搜索、统计、下一程、概览、创建弹窗）与路线编辑壳（地点树、路线表、Trip/Place/Transport 弹窗、删除确认、三语）。I0 只展示已实现的边界；时间轴由 I1 加入，展示页由 I2 加入。
 - **验证与数据**：`scripts/create-test-data.mjs` 的 Travel 部分改为三趟新模型样本；API 集成/契约、Travel 组件和 Travel e2e 全部按新接口重写；旧 geo seed 已移除。验证记录见 ROADMAP 与提交说明。
 
 ### I1 时间轴与日常条目（2026-12-21）
@@ -22,6 +22,13 @@
 - **API**：Activity / Meal / TripNote 的创建、更新、删除；`TripDto` 增加 `activities/meals/notes`；日期越界、行程缩范围、地点归属、评分与枚举校验；用户隔离与 `*_NOT_FOUND` 错误码。
 - **UI**：B 风格编辑页新增“日程 / 路线”切换；日程页含左侧日期轨、当天计划/实际表、右侧只读属性栏、类型选择弹层和 Activity/Meal/TripNote 编辑器；`TripHeader` 增加计划/回忆切换；实际为空时显示“沿用计划”；属性栏支持编辑和带确认的删除。路线标签页保留地点树与交通表。
 - **验证**：`pnpm verify:test` 491；`trip-calendar` 4 + `trip-itinerary` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库迁移和新版样本数据已更新。
+
+### I2 住宿与展示（2026-12-21）
+
+- **数据**：新增 `Stay`（入住/退房纯日期、房型、预订/价格/取消政策、实际入住退房、评分、备注）；`TripDto` 增加 `stays`；住宿日期必须落在 Trip 范围且退房晚于入住；行程缩范围会阻止排除已有住宿日期。
+- **API**：Stay 创建/更新/删除；地点归属、日期顺序、实际日期、用户隔离与 `STAY_NOT_FOUND`；交通日历投影保持原样，住宿不产生新日历规则。
+- **UI**：新增 B 风格只读展示页（概览 / 日程 / 住宿交通），首页打开展示页、展示页“编辑”进入编辑页；概览统计和按天摘要、住宿卡片、时间轴住宿条目与“当天住宿”，并支持计划/回忆切换；编辑页类型选择新增住宿，属性栏与其他条目一样支持编辑和带确认的删除。
+- **验证**：`pnpm verify:test` 498；`trip-calendar` 4 + `trip-display` 1 + `trip-itinerary` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库迁移及含住宿的样本数据已更新。
 
 ## 1. 目标
 
@@ -115,7 +122,7 @@
 - I0 用显式 destructive migration 重建 Travel 表；同步清理旧 Travel 来源的 `CalendarEvent` 投影行和 Travel outbox 事件；不动其他模块数据。
 - 新测试数据直接按新结构创建，不再兼容旧 Trip/Transport：
   - 以 B Mock 的三趟示例为形状：`2026 欧洲之旅`（计划）、`2025 福冈`（回忆）、`2025 七夕`（回忆）；
-  - I0/I1 样本包含 TripPlace 树、同级交通、活动、餐饮、笔记；住宿、照片、费用、导入批次随后续迭代加入；
+  - I0/I1/I2 样本包含 TripPlace 树、同级交通、活动、餐饮、笔记、住宿；照片、费用、导入批次随后续迭代加入；
   - 参考 PDF 作为本地导入验收样例；自动化测试使用不依赖个人敏感信息的合成内容或脱敏内容；
   - 重写 `scripts/create-test-data.mjs` 的 Travel 部分、`apps/travel` 测试、Travel 相关 API 集成测试、`e2e/trip-calendar.spec.ts`、清理旧 geo 契约快照。
 - 旧测试数据可在开发库/测试库中直接删除；不写兼容旧 DTO、旧 API、旧数据库列的测试。
@@ -126,7 +133,7 @@
 |---|---|---|
 | **I0 新行程与路线底座** | 旧表清理；新 `Trip`、`TripDay`、`TripPlace`、`Transport`；Trip/Place/Transport API；B 首页与路线编辑壳；日历同步 | 创建 Trip 与 TripPlace 树；同级交通校验；B 首页从服务器读行程；新的日历投影；旧 Travel 表和入口消失；没有 localStorage trip id |
 | **I1 时间轴与日常条目（已交付 2026-12-21）** | `Activity`、`Meal`、`TripNote`；计划/回忆切换；实际回退；B 编辑壳和类型编辑器；条目删除 | 3 天行程可编辑活动/餐饮/笔记；计划/回忆切换；带确认的删除；B 编辑页含完整类型入口 |
-| **I2 住宿与展示** | `Stay`；展示页行程/住宿交通；住宿和交通实际字段；日历回归 | 住宿卡片、日程时间轴展示、实际/计划显示；真实住宿条目与 Calendar 回归 |
+| **I2 住宿与展示（已交付 2026-12-21）** | `Stay`；展示页行程/住宿交通；住宿和交通实际字段；日历回归 | 住宿卡片、日程时间轴展示、实际/计划显示；真实住宿条目与 Calendar 回归 |
 | **I3 照片** | 照片多队列上传、取消当前/上传新图、缩略图、轮播、删除；对象存储 | 多选上传后自动编辑最新图；取消/删除；首页最近回忆轮播；展示页照片 Tab |
 | **I4 导入导出** | `ImportBatch`；文本/Markdown/JSON；参考 PDF 文本提取；映射预览；JSON/行程表/回忆册导出 | 三份参考 PDF 可解析/预览/导入；重复导入幂等；导出回读与隐私选项 |
 | **I5 地图** | TripPlace 坐标、三层图层、路线图；B 地图 Tab | 国家/城市/市内切换；节点/路线与 TripPlace 一致；同级约束可见 |

@@ -25,11 +25,12 @@ afterEach(() => {
 describe('TravelHome', () => {
   it('renders server trips, stats and status/search filters', async () => {
     const onOpen = vi.fn();
+    const onNewTrip = vi.fn();
     stubFetch((url) =>
       url === '/api/travel/trips' ? jsonResponse([europe, fukuoka]) : jsonResponse({}, 404),
     );
 
-    render(<TravelHome onOpen={onOpen} />);
+    render(<TravelHome onOpen={onOpen} onNewTrip={onNewTrip} />);
     expect(await screen.findByRole('heading', { name: '行程' })).toBeTruthy();
     expect(await screen.findByRole('button', { name: '查看 2026 欧洲之旅' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '查看 2025 福冈' })).toBeTruthy();
@@ -48,8 +49,9 @@ describe('TravelHome', () => {
     expect(onOpen).toHaveBeenCalledWith('t2');
   });
 
-  it('creates a trip through the modal and opens it', async () => {
+  it('creates a trip through the modal and opens the editor', async () => {
     const onOpen = vi.fn();
+    const onNewTrip = vi.fn();
     const fetchMock = stubFetch((url, init) => {
       if (url === '/api/travel/trips' && init?.method === 'POST') {
         return jsonResponse(
@@ -61,7 +63,7 @@ describe('TravelHome', () => {
       return jsonResponse({}, 404);
     });
 
-    render(<TravelHome onOpen={onOpen} />);
+    render(<TravelHome onOpen={onOpen} onNewTrip={onNewTrip} />);
     await screen.findByRole('button', { name: '查看 2026 欧洲之旅' });
     fireEvent.click(screen.getByRole('button', { name: '新建行程' }));
 
@@ -69,7 +71,8 @@ describe('TravelHome', () => {
     fireEvent.change(screen.getByLabelText(/^标题/), { target: { value: 'Mochi trip' } });
     fireEvent.click(screen.getByRole('button', { name: '创建行程' }));
 
-    await waitFor(() => expect(onOpen).toHaveBeenCalledWith('new1'));
+    await waitFor(() => expect(onNewTrip).toHaveBeenCalledWith('new1'));
+    expect(onOpen).not.toHaveBeenCalled();
     const call = fetchMock.mock.calls.find(
       ([url, init]) =>
         String(url) === '/api/travel/trips' &&
@@ -87,7 +90,7 @@ describe('TravelHome', () => {
     stubFetch((url) =>
       url === '/api/travel/trips' ? jsonResponse([europe]) : jsonResponse({}, 404),
     );
-    render(<TravelHome onOpen={() => {}} />);
+    render(<TravelHome onOpen={() => {}} onNewTrip={() => {}} />);
     expect(await screen.findByRole('button', { name: '新建行程' })).toBeTruthy();
 
     await i18n.changeLanguage('en');

@@ -125,6 +125,8 @@ describe('OpenAPI contract', () => {
       '/api/travel/meals/{id}',
       '/api/travel/trips/{id}/notes',
       '/api/travel/notes/{id}',
+      '/api/travel/trips/{id}/stays',
+      '/api/travel/stays/{id}',
       '/api/calendar/calendars',
       '/api/calendar/calendars/{id}',
       '/api/calendar/events',
@@ -264,6 +266,17 @@ describe('OpenAPI contract', () => {
     expect(tripNoteRes.status).toBe(201);
     validateAgainstSchema(tripNoteRes.body, schemas.TripNoteDto, schemas, '$');
 
+    const stayRes = await api(app)
+      .post(`/api/travel/trips/${tripRes.body.id}/stays`)
+      .send({
+        name: 'Contract hotel',
+        checkInDate: '2026-12-01',
+        checkOutDate: '2026-12-02',
+        roomType: 'Double',
+      });
+    expect(stayRes.status).toBe(201);
+    validateAgainstSchema(stayRes.body, schemas.StayDto, schemas, '$');
+
     const tripGet = await api(app).get(`/api/travel/trips/${tripRes.body.id}`);
     validateAgainstSchema(tripGet.body, schemas.TripDto, schemas, '$');
     validateAgainstSchema(
@@ -281,6 +294,12 @@ describe('OpenAPI contract', () => {
     validateAgainstSchema(
       tripGet.body.notes,
       { type: 'array', items: schemas.TripNoteDto },
+      schemas,
+      '$',
+    );
+    validateAgainstSchema(
+      tripGet.body.stays,
+      { type: 'array', items: schemas.StayDto },
       schemas,
       '$',
     );

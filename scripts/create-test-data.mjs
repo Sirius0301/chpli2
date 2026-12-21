@@ -323,6 +323,7 @@ const addActivity = async (tripId, body) =>
 const addMeal = async (tripId, body) => api('POST', `${travel}/trips/${tripId}/meals`, body);
 const addTripNote = async (tripId, body) =>
   api('POST', `${travel}/trips/${tripId}/notes`, body);
+const addStay = async (tripId, body) => api('POST', `${travel}/trips/${tripId}/stays`, body);
 
 const europe = await createSampleTrip(
   '2026 欧洲之旅',
@@ -423,6 +424,34 @@ await addTripNote(europe.id, {
   body: '10:00 早餐、13:00 Jodlerfest、19:00 晚餐。\n\n与 Daniel、Karin 会合。',
 });
 
+await addStay(europe.id, {
+  name: 'Hotel Central Berlin',
+  locationPlaceId: berlin.id,
+  address: 'Berlin, Deutschland',
+  checkInDate: '2026-12-27',
+  checkOutDate: '2026-12-29',
+  roomType: 'Double Room',
+  bookingPlatform: 'Booking',
+  confirmationCode: 'EU-2026-001',
+  priceMinor: 42000,
+  priceCurrency: 'EUR',
+  cancellationPolicy: '入住前 48 小时可免费取消',
+  notes: '中庭房，含早餐。',
+});
+await addStay(europe.id, {
+  name: 'Basler Hof',
+  locationPlaceId: basel.id,
+  address: 'Basel, Switzerland',
+  checkInDate: '2026-12-29',
+  checkOutDate: '2027-01-02',
+  roomType: 'Comfort Twin',
+  bookingPlatform: 'Direct',
+  confirmationCode: 'BSL-2026-118',
+  priceMinor: 51000,
+  priceCurrency: 'CHF',
+  cancellationPolicy: '入住前 72 小时可免费取消',
+});
+
 const kyushu = await createSampleTrip(
   '2025 福冈 · 温泉美食',
   '2025-05-26',
@@ -491,6 +520,41 @@ await addTripNote(kyushu.id, {
   body: '下午泡温泉，晚上去吃了博多拉面。',
 });
 
+await addStay(kyushu.id, {
+  name: 'Hotel New Otani Hakata',
+  locationPlaceId: fukuoka.id,
+  address: 'Fukuoka, Hakata',
+  checkInDate: '2025-05-26',
+  checkOutDate: '2025-05-27',
+  roomType: 'Superior Double',
+  bookingPlatform: 'Hotel official',
+  confirmationCode: 'FUK-250526',
+  priceMinor: 48000,
+  priceCurrency: 'JPY',
+  actualCheckInDate: '2025-05-26',
+  actualCheckOutDate: '2025-05-27',
+  rating: 4.5,
+  notes: '靠近博多站，晚饭后散步方便。',
+});
+await addStay(kyushu.id, {
+  name: 'Oyado of Yufu firefly',
+  locationPlaceId: fukuoka.id,
+  address: 'Yufuin, Oita',
+  checkInDate: '2025-05-27',
+  checkOutDate: '2025-05-28',
+  roomType: 'Tatami Room',
+  bookingPlatform: 'Direct',
+  confirmationCode: 'YUF-118',
+  priceMinor: 32000,
+  priceCurrency: 'JPY',
+  cancellationPolicy: '入住前 7 天可免费取消',
+  actualCheckInDate: '2025-05-27',
+  actualCheckOutDate: '2025-05-28',
+  rating: 5,
+  notes: '山谷温泉，晚上看萤火虫。',
+  actualNotes: '房间安静，晚饭会席很好吃。',
+});
+
 const jiangnan = await createSampleTrip(
   '2025 七夕 · 水韵江南',
   '2025-08-29',
@@ -554,10 +618,27 @@ await addTripNote(jiangnan.id, {
   body: '水乡的七夕，慢慢走，慢慢吃。',
 });
 
+await addStay(jiangnan.id, {
+  name: 'Suzhou Water Town Inn',
+  locationPlaceId: suzhou.id,
+  address: 'Suzhou, Jiangsu',
+  checkInDate: '2025-08-29',
+  checkOutDate: '2025-08-31',
+  roomType: 'Garden King',
+  bookingPlatform: 'Direct',
+  confirmationCode: 'SZ-2025-0901',
+  priceMinor: 28000,
+  priceCurrency: 'CNY',
+  actualCheckInDate: '2025-08-29',
+  actualCheckOutDate: '2025-08-31',
+  rating: 4.5,
+  notes: '临水房，院子里可以喝茶。',
+});
+
 ok('行程 3 个：2026 欧洲之旅（计划）、2025 福冈、2025 七夕（回忆）');
 ok('TripPlace 树：国家/城市/地点三级，交通段按同级规则创建');
 ok('计划行程写入日历（未同步的市内段除外）；回忆行程不产生日历事件');
-ok('活动/餐饮/笔记样本：计划与实际字段分存，回忆视图可在实际为空时沿用计划');
+ok('活动/餐饮/笔记/住宿样本：计划与实际字段分存，回忆视图可在实际为空时沿用计划');
 
 // ---------- 3. Notes ----------
 console.log('\n■ 笔记');

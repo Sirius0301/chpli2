@@ -399,6 +399,63 @@
         ]
       }
     },
+    "/api/travel/trips/{id}/stays": {
+      "post": {
+        "operationId": "TravelController_createStay",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StayDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a trip stay",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/stays/{id}": {
+      "patch": {
+        "operationId": "TravelController_updateStay",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StayDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update a trip stay",
+        "tags": [
+          "travel"
+        ]
+      },
+      "delete": {
+        "operationId": "TravelController_deleteStay",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Stay deleted"
+          }
+        },
+        "summary": "Delete a trip stay",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
     "/api/travel/trips/{id}/transports": {
       "post": {
         "operationId": "TravelController_createTransport",
@@ -3080,6 +3137,115 @@
           "updatedAt"
         ]
       },
+      "StayDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tripId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "locationPlaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkInDate": {
+            "type": "string"
+          },
+          "checkOutDate": {
+            "type": "string"
+          },
+          "roomType": {
+            "type": "string",
+            "nullable": true
+          },
+          "bookingPlatform": {
+            "type": "string",
+            "nullable": true
+          },
+          "confirmationCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "bookingUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceMinor": {
+            "type": "integer",
+            "nullable": true
+          },
+          "priceCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancellationPolicy": {
+            "type": "string",
+            "nullable": true
+          },
+          "actualCheckInDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "actualCheckOutDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "rating": {
+            "type": "number",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "actualNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tripId",
+          "name",
+          "locationPlaceId",
+          "address",
+          "checkInDate",
+          "checkOutDate",
+          "roomType",
+          "bookingPlatform",
+          "confirmationCode",
+          "bookingUrl",
+          "priceMinor",
+          "priceCurrency",
+          "cancellationPolicy",
+          "actualCheckInDate",
+          "actualCheckOutDate",
+          "rating",
+          "notes",
+          "actualNotes",
+          "sortOrder",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "TripDtoSchema": {
         "type": "object",
         "properties": {
@@ -3167,6 +3333,12 @@
             "items": {
               "$ref": "#/components/schemas/TripNoteDtoSchema"
             }
+          },
+          "stays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StayDtoSchema"
+            }
           }
         },
         "required": [
@@ -3188,7 +3360,8 @@
           "transports",
           "activities",
           "meals",
-          "notes"
+          "notes",
+          "stays"
         ]
       },
       "CalendarDtoSchema": {

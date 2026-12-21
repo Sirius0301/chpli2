@@ -3,11 +3,13 @@ import type {
   ApiErrorBody,
   CreateActivityDto,
   CreateMealDto,
+  CreateStayDto,
   CreateTransportDto,
   CreateTripDto,
   CreateTripNoteDto,
   CreateTripPlaceDto,
   MealDto,
+  StayDto,
   TransportDto,
   TripDto,
   TripNoteDto,
@@ -15,6 +17,7 @@ import type {
   TripSummaryDto,
   UpdateActivityDto,
   UpdateMealDto,
+  UpdateStayDto,
   UpdateTransportDto,
   UpdateTripDto,
   UpdateTripNoteDto,
@@ -138,4 +141,17 @@ export const api = {
     }),
   deleteTripNote: (id: string) =>
     request<void>(`/travel/notes/${id}`, { method: 'DELETE' }),
+
+  createStay: (tripId: string, body: CreateStayDto) =>
+    request<StayDto>(`/travel/trips/${tripId}/stays`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateStay: (id: string, body: UpdateStayDto) =>
+    request<StayDto>(`/travel/stays/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteStay: (id: string) =>
+    request<void>(`/travel/stays/${id}`, { method: 'DELETE' }),
 };

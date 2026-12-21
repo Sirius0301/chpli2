@@ -79,6 +79,8 @@ async function openTripFromHome(page: Page, title: string): Promise<void> {
   await openTravel(page);
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Routes' })).toBeVisible();
 }
 
 async function openRoutesTab(page: Page): Promise<void> {

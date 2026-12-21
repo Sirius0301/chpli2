@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type {
   Activity,
   Meal,
+  Stay,
   Trip,
   TripDay,
   TripNote,
@@ -15,6 +16,7 @@ import {
   type MealType,
   type RouteEndpointDto,
   type RouteLevel,
+  type StayDto,
   type TransportDto,
   type TripDayDto,
   type TripDto,
@@ -113,6 +115,33 @@ export function toMealDto(meal: Meal): MealDto {
   };
 }
 
+export function toStayDto(stay: Stay): StayDto {
+  return {
+    id: stay.id,
+    tripId: stay.tripId,
+    name: stay.name,
+    locationPlaceId: stay.locationPlaceId,
+    address: stay.address,
+    checkInDate: day(stay.checkInDate),
+    checkOutDate: day(stay.checkOutDate),
+    roomType: stay.roomType,
+    bookingPlatform: stay.bookingPlatform,
+    confirmationCode: stay.confirmationCode,
+    bookingUrl: stay.bookingUrl,
+    priceMinor: stay.priceMinor,
+    priceCurrency: stay.priceCurrency,
+    cancellationPolicy: stay.cancellationPolicy,
+    actualCheckInDate: stay.actualCheckInDate ? day(stay.actualCheckInDate) : null,
+    actualCheckOutDate: stay.actualCheckOutDate ? day(stay.actualCheckOutDate) : null,
+    rating: stay.rating,
+    notes: stay.notes,
+    actualNotes: stay.actualNotes,
+    sortOrder: stay.sortOrder,
+    createdAt: stay.createdAt.toISOString(),
+    updatedAt: stay.updatedAt.toISOString(),
+  };
+}
+
 export function toTripNoteDto(note: TripNote): TripNoteDto {
   return {
     id: note.id,
@@ -164,6 +193,7 @@ export class TravelMapper {
     activities: Activity[],
     meals: Meal[],
     notes: TripNote[],
+    stays: Stay[],
   ): Promise<TripDto> {
     return {
       ...this.toTripSummaryDto(trip, {
@@ -177,6 +207,7 @@ export class TravelMapper {
       activities: activities.map(toActivityDto),
       meals: meals.map(toMealDto),
       notes: notes.map(toTripNoteDto),
+      stays: stays.map(toStayDto),
     };
   }
 

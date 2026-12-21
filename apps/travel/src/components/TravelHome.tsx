@@ -15,12 +15,13 @@ import TripFormModal from './TripFormModal';
 
 interface TravelHomeProps {
   onOpen: (tripId: string) => void;
+  onNewTrip: (tripId: string) => void;
 }
 
 type TripFilter = 'ALL' | TripStatus;
 
 /** B-style home: server-list trips, search/status filters and next-trip side cards. */
-export default function TravelHome({ onOpen }: TravelHomeProps) {
+export default function TravelHome({ onOpen, onNewTrip }: TravelHomeProps) {
   const { t } = useTranslation();
   const [trips, setTrips] = useState<TripSummaryDto[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -65,7 +66,7 @@ export default function TravelHome({ onOpen }: TravelHomeProps) {
 
   const handleSaved = (trip: TripDto) => {
     setCreating(false);
-    onOpen(trip.id);
+    onNewTrip(trip.id);
   };
 
   return (

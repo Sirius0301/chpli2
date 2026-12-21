@@ -30,13 +30,14 @@ export const MEAL_TYPES: readonly MealType[] = [
 ];
 
 /** Discriminant for the B editor's current item types. */
-export type TripItemType = 'TRANSPORT' | 'ACTIVITY' | 'MEAL' | 'NOTE';
+export type TripItemType = 'TRANSPORT' | 'ACTIVITY' | 'MEAL' | 'NOTE' | 'STAY';
 
 export const TRIP_ITEM_TYPES: readonly TripItemType[] = [
   'TRANSPORT',
   'ACTIVITY',
   'MEAL',
   'NOTE',
+  'STAY',
 ];
 
 /** Hierarchy levels for travel routing. Routes may only connect same-level endpoints. */

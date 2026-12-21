@@ -126,6 +126,7 @@ export interface TripDto extends TripSummaryDto {
   activities: ActivityDto[];
   meals: MealDto[];
   notes: TripNoteDto[];
+  stays: StayDto[];
 }
 
 export interface CreateTransportDto {
@@ -321,6 +322,73 @@ export interface UpdateTripNoteDto {
   date?: string | null;
   tags?: string[];
   locationPlaceId?: string | null;
+}
+
+export interface StayDto {
+  id: string;
+  tripId: string;
+  name: string;
+  locationPlaceId: string | null;
+  address: string | null;
+  checkInDate: string;
+  checkOutDate: string;
+  roomType: string | null;
+  bookingPlatform: string | null;
+  confirmationCode: string | null;
+  bookingUrl: string | null;
+  priceMinor: number | null;
+  priceCurrency: string | null;
+  cancellationPolicy: string | null;
+  actualCheckInDate: string | null;
+  actualCheckOutDate: string | null;
+  rating: number | null;
+  notes: string | null;
+  actualNotes: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateStayDto {
+  name: string;
+  locationPlaceId?: string | null;
+  address?: string | null;
+  checkInDate: string;
+  checkOutDate: string;
+  roomType?: string | null;
+  bookingPlatform?: string | null;
+  confirmationCode?: string | null;
+  bookingUrl?: string | null;
+  priceMinor?: number | null;
+  priceCurrency?: string | null;
+  cancellationPolicy?: string | null;
+  actualCheckInDate?: string | null;
+  actualCheckOutDate?: string | null;
+  rating?: number | null;
+  notes?: string | null;
+  actualNotes?: string | null;
+  sortOrder?: number;
+}
+
+export interface UpdateStayDto {
+  name?: string;
+  locationPlaceId?: string | null;
+  address?: string | null;
+  checkInDate?: string;
+  checkOutDate?: string;
+  roomType?: string | null;
+  bookingPlatform?: string | null;
+  confirmationCode?: string | null;
+  bookingUrl?: string | null;
+  priceMinor?: number | null;
+  priceCurrency?: string | null;
+  cancellationPolicy?: string | null;
+  actualCheckInDate?: string | null;
+  actualCheckOutDate?: string | null;
+  rating?: number | null;
+  notes?: string | null;
+  actualNotes?: string | null;
+  sortOrder?: number;
 }
 
 export interface CalendarSyncStateDto {

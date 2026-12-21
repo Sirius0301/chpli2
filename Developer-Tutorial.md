@@ -55,7 +55,7 @@ chpli2/
 | 模块 | 位置 | 技术 | 职责 | 状态 |
 | --- | --- | --- | --- | --- |
 | Host | `apps/host` | React 18 + Rsbuild | 应用外壳：导航、语言切换、认证、Portal 集成、按需加载 6 个 Remote | ✅ 可用 |
-| Travel | `apps/travel` | React 18 + Rsbuild | 行程工作台：TripPlace 树、路线、计划/实际时间、日程条目与日历投影（Option B I0/I1） | ✅ 可用 |
+| Travel | `apps/travel` | React 18 + Rsbuild | 行程工作台：TripPlace 树、路线、计划/实际时间、日程/住宿条目、展示页与日历投影（Option B I0/I1/I2） | ✅ 可用 |
 | Calendar | `apps/calendar` | React 18 + Rsbuild | 备忘录化日历：月/周/日三视图、重复规则（含自定义按星期、按实例完成/删除）、标签筛选、农历、到期提醒 | ✅ 可用（当前形态已达标） |
 | Notes | `apps/notes` | React 18 + Rsbuild | Markdown 笔记（博客园风格编辑器）：自动保存+本地兜底、双链/反链、版本历史、附件、全文搜索、Mermaid 图表/思维导图、发布表单与阅读视图 | ✅ 可用（当前形态已达标） |
 | Bookmarks | `apps/bookmarks` | React 18 + Rsbuild | 书签：分类、封面、卡片/列表视图、点击统计、不活跃降级 | ✅ 可用 |
@@ -141,8 +141,9 @@ Host (:3000)
 ├── 首页（欢迎语）
 ├── 点击"行程" → 懒加载 travel/App
 │     ├── B 风格首页（TravelHome：服务器列表/筛选/统计/下一程）
-│     ├── 行程路线编辑壳（TripEditor：地点树 + 路线表 + 弹窗）
-│     └──（由 Calendar 跳转时带 initialTripId 直达行程）
+│     ├── 行程展示页（TripDisplay：概览 / 日程 / 住宿交通，只读）
+│     ├── 行程编辑壳（TripEditor：地点树 + 路线表 + 日程条目与住宿弹窗）
+│     └──（由 Calendar 跳转时带 initialTripId 直达展示页）
 └── 点击"日历" → 懒加载 calendar/App
       └── Memo 周/月/日视图 ──事件来源链接──▶ Host 切到 Travel 行程
 ```
@@ -153,7 +154,7 @@ Host (:3000)
 | --- | --- | --- | --- |
 | GET | `/travel/trips` | Travel | 行程摘要列表（`TripSummaryDto[]`） |
 | POST | `/travel/trips` | Travel | 创建行程 `{title, startDate, endDate, status?}` → 201 |
-| GET | `/travel/trips/:id` | Travel | 行程详情（含 days / places / transports） |
+| GET | `/travel/trips/:id` | Travel | 行程详情（含 days / places / transports / activities / meals / notes / stays） |
 | PATCH | `/travel/trips/:id` | Travel | 修改标题/日期/状态/同行人/预算 |
 | DELETE | `/travel/trips/:id` | Travel | 删除行程及子数据并清理日历投影 → 204 |
 | POST | `/travel/trips/:id/places` | Travel | 创建 TripPlace（国家/城市/地点树） |
@@ -171,6 +172,9 @@ Host (:3000)
 | POST | `/travel/trips/:id/notes` | Travel | 创建本地 Markdown 旅行笔记 |
 | PATCH | `/travel/notes/:id` | Travel | 更新旅行笔记 |
 | DELETE | `/travel/notes/:id` | Travel | 删除旅行笔记 → 204 |
+| POST | `/travel/trips/:id/stays` | Travel | 创建住宿（计划/实际入住退房） |
+| PATCH | `/travel/stays/:id` | Travel | 更新住宿 |
+| DELETE | `/travel/stays/:id` | Travel | 删除住宿 → 204 |
 | GET | `/calendar/events?from=&to=` | Calendar | 事件列表（不含软删；from/to 可选） |
 | GET | `/api/docs-json` | - | OpenAPI（Swagger）JSON，接口文档的单一事实来源 |
 
@@ -182,7 +186,7 @@ Host (:3000)
 Trip 1───N TripDay（每个 local date 一行）
 Trip 1───N TripPlace（COUNTRY→CITY→LOCATION 自引用树，按 Trip 隔离）
 Trip 1───N Transport ── origin/destination → TripPlace（同级，地点同城）
-Trip 1───N Activity / Meal / TripNote（计划/实际或本地 Markdown，可选 TripPlace 关联）
+Trip 1───N Activity / Meal / TripNote / Stay（计划/实际或本地 Markdown，可选 TripPlace 关联）
 Trip / Transport ──(outbox 事件)──▶ CalendarEvent（sync_key 唯一）
 
 Transport：mode, code, originPlaceId, destinationPlaceId,

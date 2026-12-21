@@ -23,9 +23,11 @@ async function openTrip(page: Page, title: string): Promise<void> {
   await page.getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Schedule' })).toBeVisible();
 }
 
-async function openTypePicker(page: Page, type: 'Activity' | 'Meal' | 'Note'): Promise<void> {
+async function openTypePicker(page: Page, type: 'Activity' | 'Meal' | 'Note' | 'Stay'): Promise<void> {
   await page.getByRole('button', { name: 'Add item', exact: true }).click();
   const picker = page.getByRole('dialog', { name: 'Add item' });
   await expect(picker).toBeVisible();
@@ -76,9 +78,17 @@ test('day timeline edits activity, meal and note with Plan/Recall fallback and g
   await noteDialog.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('dialog', { name: 'Add note' })).toHaveCount(0);
 
+  await openTypePicker(page, 'Stay');
+  const stayDialog = page.getByRole('dialog', { name: 'Add stay' });
+  await expect(stayDialog).toBeVisible();
+  await stayDialog.getByLabel(/^Stay name/).fill('Ryokan E2E');
+  await stayDialog.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('dialog', { name: 'Add stay' })).toHaveCount(0);
+
   await expect(page.getByRole('button', { name: /Jodlerfest Basel/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Römer Pils/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Day one note/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Ryokan E2E/ })).toBeVisible();
 
   await page.getByRole('tab', { name: 'Recall' }).click();
   await expect(page.getByText('From plan').first()).toBeVisible();

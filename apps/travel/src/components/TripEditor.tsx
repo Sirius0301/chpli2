@@ -4,6 +4,7 @@ import { Alert, Button, Loading, Tabs } from '@chpli2/ui';
 import type {
   ActivityDto,
   MealDto,
+  StayDto,
   TransportDto,
   TripDto,
   TripNoteDto,
@@ -23,6 +24,7 @@ import PlaceModal from './PlaceModal';
 import PlacesPanel from './PlacesPanel';
 import RoutesPanel from './RoutesPanel';
 import SchedulePanel from './SchedulePanel';
+import StayModal from './StayModal';
 import TransportModal from './TransportModal';
 import TripFormModal from './TripFormModal';
 import TripHeader from './TripHeader';
@@ -42,6 +44,7 @@ type TripNoteModalState =
   | { mode: 'create' }
   | { mode: 'edit'; note: TripNoteDto }
   | null;
+type StayModalState = { mode: 'create' } | { mode: 'edit'; stay: StayDto } | null;
 type DeleteTarget =
   | { kind: 'trip' }
   | { kind: 'place'; place: TripPlaceDto }
@@ -49,6 +52,7 @@ type DeleteTarget =
   | { kind: 'activity'; activity: ActivityDto }
   | { kind: 'meal'; meal: MealDto }
   | { kind: 'tripNote'; note: TripNoteDto }
+  | { kind: 'stay'; stay: StayDto }
   | null;
 type EditorTab = 'schedule' | 'routes';
 
@@ -80,6 +84,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
   const [activityModal, setActivityModal] = useState<ActivityModalState>(null);
   const [mealModal, setMealModal] = useState<MealModalState>(null);
   const [tripNoteModal, setTripNoteModal] = useState<TripNoteModalState>(null);
+  const [stayModal, setStayModal] = useState<StayModalState>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -158,8 +163,10 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
         await api.deleteActivity(deleteTarget.activity.id);
       } else if (deleteTarget.kind === 'meal') {
         await api.deleteMeal(deleteTarget.meal.id);
-      } else {
+      } else if (deleteTarget.kind === 'tripNote') {
         await api.deleteTripNote(deleteTarget.note.id);
+      } else {
+        await api.deleteStay(deleteTarget.stay.id);
       }
       setDeleteTarget(null);
       clearSelection();
@@ -179,8 +186,10 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
       setActivityModal({ mode: 'edit', activity: entry.item as ActivityDto });
     } else if (entry.kind === 'MEAL') {
       setMealModal({ mode: 'edit', meal: entry.item as MealDto });
-    } else {
+    } else if (entry.kind === 'NOTE') {
       setTripNoteModal({ mode: 'edit', note: entry.item as TripNoteDto });
+    } else {
+      setStayModal({ mode: 'edit', stay: entry.item as StayDto });
     }
   };
 
@@ -191,8 +200,10 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
       setDeleteTarget({ kind: 'activity', activity: entry.item as ActivityDto });
     } else if (entry.kind === 'MEAL') {
       setDeleteTarget({ kind: 'meal', meal: entry.item as MealDto });
-    } else {
+    } else if (entry.kind === 'NOTE') {
       setDeleteTarget({ kind: 'tripNote', note: entry.item as TripNoteDto });
+    } else {
+      setDeleteTarget({ kind: 'stay', stay: entry.item as StayDto });
     }
   };
 
@@ -202,6 +213,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
     else if (type === 'ACTIVITY') setActivityModal({ mode: 'create' });
     else if (type === 'MEAL') setMealModal({ mode: 'create' });
     else if (type === 'NOTE') setTripNoteModal({ mode: 'create' });
+    else if (type === 'STAY') setStayModal({ mode: 'create' });
     else setPlaceModal({ mode: 'create' });
   };
 
@@ -236,7 +248,10 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
     if (deleteTarget.kind === 'meal') {
       return { title: t('travel.meal.deleteTitle'), message: t('travel.meal.deleteMessage') };
     }
-    return { title: t('travel.note.deleteTitle'), message: t('travel.note.deleteMessage') };
+    if (deleteTarget.kind === 'tripNote') {
+      return { title: t('travel.note.deleteTitle'), message: t('travel.note.deleteMessage') };
+    }
+    return { title: t('travel.stay.deleteTitle'), message: t('travel.stay.deleteMessage') };
   })();
 
   return (
@@ -367,6 +382,18 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
           onClose={() => setMealModal(null)}
           onSaved={() => {
             setMealModal(null);
+            reload();
+          }}
+        />
+      )}
+      {stayModal && (
+        <StayModal
+          trip={trip}
+          stay={stayModal.mode === 'edit' ? stayModal.stay : undefined}
+          defaultDate={selectedDate}
+          onClose={() => setStayModal(null)}
+          onSaved={() => {
+            setStayModal(null);
             reload();
           }}
         />

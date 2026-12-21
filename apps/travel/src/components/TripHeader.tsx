@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Button, Tabs } from '@chpli2/ui';
+import { Button } from '@chpli2/ui';
 import type { TripDto } from '@chpli2/shared';
 import { formatDateKey } from '../utils/datetime';
 import type { TravelViewMode } from '../utils/schedule';
+import ViewModeTabs from './ViewModeTabs';
 import StatusBadge from './StatusBadge';
 
 interface TripHeaderProps {
@@ -35,7 +36,7 @@ export default function TripHeader({
         <Button
           variant="text"
           size="sm"
-          aria-label={t('trip.back')}
+          aria-label={t('travel.back')}
           onClick={onBack}
           className="travel-back"
         >
@@ -54,17 +55,7 @@ export default function TripHeader({
         </div>
       </div>
       <div className="travel-trip-header__actions">
-        <Tabs<TravelViewMode>
-          variant="pill"
-          size="sm"
-          items={[
-            { value: 'plan', label: t('travel.view.plan') },
-            { value: 'recall', label: t('travel.view.recall') },
-          ]}
-          value={viewMode}
-          onChange={onViewModeChange}
-          ariaLabel={t('travel.view.label')}
-        />
+        <ViewModeTabs mode={viewMode} onChange={onViewModeChange} />
         <Button size="sm" onClick={onEdit}>
           {t('travel.editTrip')}
         </Button>

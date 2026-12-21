@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import type {
   ActivityDto,
   MealDto,
+  StayDto,
   TransportDto,
   TripDto,
   TripNoteDto,
@@ -122,6 +123,34 @@ export function makeTransport(overrides: Partial<TransportDto> = {}): TransportD
   };
 }
 
+export function makeStay(overrides: Partial<StayDto> = {}): StayDto {
+  return {
+    id: 'stay1',
+    tripId: 't1',
+    name: 'Hotel Central',
+    locationPlaceId: 'loc1',
+    address: 'Berlin',
+    checkInDate: '2099-06-01',
+    checkOutDate: '2099-06-03',
+    roomType: 'Double room',
+    bookingPlatform: 'Booking',
+    confirmationCode: 'ABC123',
+    bookingUrl: null,
+    priceMinor: 32000,
+    priceCurrency: 'EUR',
+    cancellationPolicy: 'Free cancellation',
+    actualCheckInDate: null,
+    actualCheckOutDate: null,
+    rating: null,
+    notes: 'Late check-in',
+    actualNotes: null,
+    sortOrder: 0,
+    createdAt: created,
+    updatedAt: created,
+    ...overrides,
+  };
+}
+
 export function makeActivity(overrides: Partial<ActivityDto> = {}): ActivityDto {
   return {
     id: 'act1',
@@ -215,6 +244,7 @@ export function makeTrip(overrides: Partial<TripDto> = {}): TripDto {
     activities: [makeActivity()],
     meals: [makeMeal()],
     notes: [makeTripNote()],
+    stays: [makeStay()],
     ...overrides,
   };
 }

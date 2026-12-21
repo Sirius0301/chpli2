@@ -26,6 +26,7 @@ import {
   type CalendarSyncStateDto,
   type MealDto,
   type RouteEndpointDto,
+  type StayDto,
   type RouteEndpointRef,
   type TransportDto,
   type TransportMode,
@@ -42,6 +43,7 @@ import {
   MealDtoSchema,
   TripNoteDtoSchema,
 } from './travel-itinerary.dto';
+import { StayDtoSchema } from './travel-stay.dto';
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const CURRENCY = /^[A-Z]{3}$/;
@@ -492,4 +494,5 @@ export class TripDtoSchema extends TripSummaryDtoSchema implements TripDto {
   @ApiProperty({ type: [ActivityDtoSchema] }) activities!: ActivityDto[];
   @ApiProperty({ type: [MealDtoSchema] }) meals!: MealDto[];
   @ApiProperty({ type: [TripNoteDtoSchema] }) notes!: TripNoteDto[];
+  @ApiProperty({ type: [StayDtoSchema] }) stays!: StayDto[];
 }

@@ -9,7 +9,7 @@ interface ItemTypePickerModalProps {
   onSelect: (type: PickerItemType) => void;
 }
 
-const OPTIONS: PickerItemType[] = ['TRANSPORT', 'ACTIVITY', 'MEAL', 'NOTE', 'PLACE'];
+const OPTIONS: PickerItemType[] = ['TRANSPORT', 'STAY', 'ACTIVITY', 'MEAL', 'NOTE', 'PLACE'];
 
 /** B-style item type menu; only currently implemented types are shown. */
 export default function ItemTypePickerModal({ onClose, onSelect }: ItemTypePickerModalProps) {

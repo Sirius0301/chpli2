@@ -38,7 +38,7 @@ CHPLI 不仅存储信息，也帮助用户理解经历、做出有意识的选�
 
 ## 当前状态
 
-- **Travel I0/I1（2026-12-21）**：旧 Travel 表和 API 已移除；新 `Trip`、`TripDay`、`TripPlace`、`Transport`、`Activity`、`Meal`、`TripNote` 落地；B 首页、路线编辑、日程时间轴、计划/回忆切换与类型编辑器上线；日历同步按 Transport 的计划时间与端点时区投影；测试数据脚本已切换到新模型。I2（Stay 与展示页）尚未开始。详见 [ROADMAP.md](ROADMAP.md) 与 [Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)。
+- **Travel I0/I1/I2（2026-12-21）**：旧 Travel 表和 API 已移除；新 `Trip`、`TripDay`、`TripPlace`、`Transport`、`Activity`、`Meal`、`TripNote`、`Stay` 落地；B 首页、只读展示页、路线编辑、日程时间轴、计划/回忆切换、类型编辑器与住宿卡片上线；日历同步按 Transport 的计划时间与端点时区投影；测试数据脚本已切换到新模型。I3（照片）尚未开始。详见 [ROADMAP.md](ROADMAP.md) 与 [Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)。
 - Calendar（Memo）、Notes、Bookmarks、Growth、LifeFolder 等模块的已交付切片见 [ROADMAP.md](ROADMAP.md)；冻结与解冻范围见 [AGENTS.md](AGENTS.md)。
 
 本地运行（数据库使用 Docker，首次自动初始化）：
@@ -62,7 +62,7 @@ pnpm build && pnpm typecheck
 
 ## 当前迭代范围（2026-12-19 更新）
 
-Memo（Calendar）、Notes、Travel 可按各自计划推进；Host、Bookmarks、Growth、LifeFolder 冻结，解冻需明确指令。Travel 于 2026-12-19 按用户指令解冻，UI 采用 Option B；I0 与 I1 已于 2026-12-21 交付，后续按 Travel-Iteration-Plan 推进。
+Memo（Calendar）、Notes、Travel 可按各自计划推进；Host、Bookmarks、Growth、LifeFolder 冻结，解冻需明确指令。Travel 于 2026-12-19 按用户指令解冻，UI 采用 Option B；I0、I1 与 I2 已于 2026-12-21 交付，后续按 Travel-Iteration-Plan 推进。
 
 ## 迭代约定
 

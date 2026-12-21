@@ -92,7 +92,7 @@ export class TravelTripsService {
       });
     });
 
-    return this.mapper.toTripDto(trip, trip.days, trip.places, trip.transports, [], [], []);
+    return this.mapper.toTripDto(trip, trip.days, trip.places, trip.transports, [], [], [], []);
   }
 
   async get(userId: string, id: string): Promise<TripDto> {
@@ -105,6 +105,7 @@ export class TravelTripsService {
         activities: { orderBy: [{ date: 'asc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }] },
         meals: { orderBy: [{ date: 'asc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }] },
         notes: { orderBy: [{ date: 'asc' }, { createdAt: 'asc' }] },
+        stays: { orderBy: [{ checkInDate: 'asc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }] },
       },
     });
     if (!trip) {
@@ -118,6 +119,7 @@ export class TravelTripsService {
       trip.activities,
       trip.meals,
       trip.notes,
+      trip.stays,
     );
   }
 
@@ -193,12 +195,27 @@ export class TravelTripsService {
         { actualDate: { gt: end } },
       ],
     };
-    const [activities, meals, notes] = await Promise.all([
+    const [activities, meals, notes, stays] = await Promise.all([
       this.prisma.activity.count({ where: { tripId, ...outsideWithActual } }),
       this.prisma.meal.count({ where: { tripId, ...outsideWithActual } }),
       this.prisma.tripNote.count({ where: { tripId, ...outside } }),
+      this.prisma.stay.count({
+        where: {
+          tripId,
+          OR: [
+            { checkInDate: { lt: start } },
+            { checkInDate: { gt: end } },
+            { checkOutDate: { lt: start } },
+            { checkOutDate: { gt: end } },
+            { actualCheckInDate: { lt: start } },
+            { actualCheckInDate: { gt: end } },
+            { actualCheckOutDate: { lt: start } },
+            { actualCheckOutDate: { gt: end } },
+          ],
+        },
+      }),
     ]);
-    if (activities + meals + notes > 0) {
+    if (activities + meals + notes + stays > 0) {
       throw new DomainException(
         ERROR_CODES.VALIDATION_ERROR,
         'trip date range would exclude existing itinerary entries',

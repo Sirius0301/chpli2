@@ -1,6 +1,7 @@
 import type {
   ActivityDto,
   MealDto,
+  StayDto,
   TransportDto,
   TripDto,
   TripItemType,
@@ -10,7 +11,7 @@ import { wallClockOf } from '@chpli2/shared';
 import { dateKeyInTimeZone } from './datetime';
 
 export type TravelViewMode = 'plan' | 'recall';
-export type ScheduleItem = TransportDto | ActivityDto | MealDto | TripNoteDto;
+export type ScheduleItem = TransportDto | ActivityDto | MealDto | TripNoteDto | StayDto;
 
 export interface ScheduleEntry {
   key: string;
@@ -38,6 +39,29 @@ const MEAL_TYPE_MINUTES: Record<string, number> = {
   DINNER: 19 * 60,
   OTHER: 23 * 60,
 };
+
+export interface StayRange {
+  start: string;
+  end: string;
+  fallback: boolean;
+}
+
+/** Effective stay dates for the current Plan/Recall mode. */
+export function effectiveStayRange(stay: StayDto, mode: TravelViewMode): StayRange {
+  const start = mode === 'recall' ? stay.actualCheckInDate ?? stay.checkInDate : stay.checkInDate;
+  const end = mode === 'recall' ? stay.actualCheckOutDate ?? stay.checkOutDate : stay.checkOutDate;
+  return {
+    start,
+    end,
+    fallback: mode === 'recall' && (!stay.actualCheckInDate || !stay.actualCheckOutDate),
+  };
+}
+
+/** Whether a stay covers the given effective day in the selected view mode. */
+export function isStayActiveOn(stay: StayDto, date: string, mode: TravelViewMode): boolean {
+  const { start, end } = effectiveStayRange(stay, mode);
+  return date >= start && date < end;
+}
 
 function transportDate(
   transport: TransportDto,
@@ -154,6 +178,23 @@ export function buildScheduleEntries(
       effectiveDate,
       fallback: mode === 'recall' && !actualDate,
       sortValue: mealSortValue(meal),
+    });
+  }
+  for (const stay of trip.stays) {
+    const actualDate = stay.actualCheckInDate;
+    const effectiveDate =
+      mode === 'recall' ? actualDate ?? stay.checkInDate : stay.checkInDate;
+    entries.push({
+      key: `STAY:${stay.id}`,
+      kind: 'STAY',
+      id: stay.id,
+      item: stay,
+      plannedDate: stay.checkInDate,
+      actualDate,
+      effectiveDate,
+      fallback:
+        mode === 'recall' && (!stay.actualCheckInDate || !stay.actualCheckOutDate),
+      sortValue: 14 * 60 * 1000 + stay.sortOrder,
     });
   }
   for (const note of trip.notes) {
