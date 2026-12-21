@@ -105,6 +105,7 @@ test('map switches layers and keeps nodes and routes aligned to TripPlace', asyn
   await expect(page.getByText(`CityOne-${stamp}`).first()).toBeVisible();
   await expect(page.getByText(`CityTwo-${stamp}`).first()).toBeVisible();
   await expect(page.getByText(`CityOne-${stamp} → CityTwo-${stamp}`)).toBeVisible();
+  await expect(page.getByTestId('travel-map-basemap')).toBeVisible();
 
   await page.getByRole('tab', { name: 'Countries', exact: true }).click();
   await expect(page.getByText(`MapLand-${stamp}`).first()).toBeVisible();

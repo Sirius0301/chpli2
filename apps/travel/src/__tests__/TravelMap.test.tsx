@@ -14,6 +14,7 @@ describe('TravelMap', () => {
     expect(screen.getAllByText('Berlin').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Munich').length).toBeGreaterThan(0);
     expect(screen.getByText('Berlin → Munich')).toBeTruthy();
+    expect(screen.getByTestId('travel-map-basemap')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('tab', { name: '国家' }));
     expect(screen.getAllByText('Germany').length).toBeGreaterThan(0);

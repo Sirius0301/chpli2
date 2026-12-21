@@ -21,7 +21,7 @@ CHPLI 不仅存储信息，也帮助用户理解经历、做出有意识的选�
 | 模块 | 核心方向 |
 | --- | --- |
 | Calendar（日历备忘录） | Memo 备忘（纯日期、优先级、重复规则、按实例完成）、月/周/日视图；旧 Event 日程能力随 Memo 化逐步退役 |
-| Travel | 行程工作台：TripPlace 树、同级交通、计划/实际时间、日程/住宿/照片/费用、导入导出、示意地图与日历投影；Option B UI（I0–I6 已交付） |
+| Travel | 行程工作台：TripPlace 树、同级交通、计划/实际时间、日程/住宿/照片/费用、导入导出、离线地图与日历投影；Option B UI（I0–I6 + I7 P1 已交付） |
 | Bookmarks | 分类书签、点击统计、卡片与列表、不活跃降级 |
 | Notes | Markdown、附件、双链、反链、搜索与版本历史 |
 | Growth & Career | 成长路径、职业规划、里程碑、实践证据与回顾 |
@@ -38,7 +38,7 @@ CHPLI 不仅存储信息，也帮助用户理解经历、做出有意识的选�
 
 ## 当前状态
 
-- **Travel I0–I6（2026-12-21）**：旧 Travel 表和 API 已移除；新 `Trip`、`TripDay`、`TripPlace`、`Transport`、`Activity`、`Meal`、`TripNote`、`Stay`、`Photo`、`ImportBatch`、`Expense` 落地；B 首页、只读展示页、路线编辑、日程时间轴、计划/回忆切换、类型编辑器、住宿卡片、照片上传队列/相册、首页最近回忆轮播、导入导出、示意地图与笔记费用上线；日历同步按 Transport 的计划时间与端点时区投影；测试数据脚本已切换到新模型。I7 P1/P2 待另立任务。详见 [ROADMAP.md](ROADMAP.md) 与 [Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)。
+- **Travel I0–I6 + I7 P1 离线地图（2026-12-21）**：旧 Travel 表和 API 已移除；新 `Trip`、`TripDay`、`TripPlace`、`Transport`、`Activity`、`Meal`、`TripNote`、`Stay`、`Photo`、`ImportBatch`、`Expense` 落地；B 首页、只读展示页、路线编辑、日程时间轴、计划/回忆切换、类型编辑器、住宿卡片、照片上传队列/相册、首页最近回忆轮播、导入导出、离线地图与笔记费用上线；日历同步按 Transport 的计划时间与端点时区投影；测试数据脚本已切换到新模型。I7 P1 离线地图切片已上线；其余 P1/P2 待另立任务。详见 [ROADMAP.md](ROADMAP.md) 与 [Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)。
 - Calendar（Memo）、Notes、Bookmarks、Growth、LifeFolder 等模块的已交付切片见 [ROADMAP.md](ROADMAP.md)；冻结与解冻范围见 [AGENTS.md](AGENTS.md)。
 
 本地运行（数据库使用 Docker，首次自动初始化）：
@@ -62,7 +62,7 @@ pnpm build && pnpm typecheck
 
 ## 当前迭代范围（2026-12-19 更新）
 
-Memo（Calendar）、Notes、Travel 可按各自计划推进；Host、Bookmarks、Growth、LifeFolder 冻结，解冻需明确指令。Travel 于 2026-12-19 按用户指令解冻，UI 采用 Option B；I0–I6 已于 2026-12-21 交付，后续按 Travel-Iteration-Plan 推进。
+Memo（Calendar）、Notes、Travel 可按各自计划推进；Host、Bookmarks、Growth、LifeFolder 冻结，解冻需明确指令。Travel 于 2026-12-19 按用户指令解冻，UI 采用 Option B；I0–I6 与 I7 P1 离线地图已于 2026-12-21 交付，后续按 Travel-Iteration-Plan 推进。
 
 ## 迭代约定
 

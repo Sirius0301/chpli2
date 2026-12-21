@@ -24,12 +24,20 @@ export interface MapRoute {
   toName: string;
 }
 
+export interface MapBounds {
+  minLat: number;
+  maxLat: number;
+  minLng: number;
+  maxLng: number;
+}
+
 export interface MapGraph {
   layer: TravelMapLayer;
   nodes: MapNode[];
   routes: MapRoute[];
   cities: TripPlaceDto[];
   selectedCityId: string | null;
+  bounds: MapBounds | null;
 }
 
 const VIEW_WIDTH = 1000;
@@ -50,43 +58,70 @@ function fallbackPositions(count: number): Array<{ x: number; y: number }> {
   });
 }
 
-function positionNodes(nodes: Omit<MapNode, 'x' | 'y' | 'index'>[]): MapNode[] {
-  const located = nodes.filter(
-    (node) => node.latitude !== null && node.longitude !== null,
-  );
-  const latitudes = located.map((node) => node.latitude as number);
-  const longitudes = located.map((node) => node.longitude as number);
-  const minLat = Math.min(...latitudes);
-  const maxLat = Math.max(...latitudes);
-  const minLng = Math.min(...longitudes);
-  const maxLng = Math.max(...longitudes);
-  const canProject =
-    nodes.length > 1 &&
-    located.length === nodes.length &&
-    maxLat !== minLat &&
-    maxLng !== minLng;
-
-  if (!canProject) {
-    const fallback = fallbackPositions(nodes.length);
-    return nodes.map((node, index) => ({
-      ...node,
-      x: fallback[index]!.x,
-      y: fallback[index]!.y,
-      index,
-    }));
-  }
-  return nodes.map((node, index) => ({
-    ...node,
+export function projectMapPoint(
+  latitude: number,
+  longitude: number,
+  bounds: MapBounds,
+): { x: number; y: number } {
+  return {
     x:
       PADDING_X +
-      ((node.longitude as number - minLng) / (maxLng - minLng)) *
+      ((longitude - bounds.minLng) / (bounds.maxLng - bounds.minLng)) *
         (VIEW_WIDTH - PADDING_X * 2),
     y:
       PADDING_Y +
-      ((maxLat - (node.latitude as number)) / (maxLat - minLat)) *
+      ((bounds.maxLat - latitude) / (bounds.maxLat - bounds.minLat)) *
         (VIEW_HEIGHT - PADDING_Y * 2),
-    index,
-  }));
+  };
+}
+
+function positionNodes(
+  nodes: Omit<MapNode, 'x' | 'y' | 'index'>[],
+): { nodes: MapNode[]; bounds: MapBounds | null } {
+  const located = nodes.filter(
+    (node) => node.latitude !== null && node.longitude !== null,
+  );
+  if (nodes.length === 0 || located.length !== nodes.length) {
+    const fallback = fallbackPositions(nodes.length);
+    return {
+      nodes: nodes.map((node, index) => ({
+        ...node,
+        x: fallback[index]!.x,
+        y: fallback[index]!.y,
+        index,
+      })),
+      bounds: null,
+    };
+  }
+  const latitudes = located.map((node) => node.latitude as number);
+  const longitudes = located.map((node) => node.longitude as number);
+  let minLat = Math.min(...latitudes);
+  let maxLat = Math.max(...latitudes);
+  let minLng = Math.min(...longitudes);
+  let maxLng = Math.max(...longitudes);
+  if (nodes.length === 1) {
+    minLat -= 1.5;
+    maxLat += 1.5;
+    minLng -= 1.5;
+    maxLng += 1.5;
+  } else {
+    if (maxLat === minLat) {
+      minLat -= 0.5;
+      maxLat += 0.5;
+    }
+    if (maxLng === minLng) {
+      minLng -= 0.5;
+      maxLng += 0.5;
+    }
+  }
+  const bounds = { minLat, maxLat, minLng, maxLng };
+  return {
+    nodes: nodes.map((node, index) => {
+      const point = projectMapPoint(node.latitude as number, node.longitude as number, bounds);
+      return { ...node, x: point.x, y: point.y, index };
+    }),
+    bounds,
+  };
 }
 
 function nodesFor(trip: TripDto, layer: TravelMapLayer): TripPlaceDto[] {
@@ -150,23 +185,29 @@ export function buildMapGraph(
     const places = selectedId
       ? trip.places.filter((place) => place.level === 'LOCATION' && place.parentId === selectedId)
       : [];
-    const nodes = positionNodes(places.map((place) => baseNode(place, trip)));
+    const positioned = positionNodes(places.map((place) => baseNode(place, trip)));
     return {
       layer,
-      nodes,
-      routes: routesFor(trip, 'LOCATION', new Set(nodes.map((node) => node.id))),
+      nodes: positioned.nodes,
+      routes: routesFor(
+        trip,
+        'LOCATION',
+        new Set(positioned.nodes.map((node) => node.id)),
+      ),
       cities: cityOptions,
       selectedCityId: selectedId,
+      bounds: positioned.bounds,
     };
   }
   const places = nodesFor(trip, layer);
-  const nodes = positionNodes(places.map((place) => baseNode(place, trip)));
+  const positioned = positionNodes(places.map((place) => baseNode(place, trip)));
   return {
     layer,
-    nodes,
-    routes: routesFor(trip, layer, new Set(nodes.map((node) => node.id))),
+    nodes: positioned.nodes,
+    routes: routesFor(trip, layer, new Set(positioned.nodes.map((node) => node.id))),
     cities: [],
     selectedCityId: null,
+    bounds: positioned.bounds,
   };
 }
 
