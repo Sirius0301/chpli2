@@ -27,6 +27,7 @@ import {
 } from '@nestjs/swagger';
 import type {
   ActivityDto,
+  ExpenseDto,
   ImportBatchDto,
   MealDto,
   PhotoDto,
@@ -45,6 +46,7 @@ import { TravelMealsService } from './travel-meals.service';
 import { TravelNotesService } from './travel-notes.service';
 import { TravelStaysService } from './travel-stays.service';
 import { TravelPhotosService } from './travel-photos.service';
+import { TravelExpensesService } from './travel-expenses.service';
 import { TravelImportsService } from './travel-imports.service';
 import { TravelExportsService } from './travel-exports.service';
 import { TravelPlacesService } from './travel-places.service';
@@ -86,6 +88,11 @@ import {
   UploadPhotoBody,
 } from './travel-photo.dto';
 import { ImportBatchDtoSchema } from './travel-transfer.dto';
+import {
+  CreateExpenseBody,
+  ExpenseDtoSchema,
+  UpdateExpenseBody,
+} from './travel-expense.dto';
 
 @ApiTags('travel')
 @Controller('travel')
@@ -99,6 +106,7 @@ export class TravelController {
     @Inject(TravelNotesService) private readonly notes: TravelNotesService,
     @Inject(TravelStaysService) private readonly stays: TravelStaysService,
     @Inject(TravelPhotosService) private readonly photos: TravelPhotosService,
+    @Inject(TravelExpensesService) private readonly expenses: TravelExpensesService,
     @Inject(TravelImportsService) private readonly imports: TravelImportsService,
     @Inject(TravelExportsService) private readonly exports: TravelExportsService,
   ) {}
@@ -279,6 +287,38 @@ export class TravelController {
     await this.notes.delete(user.userId, id);
   }
 
+  // ----------------------------------------------------------------- expenses
+
+  @Post('trips/:id/expenses')
+  @ApiOperation({ summary: 'Create a trip expense' })
+  @ApiCreatedResponse({ type: ExpenseDtoSchema })
+  createExpense(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+    @ValidatedBody(CreateExpenseBody) body: CreateExpenseBody,
+  ): Promise<ExpenseDto> {
+    return this.expenses.create(user.userId, tripId, body);
+  }
+
+  @Patch('expenses/:id')
+  @ApiOperation({ summary: 'Update a trip expense' })
+  @ApiOkResponse({ type: ExpenseDtoSchema })
+  updateExpense(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') id: string,
+    @ValidatedBody(UpdateExpenseBody) body: UpdateExpenseBody,
+  ): Promise<ExpenseDto> {
+    return this.expenses.update(user.userId, id, body);
+  }
+
+  @Delete('expenses/:id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete a trip expense' })
+  @ApiNoContentResponse({ description: 'Expense deleted' })
+  async deleteExpense(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
+    await this.expenses.delete(user.userId, id);
+  }
+
   // ------------------------------------------------------------ imports/exports
 
   @Get('trips/:id/imports')
@@ -336,6 +376,7 @@ export class TravelController {
     @Query('includePhotos') includePhotos?: string,
     @Query('hideConfirmations') hideConfirmations?: string,
     @Query('hidePrices') hidePrices?: string,
+    @Query('includeExpenses') includeExpenses?: string,
   ): Promise<void> {
     const result = await this.exports.export(user.userId, tripId, {
       format: (format?.toUpperCase() ?? 'JSON') as
@@ -345,6 +386,7 @@ export class TravelController {
       includePhotos: includePhotos !== 'false',
       hideConfirmations: hideConfirmations === 'true',
       hidePrices: hidePrices === 'true',
+      includeExpenses: includeExpenses !== 'false',
     });
     res.setHeader('Content-Type', result.mimeType);
     res.setHeader(

@@ -134,6 +134,8 @@ describe('OpenAPI contract', () => {
       '/api/travel/photos/{id}',
       '/api/travel/photos/{id}/file',
       '/api/travel/photos/recent',
+      '/api/travel/trips/{id}/expenses',
+      '/api/travel/expenses/{id}',
       '/api/travel/trips/{id}/imports',
       '/api/travel/imports/{id}/confirm',
       '/api/travel/trips/{id}/export',
@@ -298,6 +300,18 @@ describe('OpenAPI contract', () => {
     expect(recentRes.status).toBe(200);
     validateAgainstSchema(recentRes.body, { type: 'array', items: schemas.RecentPhotoDto }, schemas, '$');
 
+    const expenseRes = await api(app)
+      .post(`/api/travel/trips/${tripRes.body.id}/expenses`)
+      .send({
+        title: 'Contract lunch',
+        category: 'FOOD',
+        amountMinor: 1200,
+        currency: 'EUR',
+        date: '2026-12-02',
+      });
+    expect(expenseRes.status).toBe(201);
+    validateAgainstSchema(expenseRes.body, schemas.ExpenseDto, schemas, '$');
+
     const importRes = await api(app)
       .post(`/api/travel/trips/${tripRes.body.id}/imports`)
       .attach('file', Buffer.from('Day 1: Contract note\nMuseum visit'), 'contract.md');
@@ -342,6 +356,12 @@ describe('OpenAPI contract', () => {
     validateAgainstSchema(
       tripGet.body.photos,
       { type: 'array', items: schemas.PhotoDto },
+      schemas,
+      '$',
+    );
+    validateAgainstSchema(
+      tripGet.body.expenses,
+      { type: 'array', items: schemas.ExpenseDto },
       schemas,
       '$',
     );

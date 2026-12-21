@@ -31,6 +31,10 @@ export default function TripFormModal({ mode, trip, onClose, onSaved }: TripForm
   const [endDate, setEndDate] = useState(trip?.endDate ?? addDaysToDateKey(today, 4));
   const [status, setStatus] = useState<TripStatus>(trip?.status ?? 'PLANNED');
   const [travelers, setTravelers] = useState(trip?.travelers.join(', ') ?? '');
+  const [budget, setBudget] = useState(
+    trip?.budgetMinor != null ? (trip.budgetMinor / 100).toFixed(2) : '',
+  );
+  const [budgetCurrency, setBudgetCurrency] = useState(trip?.budgetCurrency ?? 'CNY');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,6 +60,8 @@ export default function TripFormModal({ mode, trip, onClose, onSaved }: TripForm
       endDate,
       status,
       travelers: parsedTravelers,
+      budgetMinor: budget.trim() ? Math.round(Number(budget) * 100) : null,
+      budgetCurrency: budget.trim() ? budgetCurrency.trim().toUpperCase() : null,
     };
     try {
       const saved =
@@ -122,6 +128,24 @@ export default function TripFormModal({ mode, trip, onClose, onSaved }: TripForm
               value={endDate}
               onChange={(event) => setEndDate(event.target.value)}
               required
+            />
+          </Field>
+        </div>
+        <div className="travel-form-grid">
+          <Field label={t('travel.tripForm.budget')}>
+            <Input
+              type="number"
+              min={0}
+              step="0.01"
+              value={budget}
+              onChange={(event) => setBudget(event.target.value)}
+            />
+          </Field>
+          <Field label={t('travel.tripForm.currency')}>
+            <Input
+              value={budgetCurrency}
+              onChange={(event) => setBudgetCurrency(event.target.value.toUpperCase())}
+              maxLength={3}
             />
           </Field>
         </div>

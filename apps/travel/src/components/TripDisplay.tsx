@@ -11,10 +11,11 @@ import DisplaySchedule from './DisplaySchedule';
 import DisplayPhotos from './DisplayPhotos';
 import DisplayStayTransport from './DisplayStayTransport';
 import TravelMap from './TravelMap';
+import DisplayNotesExpenses from './DisplayNotesExpenses';
 import TripTransfer from './TripTransfer';
 import TripDisplayHeader from './TripDisplayHeader';
 
-type DisplayTab = 'overview' | 'schedule' | 'map' | 'photos' | 'stays' | 'transfer';
+type DisplayTab = 'overview' | 'schedule' | 'map' | 'photos' | 'stays' | 'notesExpenses' | 'transfer';
 
 interface TripDisplayProps {
   tripId: string;
@@ -102,6 +103,7 @@ export default function TripDisplay({ tripId, onBack, onEdit }: TripDisplayProps
           { value: 'map', label: t('travel.map.tab') },
           { value: 'stays', label: t('travel.display.staysTransports') },
           { value: 'photos', label: t('travel.photo.tab') },
+          { value: 'notesExpenses', label: t('travel.notesExpenses.tab') },
           { value: 'transfer', label: t('travel.transfer.tab') },
         ]}
         value={tab}
@@ -132,6 +134,7 @@ export default function TripDisplay({ tripId, onBack, onEdit }: TripDisplayProps
       )}
       {tab === 'map' && <TravelMap trip={trip} />}
       {tab === 'photos' && <DisplayPhotos trip={trip} />}
+      {tab === 'notesExpenses' && <DisplayNotesExpenses trip={trip} />}
       {tab === 'stays' && <DisplayStayTransport trip={trip} mode={mode} />}
       {tab === 'transfer' && (
         <TripTransfer trip={trip} onChanged={() => setReloadKey((value) => value + 1)} />

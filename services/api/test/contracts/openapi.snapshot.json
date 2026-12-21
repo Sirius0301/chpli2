@@ -399,6 +399,63 @@
         ]
       }
     },
+    "/api/travel/trips/{id}/expenses": {
+      "post": {
+        "operationId": "TravelController_createExpense",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a trip expense",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/expenses/{id}": {
+      "patch": {
+        "operationId": "TravelController_updateExpense",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update a trip expense",
+        "tags": [
+          "travel"
+        ]
+      },
+      "delete": {
+        "operationId": "TravelController_deleteExpense",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Expense deleted"
+          }
+        },
+        "summary": "Delete a trip expense",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
     "/api/travel/trips/{id}/imports": {
       "get": {
         "operationId": "TravelController_listImports",
@@ -3497,6 +3554,62 @@
           "updatedAt"
         ]
       },
+      "ExpenseDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tripId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "FOOD",
+              "LODGING",
+              "TRANSPORT",
+              "ACTIVITY",
+              "SHOPPING",
+              "OTHER"
+            ]
+          },
+          "amountMinor": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tripId",
+          "title",
+          "category",
+          "amountMinor",
+          "currency",
+          "date",
+          "notes",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "TripDtoSchema": {
         "type": "object",
         "properties": {
@@ -3599,6 +3712,12 @@
             "items": {
               "$ref": "#/components/schemas/PhotoDtoSchema"
             }
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseDtoSchema"
+            }
           }
         },
         "required": [
@@ -3623,7 +3742,8 @@
           "meals",
           "notes",
           "stays",
-          "photos"
+          "photos",
+          "expenses"
         ]
       },
       "ImportPreviewCountsSchema": {
@@ -3649,6 +3769,9 @@
           },
           "photos": {
             "type": "integer"
+          },
+          "expenses": {
+            "type": "integer"
           }
         },
         "required": [
@@ -3658,7 +3781,8 @@
           "meals",
           "notes",
           "stays",
-          "photos"
+          "photos",
+          "expenses"
         ]
       },
       "ImportPreviewItemSchema": {

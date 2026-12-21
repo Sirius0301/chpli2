@@ -12,6 +12,7 @@ import { TravelActivitiesService } from './travel-activities.service';
 import { TravelMealsService } from './travel-meals.service';
 import { TravelNotesService } from './travel-notes.service';
 import { TravelPhotosService } from './travel-photos.service';
+import { TravelExpensesService } from './travel-expenses.service';
 import { TravelPlacesService } from './travel-places.service';
 import { TravelStaysService } from './travel-stays.service';
 import { TravelTransportsService } from './travel-transports.service';
@@ -76,6 +77,7 @@ export class TravelImportsService {
     @Inject(TravelNotesService) private readonly notes: TravelNotesService,
     @Inject(TravelStaysService) private readonly stays: TravelStaysService,
     @Inject(TravelPhotosService) private readonly photos: TravelPhotosService,
+    @Inject(TravelExpensesService) private readonly expenses: TravelExpensesService,
   ) {}
 
   async list(userId: string, tripId: string): Promise<ImportBatchDto[]> {
@@ -339,6 +341,17 @@ export class TravelImportsService {
         notes: stay.notes,
         actualNotes: stay.actualNotes,
         sortOrder: stay.sortOrder,
+      });
+      count += 1;
+    }
+    for (const expense of backup.expenses) {
+      await this.expenses.create(userId, trip.id, {
+        title: expense.title,
+        category: expense.category,
+        amountMinor: expense.amountMinor,
+        currency: expense.currency,
+        date: expense.date,
+        notes: expense.notes,
       });
       count += 1;
     }

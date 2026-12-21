@@ -346,6 +346,9 @@ const addMeal = async (tripId, body) => api('POST', `${travel}/trips/${tripId}/m
 const addTripNote = async (tripId, body) =>
   api('POST', `${travel}/trips/${tripId}/notes`, body);
 const addStay = async (tripId, body) => api('POST', `${travel}/trips/${tripId}/stays`, body);
+const addExpense = async (tripId, body) => api('POST', `${travel}/trips/${tripId}/expenses`, body);
+const setBudget = async (tripId, budgetMinor, budgetCurrency) =>
+  api('PATCH', `${travel}/trips/${tripId}`, { budgetMinor, budgetCurrency });
 const addPhoto = async (tripId, id, filename, metadata) => {
   await api(
     'POST',
@@ -490,6 +493,15 @@ await addStay(europe.id, {
   cancellationPolicy: '入住前 72 小时可免费取消',
 });
 
+await setBudget(europe.id, 3000000, 'EUR');
+for (const expense of [
+  { title: 'Jodlerfest 晚餐', category: 'FOOD', amountMinor: 12000, currency: 'EUR', date: '2026-12-28' },
+  { title: 'Hotel Central Berlin', category: 'LODGING', amountMinor: 42000, currency: 'EUR', date: '2026-12-27' },
+  { title: 'Berlin → Munich 火车', category: 'TRANSPORT', amountMinor: 9900, currency: 'EUR', date: '2026-12-30' },
+]) {
+  await addExpense(europe.id, expense);
+}
+
 const kyushu = await createSampleTrip(
   '2025 福冈 · 温泉美食',
   '2025-05-26',
@@ -612,6 +624,22 @@ await addPhoto(kyushu.id, '71000000-0000-4000-8000-000000000013', 'fukuoka.png',
   locationPlaceId: fukuoka.id,
 });
 
+await setBudget(kyushu.id, 1500000, 'JPY');
+for (const expense of [
+  { title: '博多晚餐', category: 'FOOD', amountMinor: 56000, currency: 'JPY', date: '2025-05-26' },
+  { title: 'Hotel New Otani Hakata', category: 'LODGING', amountMinor: 90000, currency: 'JPY', date: '2025-05-26' },
+  { title: '由布院温泉旅馆', category: 'LODGING', amountMinor: 240000, currency: 'JPY', date: '2025-05-27' },
+  { title: '由布院午餐', category: 'FOOD', amountMinor: 26000, currency: 'JPY', date: '2025-05-27' },
+  { title: 'JR 交通', category: 'TRANSPORT', amountMinor: 94000, currency: 'JPY', date: '2025-05-27' },
+  { title: '天神ホルモン', category: 'FOOD', amountMinor: 68000, currency: 'JPY', date: '2025-05-28' },
+  { title: 'Hotel Okura Fukuoka', category: 'LODGING', amountMinor: 90000, currency: 'JPY', date: '2025-05-28' },
+  { title: '博多拉面', category: 'FOOD', amountMinor: 12000, currency: 'JPY', date: '2025-05-28' },
+  { title: 'Sushi Senpachi', category: 'FOOD', amountMinor: 128000, currency: 'JPY', date: '2025-05-29' },
+  { title: '小仓午餐', category: 'FOOD', amountMinor: 38000, currency: 'JPY', date: '2025-05-29' },
+]) {
+  await addExpense(kyushu.id, expense);
+}
+
 const jiangnan = await createSampleTrip(
   '2025 七夕 · 水韵江南',
   '2025-08-29',
@@ -709,10 +737,19 @@ await importReference(europe.id, 'references/2026欧洲之旅备忘录.pdf');
 await importReference(kyushu.id, 'references/202505:26-31 日本福冈.pdf');
 await importReference(jiangnan.id, 'references/2025-七夕.pdf');
 ok('导入批次 3 个：参考 PDF 已解析、预览并确认导入（重复上传按内容哈希幂等）');
+await setBudget(jiangnan.id, 600000, 'CNY');
+for (const expense of [
+  { title: '朱家角民宿', category: 'LODGING', amountMinor: 88000, currency: 'CNY', date: '2025-08-29' },
+  { title: '苏州面馆', category: 'FOOD', amountMinor: 12000, currency: 'CNY', date: '2025-08-30' },
+  { title: '上海 → 苏州 火车', category: 'TRANSPORT', amountMinor: 6000, currency: 'CNY', date: '2025-08-30' },
+]) {
+  await addExpense(jiangnan.id, expense);
+}
+
 ok('行程 3 个：2026 欧洲之旅（计划）、2025 福冈、2025 七夕（回忆）');
 ok('TripPlace 树：国家/城市/地点三级、坐标已写入，交通段按同级规则创建');
 ok('计划行程写入日历（未同步的市内段除外）；回忆行程不产生日历事件');
-ok('活动/餐饮/笔记/住宿/照片样本：计划与实际字段分存，回忆视图可在实际为空时沿用计划');
+ok('活动/餐饮/笔记/住宿/照片/费用样本：计划与实际字段分存，回忆视图可在实际为空时可沿用计划');
 
 // ---------- 3. Notes ----------
 console.log('\n■ 笔记');

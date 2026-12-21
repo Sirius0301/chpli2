@@ -99,7 +99,7 @@ export class TravelTripsService {
       });
     });
 
-    return this.mapper.toTripDto(trip, trip.days, trip.places, trip.transports, [], [], [], [], []);
+    return this.mapper.toTripDto(trip, trip.days, trip.places, trip.transports, [], [], [], [], [], []);
   }
 
   async get(userId: string, id: string): Promise<TripDto> {
@@ -114,6 +114,7 @@ export class TravelTripsService {
         notes: { orderBy: [{ date: 'asc' }, { createdAt: 'asc' }] },
         stays: { orderBy: [{ checkInDate: 'asc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }] },
         photos: { orderBy: [{ updatedAt: 'desc' }, { createdAt: 'desc' }] },
+        expenses: { orderBy: [{ date: 'asc' }, { createdAt: 'asc' }] },
       },
     });
     if (!trip) {
@@ -129,6 +130,7 @@ export class TravelTripsService {
       trip.notes,
       trip.stays,
       trip.photos,
+      trip.expenses,
     );
   }
 
@@ -221,11 +223,12 @@ export class TravelTripsService {
         { actualDate: { gt: end } },
       ],
     };
-    const [activities, meals, notes, stays, photos] = await Promise.all([
+    const [activities, meals, notes, stays, photos, expenses] = await Promise.all([
       this.prisma.activity.count({ where: { tripId, ...outsideWithActual } }),
       this.prisma.meal.count({ where: { tripId, ...outsideWithActual } }),
       this.prisma.tripNote.count({ where: { tripId, ...outside } }),
       this.prisma.photo.count({ where: { tripId, ...outside } }),
+      this.prisma.expense.count({ where: { tripId, ...outside } }),
       this.prisma.stay.count({
         where: {
           tripId,
@@ -242,7 +245,7 @@ export class TravelTripsService {
         },
       }),
     ]);
-    if (activities + meals + notes + stays + photos > 0) {
+    if (activities + meals + notes + stays + photos + expenses > 0) {
       throw new DomainException(
         ERROR_CODES.VALIDATION_ERROR,
         'trip date range would exclude existing itinerary entries',

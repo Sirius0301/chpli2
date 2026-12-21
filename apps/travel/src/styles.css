@@ -2188,3 +2188,315 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* I6: notes / expenses */
+
+.travel-notes-expenses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.travel-note-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.travel-note-card {
+  padding: 11px 12px;
+  border: 1px solid var(--chpli-border-secondary);
+  border-radius: var(--chpli-radius-lg);
+  background: var(--chpli-surface);
+}
+
+.travel-note-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.travel-note-card__head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.travel-note-card__head span {
+  color: var(--chpli-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.travel-note-card p {
+  margin: 6px 0 0;
+  color: var(--chpli-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.travel-note-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.travel-note-card__tags span {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--chpli-primary-bg);
+  color: var(--chpli-primary-active);
+  font-size: 10px;
+}
+
+.travel-note-card__meta {
+  margin: 10px 0 0;
+  color: var(--chpli-muted);
+  font-size: 11px;
+}
+
+.travel-expense-total {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.travel-expense-total > div:first-child span,
+.travel-expense-total__budget span {
+  display: block;
+  color: var(--chpli-muted);
+  font-size: 11px;
+}
+
+.travel-expense-total > div:first-child strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--chpli-text);
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+.travel-expense-total__budget {
+  text-align: right;
+}
+
+.travel-expense-total__budget strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--chpli-primary-active);
+  font-size: 11px;
+}
+
+.travel-expense-progress {
+  overflow: hidden;
+  height: 7px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--chpli-bg);
+}
+
+.travel-expense-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--chpli-primary);
+}
+
+.travel-expense-over {
+  margin: 5px 0 0;
+  color: var(--chpli-danger);
+  font-size: 11px;
+}
+
+.travel-expense-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.travel-expense-category > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--chpli-text-secondary);
+  font-size: 11px;
+}
+
+.travel-expense-category > div strong {
+  color: var(--chpli-text);
+  font-weight: 600;
+}
+
+.travel-expense-category__bar {
+  display: block;
+  overflow: hidden;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--chpli-bg);
+}
+
+.travel-expense-category__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--chpli-primary);
+}
+
+.travel-expense-category--FOOD .travel-expense-category__bar i {
+  background: var(--chpli-warning);
+}
+
+.travel-expense-category--LODGING .travel-expense-category__bar i {
+  background: var(--chpli-primary);
+}
+
+.travel-expense-category--TRANSPORT .travel-expense-category__bar i {
+  background: var(--chpli-success);
+}
+
+.travel-expense-category--ACTIVITY .travel-expense-category__bar i {
+  background: var(--chpli-tag-indigo-text);
+}
+
+.travel-expense-category--SHOPPING .travel-expense-category__bar i {
+  background: var(--chpli-tag-violet-text);
+}
+
+.travel-expense-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.travel-expense-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--chpli-border-secondary);
+}
+
+.travel-expense-list li:last-child {
+  border-bottom: 0;
+}
+
+.travel-expense-list strong,
+.travel-expense-list small {
+  display: block;
+  font-size: 12px;
+}
+
+.travel-expense-list strong {
+  color: var(--chpli-text);
+}
+
+.travel-expense-list small {
+  margin-top: 2px;
+  color: var(--chpli-muted);
+  font-size: 10px;
+}
+
+.travel-expense-list b {
+  color: var(--chpli-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.travel-expense-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.travel-expense-manager__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--chpli-muted);
+  font-size: 12px;
+}
+
+.travel-expense-manager__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.travel-expense-manager__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--chpli-border-secondary);
+  border-radius: var(--chpli-radius-md);
+  background: var(--chpli-surface);
+  color: var(--chpli-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.travel-expense-manager__item--active {
+  border-color: var(--chpli-primary-border);
+  background: var(--chpli-primary-bg);
+}
+
+.travel-expense-manager__item strong,
+.travel-expense-manager__item small {
+  display: block;
+  font-size: 12px;
+}
+
+.travel-expense-manager__item small {
+  margin-top: 2px;
+  color: var(--chpli-muted);
+  font-size: 10px;
+}
+
+.travel-expense-manager__form {
+  padding-top: 10px;
+  border-top: 1px solid var(--chpli-border-secondary);
+}
+
+.travel-expense-manager__form h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.travel-expense-manager__delete {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.travel-expense__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 980px) {
+  .travel-notes-expenses {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* I6: keep the long display tab strip inside the module on narrow screens. */
+.travel-display .travel-display-tabs {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}

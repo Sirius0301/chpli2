@@ -13,15 +13,14 @@ export default function HomeStats({ trips }: HomeStatsProps) {
     const sumDays = (items: TripSummaryDto[]) =>
       items.reduce((total, trip) => total + trip.dayCount, 0);
     const planned = trips.filter((trip) => trip.status === 'PLANNED');
-    const ongoing = trips.filter((trip) => trip.status === 'ONGOING');
     const ended = trips.filter((trip) => trip.status === 'ENDED');
     return {
       total: trips.length,
       planned: planned.length,
-      ongoing: ongoing.length,
       ended: ended.length,
       plannedDays: sumDays(planned),
       endedDays: sumDays(ended),
+      photos: trips.reduce((totalPhotos, trip) => totalPhotos + trip.photoCount, 0),
     };
   }, [trips]);
 
@@ -38,14 +37,14 @@ export default function HomeStats({ trips }: HomeStatsProps) {
         <small>{t('travel.stats.plannedHint', { days: stats.plannedDays })}</small>
       </article>
       <article className="travel-stat">
-        <span>{t('travel.stats.ongoing')}</span>
-        <strong>{stats.ongoing}</strong>
-        <small>{t('travel.stats.ongoingHint')}</small>
-      </article>
-      <article className="travel-stat">
         <span>{t('travel.stats.ended')}</span>
         <strong>{stats.ended}</strong>
         <small>{t('travel.stats.endedHint', { days: stats.endedDays })}</small>
+      </article>
+      <article className="travel-stat">
+        <span>{t('travel.stats.photos')}</span>
+        <strong>{stats.photos}</strong>
+        <small>{t('travel.stats.photosHint')}</small>
       </article>
     </div>
   );

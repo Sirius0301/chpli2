@@ -1,4 +1,5 @@
 import './i18n';
+import './styles.css';
 import { useEffect, useState } from 'react';
 import TravelHome from './components/TravelHome';
 import TripDisplay from './components/TripDisplay';

@@ -1,5 +1,6 @@
 import type {
   ActivityDto,
+  ExpenseDto,
   ImportPreviewDto,
   ImportPreviewItem,
   MealDto,
@@ -38,6 +39,7 @@ export interface JsonBackup {
   notes: TripNoteDto[];
   stays: StayDto[];
   photos: Array<BackupPhoto>;
+  expenses: ExpenseDto[];
 }
 
 export interface ParsedTextImport {
@@ -64,6 +66,7 @@ const EMPTY_COUNTS = {
   notes: 0,
   stays: 0,
   photos: 0,
+  expenses: 0,
 };
 
 function normalizeText(content: string): string {
@@ -233,6 +236,8 @@ export function parseJsonImport(buffer: Buffer, targetTrip: TripDto): ParsedJson
     notes: asArray<TripNoteDto>(raw.notes, 'notes'),
     stays: asArray<StayDto>(raw.stays, 'stays'),
     photos: asArray<BackupPhoto>(raw.photos, 'photos'),
+    expenses:
+      raw.expenses === undefined ? [] : asArray<ExpenseDto>(raw.expenses, 'expenses'),
   };
   if (
     backup.trip.startDate !== targetTrip.startDate ||
@@ -275,6 +280,11 @@ export function parseJsonImport(buffer: Buffer, targetTrip: TripDto): ParsedJson
       title: photo.caption ?? photo.fileName,
       date: photo.date,
     })),
+    ...backup.expenses.map((expense) => ({
+      type: 'EXPENSE' as const,
+      title: expense.title,
+      date: expense.date,
+    })),
   ];
   return {
     kind: 'JSON',
@@ -294,6 +304,7 @@ export function parseJsonImport(buffer: Buffer, targetTrip: TripDto): ParsedJson
         notes: backup.notes.length,
         stays: backup.stays.length,
         photos: backup.photos.length,
+        expenses: backup.expenses.length,
       },
       items: items.slice(0, 60),
       mapping: [
@@ -304,6 +315,7 @@ export function parseJsonImport(buffer: Buffer, targetTrip: TripDto): ParsedJson
         'json_notes',
         'json_stays',
         'json_photos',
+        'json_expenses',
       ],
       warnings: backup.photos.some((photo) => !photo.dataBase64) ? ['photos_without_data'] : [],
       sourceTextPreview: null,

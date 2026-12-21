@@ -24,6 +24,7 @@ import {
   TRIP_STATUSES,
   type ActivityDto,
   type CalendarSyncStateDto,
+  type ExpenseDto,
   type MealDto,
   type PhotoDto,
   type RouteEndpointDto,
@@ -46,6 +47,7 @@ import {
 } from './travel-itinerary.dto';
 import { StayDtoSchema } from './travel-stay.dto';
 import { PhotoDtoSchema } from './travel-photo.dto';
+import { ExpenseDtoSchema } from './travel-expense.dto';
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const CURRENCY = /^[A-Z]{3}$/;
@@ -499,4 +501,5 @@ export class TripDtoSchema extends TripSummaryDtoSchema implements TripDto {
   @ApiProperty({ type: [TripNoteDtoSchema] }) notes!: TripNoteDto[];
   @ApiProperty({ type: [StayDtoSchema] }) stays!: StayDto[];
   @ApiProperty({ type: [PhotoDtoSchema] }) photos!: PhotoDto[];
+  @ApiProperty({ type: [ExpenseDtoSchema] }) expenses!: ExpenseDto[];
 }

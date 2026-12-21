@@ -2,6 +2,7 @@ import type {
   ActivityDto,
   ApiErrorBody,
   CreateActivityDto,
+  CreateExpenseDto,
   CreateMealDto,
   CreateStayDto,
   CreateTransportDto,
@@ -9,6 +10,7 @@ import type {
   CreateTripNoteDto,
   CreateTripPlaceDto,
   ImportBatchDto,
+  ExpenseDto,
   MealDto,
   PhotoDto,
   RecentPhotoDto,
@@ -20,6 +22,7 @@ import type {
   TripSummaryDto,
   TravelExportFormat,
   UpdateActivityDto,
+  UpdateExpenseDto,
   UpdateMealDto,
   UpdatePhotoDto,
   UpdateStayDto,
@@ -184,6 +187,19 @@ export const api = {
   deleteStay: (id: string) =>
     request<void>(`/travel/stays/${id}`, { method: 'DELETE' }),
 
+  createExpense: (tripId: string, body: CreateExpenseDto) =>
+    request<ExpenseDto>(`/travel/trips/${tripId}/expenses`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateExpense: (id: string, body: UpdateExpenseDto) =>
+    request<ExpenseDto>(`/travel/expenses/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteExpense: (id: string) =>
+    request<void>(`/travel/expenses/${id}`, { method: 'DELETE' }),
+
   listImports: (tripId: string) =>
     request<ImportBatchDto[]>(`/travel/trips/${tripId}/imports`),
   createImport: async (tripId: string, file: File): Promise<ImportBatchDto> => {
@@ -210,6 +226,7 @@ export const api = {
       includePhotos: boolean;
       hideConfirmations: boolean;
       hidePrices: boolean;
+      includeExpenses: boolean;
     },
   ): Promise<{ blob: Blob; fileName: string }> => {
     const query = new URLSearchParams({
@@ -217,6 +234,7 @@ export const api = {
       includePhotos: String(options.includePhotos),
       hideConfirmations: String(options.hideConfirmations),
       hidePrices: String(options.hidePrices),
+      includeExpenses: String(options.includeExpenses),
     });
     let response: Response;
     try {

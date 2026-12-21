@@ -178,6 +178,16 @@ describe('Travel import/export (integration)', () => {
       })
       .expect(201);
     await api(app)
+      .post(`/api/travel/trips/${source.id}/expenses`)
+      .send({
+        title: 'Museum ticket',
+        category: 'ACTIVITY',
+        amountMinor: 4500,
+        currency: 'EUR',
+        date: '2026-12-02',
+      })
+      .expect(201);
+    await api(app)
       .post(`/api/travel/trips/${source.id}/photos`)
       .field('id', '40000000-0000-4000-8000-000000000001')
       .attach('file', PNG, 'memo.png')
@@ -196,11 +206,13 @@ describe('Travel import/export (integration)', () => {
       notes: unknown[];
       stays: Array<{ confirmationCode: string | null; priceMinor: number | null }>;
       photos: Array<{ dataBase64: string }>;
+      expenses: Array<{ title: string; amountMinor: number }>;
     };
     expect(backup.format).toBe('chpli2-travel-backup');
     expect(backup.places).toHaveLength(2);
     expect(backup.transports).toHaveLength(1);
     expect(backup.photos[0]?.dataBase64).toBeTruthy();
+    expect(backup.expenses).toHaveLength(1);
 
     const privateExport = await api(app).get(
       `/api/travel/trips/${source.id}/export?format=JSON&includePhotos=false&hideConfirmations=true&hidePrices=true`,
@@ -215,6 +227,7 @@ describe('Travel import/export (integration)', () => {
       priceMinor: null,
     });
     expect(privateBackup.photos).toHaveLength(0);
+    expect(privateBackup.expenses).toHaveLength(0);
 
     const itinerary = await api(app).get(
       `/api/travel/trips/${source.id}/export?format=ITINERARY`,
@@ -241,6 +254,7 @@ describe('Travel import/export (integration)', () => {
       notes: 1,
       stays: 1,
       photos: 1,
+      expenses: 1,
     });
     const confirmed = await api(app).post(
       `/api/travel/imports/${(imported.body as ImportBatchDto).id}/confirm`,
@@ -254,6 +268,7 @@ describe('Travel import/export (integration)', () => {
     expect(restored.notes).toHaveLength(1);
     expect(restored.stays).toHaveLength(1);
     expect(restored.photos).toHaveLength(1);
+    expect(restored.expenses).toHaveLength(1);
     expect(restored.transports[0]?.syncToCalendar).toBe(false);
     expect((restored.photos[0] as PhotoDto).caption).toBeNull();
   });

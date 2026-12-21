@@ -9,7 +9,7 @@ interface TripImportPreviewProps {
 export default function TripImportPreview({ batch }: TripImportPreviewProps) {
   const { t } = useTranslation();
   const counts = batch.preview.counts;
-  const itemTypes = ['PLACE', 'TRANSPORT', 'ACTIVITY', 'MEAL', 'NOTE', 'STAY', 'PHOTO'] as const;
+  const itemTypes = ['PLACE', 'TRANSPORT', 'ACTIVITY', 'MEAL', 'NOTE', 'STAY', 'PHOTO', 'EXPENSE'] as const;
   return (
     <div className="travel-transfer__details">
       <div className="travel-transfer__counts">

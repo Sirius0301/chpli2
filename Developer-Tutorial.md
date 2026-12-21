@@ -180,6 +180,9 @@ Host (:3000)
 | DELETE | `/travel/photos/:id` | Travel | 删除照片并清理对象 → 204 |
 | GET | `/travel/photos/:id/file` | Travel | 鉴权下载照片文件 |
 | GET | `/travel/photos/recent` | Travel | 最近可见照片（首页最近回忆） |
+| POST | `/travel/trips/:id/expenses` | Travel | 创建费用（最小单位整数、币种、类别、日期） |
+| PATCH | `/travel/expenses/:id` | Travel | 更新费用 |
+| DELETE | `/travel/expenses/:id` | Travel | 删除费用 → 204 |
 | POST | `/travel/trips/:id/imports` | Travel | 上传 PDF/Markdown/文本/JSON 并解析预览 |
 | GET | `/travel/trips/:id/imports` | Travel | 导入批次列表 |
 | POST | `/travel/imports/:id/confirm` | Travel | 确认导入批次（重复确认幂等） |
@@ -196,6 +199,7 @@ Trip 1───N TripDay（每个 local date 一行）
 Trip 1───N TripPlace（COUNTRY→CITY→LOCATION 自引用树，按 Trip 隔离）
 Trip 1───N Transport ── origin/destination → TripPlace（同级，地点同城）
 Trip 1───N Activity / Meal / TripNote / Stay / Photo（计划/实际或本地 Markdown，可选 TripPlace 关联；照片体在对象存储）
+Trip 1───N Expense（标题、类别、最小单位整数金额、币种、日期）
 Trip 1───N ImportBatch（源文件对象 key、内容哈希、预览/导入状态；用于幂等与导入批次）
 Trip / Transport ──(outbox 事件)──▶ CalendarEvent（sync_key 唯一）
 

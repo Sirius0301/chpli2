@@ -707,7 +707,7 @@ pnpm add -D @nestjs/testing supertest @types/supertest vitest tsx typescript
 
 > 当前 v2（2026-12-21 I0）：旧 `Country/City/Location` 与 `Trip.type` 已移除，改为 Trip 内 `TripPlace` 树（COUNTRY→CITY→LOCATION）+ `TripDay` + `Transport`；本节的旧日课仅作历史训练材料，下面的正式契约与现仓库一致。
 
-数据模型：`Trip 1─N TripDay`；`Trip 1─N TripPlace`（自引用树）；`Trip 1─N Transport`（端点 → TripPlace）；`Trip 1─N Activity / Meal / TripNote / Stay / Photo`；`Trip 1─N ImportBatch`；`OutboxEvent`（`CalendarEvent` 在 P6 加）。
+数据模型：`Trip 1─N TripDay`；`Trip 1─N TripPlace`（自引用树）；`Trip 1─N Transport`（端点 → TripPlace）；`Trip 1─N Activity / Meal / TripNote / Stay / Photo`；`Trip 1─N Expense`；`Trip 1─N ImportBatch`；`OutboxEvent`（`CalendarEvent` 在 P6 加）。
 
 路由（与现仓库一致）：
 
@@ -741,6 +741,9 @@ pnpm add -D @nestjs/testing supertest @types/supertest vitest tsx typescript
 | DELETE | `/api/travel/photos/:id` | 删除照片与对象 |
 | GET | `/api/travel/photos/:id/file` | 鉴权读取照片 |
 | GET | `/api/travel/photos/recent` | 最近照片 |
+| POST | `/api/travel/trips/:id/expenses` | 创建费用 |
+| PATCH | `/api/travel/expenses/:id` | 更新费用 |
+| DELETE | `/api/travel/expenses/:id` | 删除费用 |
 | POST | `/api/travel/trips/:id/imports` | 上传导入文件并解析预览 |
 | GET | `/api/travel/trips/:id/imports` | 导入批次列表 |
 | POST | `/api/travel/imports/:id/confirm` | 确认导入批次 |

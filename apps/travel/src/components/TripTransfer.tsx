@@ -26,6 +26,7 @@ export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
   const [includePhotos, setIncludePhotos] = useState(true);
   const [hideConfirmations, setHideConfirmations] = useState(false);
   const [hidePrices, setHidePrices] = useState(false);
+  const [includeExpenses, setIncludeExpenses] = useState(true);
   const fileInput = useRef<HTMLInputElement>(null);
   const selected = batches.find((batch) => batch.id === selectedId) ?? batches[0] ?? null;
 
@@ -87,6 +88,7 @@ export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
         includePhotos,
         hideConfirmations,
         hidePrices,
+        includeExpenses,
       });
       const url = URL.createObjectURL(result.blob);
       const link = document.createElement('a');
@@ -228,6 +230,14 @@ export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
               onChange={(event) => setHidePrices(event.target.checked)}
             />
             {t('travel.transfer.hidePrices')}
+          </label>
+          <label className="travel-checkbox">
+            <input
+              type="checkbox"
+              checked={includeExpenses}
+              onChange={(event) => setIncludeExpenses(event.target.checked)}
+            />
+            {t('travel.transfer.includeExpenses')}
           </label>
         </div>
         <p className="travel-transfer__note">{t('travel.transfer.privacyNote')}</p>

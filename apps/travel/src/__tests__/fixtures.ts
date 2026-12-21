@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import type {
   ActivityDto,
+  ExpenseDto,
   ImportBatchDto,
   MealDto,
   PhotoDto,
@@ -270,6 +271,23 @@ export function makeTrip(overrides: Partial<TripDto> = {}): TripDto {
     notes: [makeTripNote()],
     stays: [makeStay()],
     photos: [makePhoto()],
+    expenses: [makeExpense()],
+    ...overrides,
+  };
+}
+
+export function makeExpense(overrides: Partial<ExpenseDto> = {}): ExpenseDto {
+  return {
+    id: 'expense1',
+    tripId: 't1',
+    title: 'Lunch',
+    category: 'FOOD',
+    amountMinor: 1250,
+    currency: 'EUR',
+    date: '2099-06-02',
+    notes: null,
+    createdAt: created,
+    updatedAt: created,
     ...overrides,
   };
 }
@@ -291,6 +309,7 @@ export function makeImportBatch(overrides: Partial<ImportBatchDto> = {}): Import
         notes: 1,
         stays: 0,
         photos: 0,
+        expenses: 0,
       },
       items: [{ type: 'NOTE', title: 'Day 1 · Museum', date: '2099-06-01' }],
       mapping: ['text_day_sections_to_notes'],

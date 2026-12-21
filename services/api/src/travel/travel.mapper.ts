@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
   Activity,
+  Expense,
   Meal,
   Photo,
   Stay,
@@ -13,6 +14,7 @@ import type {
 import {
   transportSyncKey,
   type ActivityDto,
+  type ExpenseDto,
   type MealDto,
   type MealType,
   type PhotoDto,
@@ -115,6 +117,21 @@ export function toMealDto(meal: Meal): MealDto {
     sortOrder: meal.sortOrder,
     createdAt: meal.createdAt.toISOString(),
     updatedAt: meal.updatedAt.toISOString(),
+  };
+}
+
+export function toExpenseDto(expense: Expense): ExpenseDto {
+  return {
+    id: expense.id,
+    tripId: expense.tripId,
+    title: expense.title,
+    category: expense.category as ExpenseDto['category'],
+    amountMinor: expense.amountMinor,
+    currency: expense.currency,
+    date: day(expense.date),
+    notes: expense.notes,
+    createdAt: expense.createdAt.toISOString(),
+    updatedAt: expense.updatedAt.toISOString(),
   };
 }
 
@@ -227,6 +244,7 @@ export class TravelMapper {
     notes: TripNote[],
     stays: Stay[],
     photos: Photo[],
+    expenses: Expense[],
   ): Promise<TripDto> {
     return {
       ...this.toTripSummaryDto(trip, {
@@ -243,6 +261,7 @@ export class TravelMapper {
       notes: notes.map(toTripNoteDto),
       stays: stays.map(toStayDto),
       photos: photos.map(toPhotoDto),
+      expenses: expenses.map(toExpenseDto),
     };
   }
 

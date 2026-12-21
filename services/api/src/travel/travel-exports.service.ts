@@ -11,6 +11,7 @@ export interface TravelExportOptions {
   includePhotos: boolean;
   hideConfirmations: boolean;
   hidePrices: boolean;
+  includeExpenses: boolean;
 }
 
 export interface TravelExportResult {
@@ -131,6 +132,10 @@ export class TravelExportsService {
       notes: trip.notes,
       stays: trip.stays.map(redact),
       photos,
+      expenses:
+        options.includeExpenses && !options.hidePrices
+          ? trip.expenses
+          : [],
     };
     return JSON.stringify(payload, null, 2);
   }
@@ -230,6 +235,17 @@ export class TravelExportsService {
           lines.push(`### ${item.kind} · ${item.title}`, '');
           if (item.detail) lines.push(item.detail, '');
         }
+      }
+      if (options.includeExpenses && !options.hidePrices && trip.expenses.length > 0) {
+        lines.push('## Expenses', '');
+        for (const expense of trip.expenses) {
+          lines.push(
+            `- ${expense.date} · ${expense.title} · ${expense.category} · ${(
+              expense.amountMinor / 100
+            ).toFixed(2)} ${expense.currency}`,
+          );
+        }
+        lines.push('');
       }
       if (options.includePhotos) {
         lines.push('## Photos', '');

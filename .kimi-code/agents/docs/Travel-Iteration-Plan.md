@@ -1,6 +1,6 @@
 # Travel 迭代开发计划 v2（无迁移重建）
 
-> 2026-12-19 规划 · 2026-12-21 I0–I5 交付 · 状态：**已确认，I0–I5 已实施**。
+> 2026-12-19 规划 · 2026-12-21 I0–I6 交付 · 状态：**已确认，I0–I6 已实施**。
 >
 > 用户决定：旧 Travel 未实际使用，**不做旧数据迁移**；旧测试数据可以删除；按新功能直接建新表、新测试数据。
 > UI 设计已确认：**Option B · 行程工作台**。设计依据：`.kimi-code/agents/docs/travel-mockups/README.md`、`gallery-b.html`。
@@ -50,6 +50,14 @@
 - **数据**：沿用 `TripPlace.latitude/longitude` 与 `Transport` 同级端点；样本数据补齐国家/城市/地点坐标；不新增表或迁移。
 - **UI**：展示页新增“地图”Tab；国家 / 城市 / 市内三层切换，市内层可按城市选择；节点来自 TripPlace，路线只取当前层级的同级 Transport；提供节点列表、路线列表、节点/路线计数、同级规则提示与“非真实地图”声明；无坐标时使用确定性环形兜底布局。
 - **验证**：`pnpm verify:test` 510；`trip-calendar` 4 + `trip-display` 1 + `trip-map` 1 + `trip-itinerary` 1 + `trip-photos` 1 + `trip-transfer` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；样本数据的 TripPlace 坐标已写入。
+
+### I6 费用与收口（2026-12-21）
+
+- **数据**：新增 `Expense`（标题、类别、金额最小单位整数、币种、日期、备注）；Trip 预算字段接入编辑表单；费用日期受 Trip 范围约束；导入/导出包含费用。
+- **API**：Expense 创建/更新/删除；类别、金额、币种、日期校验；用户隔离与 `EXPENSE_NOT_FOUND`；Trip 日期缩小守卫覆盖费用。
+- **UI**：编辑器类型选择新增“费用”管理器；展示页新增“笔记费用”Tab（笔记列表 + 币种分组、预算使用率、类别汇总、费用列表）；首页统计补齐照片卡；旅程表单新增预算/币种；修复 Travel Remote 直接入口未加载 `styles.css` 的问题。
+- **移动端评估**：390px 下 Travel 模块内容与长 Tab 条不再横向溢出；Host 壳层仍为桌面优先（Host 冻结，未改），完整移动端收口留 P1；已加 390px e2e 回归。
+- **验证**：`pnpm verify:test` 514；`trip-calendar` 4 + `trip-display` 1 + `trip-map` 1 + `trip-itinerary` 1 + `trip-photos` 1 + `trip-transfer` 1 + `trip-expenses` 1 + `trip-mobile` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库已生成费用/预算样本。
 
 ## 1. 目标
 
@@ -136,14 +144,14 @@
 - 使用 `@chpli2/ui` 的 `Workspace`、`Tabs`、`SidePanel`/`Modal`、`Field`、`TagInput`、`Select`、`Modal` 等；业务卡片留在 Travel。
 - 需评估/补齐共享能力：`SegmentedControl`（计划/回忆、图层切换）和 `Carousel`（相册）；若只服务 Travel 且不稳定，先留 app、后抽象。
 - 只展示已交付的功能入口：I3 前不显示照片轮播，I4 前不显示导入/导出入口，I5 前不显示地图 Tab；不交付空按钮/空页面。
-- 桌面优先；移动端 390px 放到 I6/P1 评估。
+- 桌面优先；I6 已做 390px 评估：Travel 模块与长 Tab 条不横向溢出，Host 壳层仍为桌面优先，完整移动端收口留 P1。
 
 ## 4. 数据重置与测试数据
 
 - I0 用显式 destructive migration 重建 Travel 表；同步清理旧 Travel 来源的 `CalendarEvent` 投影行和 Travel outbox 事件；不动其他模块数据。
 - 新测试数据直接按新结构创建，不再兼容旧 Trip/Transport：
   - 以 B Mock 的三趟示例为形状：`2026 欧洲之旅`（计划）、`2025 福冈`（回忆）、`2025 七夕`（回忆）；
-  - I0–I5 样本包含 TripPlace 树（含坐标）、同级交通、活动、餐饮、笔记、住宿、照片、导入批次；费用随后续迭代加入；
+  - I0–I6 样本包含 TripPlace 树（含坐标）、同级交通、活动、餐饮、笔记、住宿、照片、费用、导入批次；
   - 参考 PDF 作为本地导入验收样例（本机需安装 Poppler `pdftotext`）；自动化测试使用不依赖个人敏感信息的合成内容或脱敏内容；
   - 重写 `scripts/create-test-data.mjs` 的 Travel 部分、`apps/travel` 测试、Travel 相关 API 集成测试、`e2e/trip-calendar.spec.ts`、清理旧 geo 契约快照。
 - 旧测试数据可在开发库/测试库中直接删除；不写兼容旧 DTO、旧 API、旧数据库列的测试。
@@ -158,7 +166,7 @@
 | **I3 照片（已交付 2026-12-21）** | 照片多队列上传、取消当前/上传新图、缩略图、轮播、删除；对象存储 | 多选上传后自动编辑最新图；取消/删除；首页最近回忆轮播；展示页照片 Tab |
 | **I4 导入导出（已交付 2026-12-21）** | `ImportBatch`；文本/Markdown/JSON；参考 PDF 文本提取；映射预览；JSON/行程表/回忆册导出 | 三份参考 PDF 可解析/预览/导入；重复导入幂等；导出回读与隐私选项 |
 | **I5 地图（已交付 2026-12-21）** | TripPlace 坐标、三层图层、路线图；B 地图 Tab | 国家/城市/市内切换；节点/路线与 TripPlace 一致；同级约束可见 |
-| **I6 费用与收口** | `Expense`、费用统计；笔记费用 Tab；B 首页/展示页完整收口；移动端评估 | 费用记录/汇总；首页/展示页各模块闭环；移动端范围确认 |
+| **I6 费用与收口（已交付 2026-12-21）** | `Expense`、费用统计；笔记费用 Tab；B 首页/展示页完整收口；移动端评估 | 费用记录/汇总；首页/展示页各模块闭环；移动端范围确认 |
 | **I7 P1/P2** | 真实底图、OCR、离线地图、协作、模板、更多导入源 | 另立任务书，不预先承诺 |
 
 **建议第一刀是 I0**：先把旧 Travel 彻底清空并用新模型重建 Trip/Place/Transport，再在这套稳定底座上加时间轴、照片、导入和地图。I0 可拆成 schema/API、B 首页、路线编辑三个可验证切片，但属于同一个迭代。

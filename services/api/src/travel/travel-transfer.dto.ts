@@ -14,6 +14,7 @@ export class ImportPreviewCountsSchema implements ImportPreviewCounts {
   @ApiProperty({ type: 'integer' }) notes!: number;
   @ApiProperty({ type: 'integer' }) stays!: number;
   @ApiProperty({ type: 'integer' }) photos!: number;
+  @ApiProperty({ type: 'integer' }) expenses!: number;
 }
 
 export class ImportPreviewItemSchema implements ImportPreviewItem {

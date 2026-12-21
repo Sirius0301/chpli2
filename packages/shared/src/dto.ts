@@ -1,5 +1,6 @@
 import type {
   CalendarType,
+  ExpenseCategory,
   ImportBatchStatus,
   ImportSourceType,
   MealType,
@@ -131,6 +132,7 @@ export interface TripDto extends TripSummaryDto {
   notes: TripNoteDto[];
   stays: StayDto[];
   photos: PhotoDto[];
+  expenses: ExpenseDto[];
 }
 
 export interface CreateTransportDto {
@@ -395,6 +397,37 @@ export interface UpdateStayDto {
   sortOrder?: number;
 }
 
+export interface ExpenseDto {
+  id: string;
+  tripId: string;
+  title: string;
+  category: ExpenseCategory;
+  amountMinor: number;
+  currency: string;
+  date: string;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateExpenseDto {
+  title: string;
+  category: ExpenseCategory;
+  amountMinor: number;
+  currency: string;
+  date: string;
+  notes?: string | null;
+}
+
+export interface UpdateExpenseDto {
+  title?: string;
+  category?: ExpenseCategory;
+  amountMinor?: number;
+  currency?: string;
+  date?: string;
+  notes?: string | null;
+}
+
 export interface PhotoDto {
   id: string;
   tripId: string;
@@ -429,10 +462,11 @@ export interface ImportPreviewCounts {
   notes: number;
   stays: number;
   photos: number;
+  expenses: number;
 }
 
 export interface ImportPreviewItem {
-  type: 'PLACE' | 'TRANSPORT' | 'ACTIVITY' | 'MEAL' | 'NOTE' | 'STAY' | 'PHOTO';
+  type: 'PLACE' | 'TRANSPORT' | 'ACTIVITY' | 'MEAL' | 'NOTE' | 'STAY' | 'PHOTO' | 'EXPENSE';
   title: string;
   date: string | null;
 }

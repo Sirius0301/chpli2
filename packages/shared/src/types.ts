@@ -115,3 +115,13 @@ export type HolidayRegionCode = (typeof HOLIDAY_REGION_CODES)[number];
 export type ImportSourceType = 'TEXT' | 'MARKDOWN' | 'JSON' | 'PDF';
 export type ImportBatchStatus = 'PREVIEW' | 'IMPORTED' | 'FAILED' | 'UNDONE';
 export type TravelExportFormat = 'JSON' | 'ITINERARY' | 'MEMORY';
+
+export const EXPENSE_CATEGORIES = [
+  'FOOD',
+  'LODGING',
+  'TRANSPORT',
+  'ACTIVITY',
+  'SHOPPING',
+  'OTHER',
+] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
