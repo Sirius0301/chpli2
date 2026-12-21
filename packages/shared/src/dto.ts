@@ -43,6 +43,7 @@ export interface TripSummaryDto {
   transportCount: number;
   dayCount: number;
   photoCount: number;
+  coverPhotoId: string | null;
   createdAt: string;
   updatedAt: string;
 }

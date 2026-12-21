@@ -73,4 +73,7 @@ test('queues photos, edits the latest, deletes one and shows the album/home caro
   await page.getByRole('button', { name: 'Travel', exact: true }).click();
   await expect(page.getByText('Recent memories')).toBeVisible();
   await expect(page.getByText(title).first()).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: `Open ${title}` }).getByTestId('travel-trip-cover'),
+  ).toBeVisible();
 });

@@ -43,7 +43,8 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 
 单规格文件 `trip-home-import.spec.ts`：
 
-1. **首页 JSON 备份导入** — 首页“导入备份”把 Travel JSON 备份创建成新行程并打开展示页。
+1. **首页 JSON 备份导入** — 首页“导入行程”把 Travel JSON 备份创建成新行程并打开展示页。
+2. **首页 Markdown 新行程导入** — 选择 Markdown，填写标题/日期，解析预览后确认导入。
 
 单规格文件 `trip-expenses.spec.ts`：
 

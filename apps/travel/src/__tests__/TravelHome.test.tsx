@@ -151,7 +151,7 @@ describe('TravelHome', () => {
 
     render(<TravelHome onOpen={onOpen} onNewTrip={onNewTrip} />);
     await screen.findByRole('button', { name: '查看 2026 欧洲之旅' });
-    fireEvent.change(screen.getByLabelText('导入备份'), { target: { files: [file] } });
+    fireEvent.change(screen.getByLabelText('导入行程'), { target: { files: [file] } });
 
     await waitFor(() => expect(onOpen).toHaveBeenCalledWith('imp1'));
     expect(onNewTrip).not.toHaveBeenCalled();

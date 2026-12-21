@@ -257,6 +257,7 @@ export function makeTrip(overrides: Partial<TripDto> = {}): TripDto {
     transportCount: 1,
     dayCount: 3,
     photoCount: 1,
+    coverPhotoId: null,
     createdAt: created,
     updatedAt: created,
     days: [

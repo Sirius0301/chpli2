@@ -460,6 +460,7 @@ export class TripSummaryDtoSchema implements TripSummaryDto {
   @ApiProperty({ type: 'integer' }) transportCount!: number;
   @ApiProperty({ type: 'integer' }) dayCount!: number;
   @ApiProperty({ type: 'integer' }) photoCount!: number;
+  @ApiProperty({ type: 'string', nullable: true }) coverPhotoId!: string | null;
   @ApiProperty({ type: 'string' }) createdAt!: string;
   @ApiProperty({ type: 'string' }) updatedAt!: string;
 }

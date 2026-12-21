@@ -385,15 +385,15 @@ describe('reminders', () => {
     const cal = await createCalendar('Visible');
     // triggerAt = startAt - 30d must not already be in the past, so the
     // event lives far enough in the future.
-    const future = await createEvent(cal.id, crypto.randomUUID(), '2027-01-20T09:00:00Z', '2027-01-20T10:00:00Z');
+    const future = await createEvent(cal.id, crypto.randomUUID(), '2027-06-20T09:00:00Z', '2027-06-20T10:00:00Z');
     await api(app)
       .put(`/api/calendar/events/${future.id}/reminders`)
       .send({ reminders: [{ offsetDays: 30, preset: 'month' }] });
-    const dueBefore = await api(app).get('/api/calendar/reminders/due?before=2026-12-31T00:00:00Z');
+    const dueBefore = await api(app).get('/api/calendar/reminders/due?before=2027-06-01T00:00:00Z');
     expect((dueBefore.body as { eventId: string }[]).some((r) => r.eventId === future.id)).toBe(true);
 
     await api(app).patch(`/api/calendar/calendars/${cal.id}`).send({ hidden: true });
-    const dueAfter = await api(app).get('/api/calendar/reminders/due?before=2026-12-31T00:00:00Z');
+    const dueAfter = await api(app).get('/api/calendar/reminders/due?before=2027-06-01T00:00:00Z');
     expect((dueAfter.body as { eventId: string }[]).some((r) => r.eventId === future.id)).toBe(false);
     await api(app).patch(`/api/calendar/calendars/${cal.id}`).send({ hidden: false });
   });

@@ -12,6 +12,7 @@ import { api } from '../api';
 import { importBackupAsNewTrip } from '../utils/homeImport';
 import HomeSide from './HomeSide';
 import HomeStats from './HomeStats';
+import HomeImportModal from './HomeImportModal';
 import HomeTripRow from './HomeTripRow';
 import TripFormModal from './TripFormModal';
 
@@ -34,6 +35,7 @@ export default function TravelHome({ onOpen, onNewTrip }: TravelHomeProps) {
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState(false);
+  const [pendingImportFile, setPendingImportFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -130,13 +132,19 @@ export default function TravelHome({ onOpen, onNewTrip }: TravelHomeProps) {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".json,application/json"
+            accept=".json,.pdf,.md,.markdown,.txt,.png,.jpg,.jpeg,.webp,.gif,application/json"
             hidden
             aria-label={t('travel.home.import')}
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = '';
-              void handleImportFile(file);
+              if (!file) return;
+              setImportError(false);
+              if (file.name.toLowerCase().endsWith('.json')) {
+                void handleImportFile(file);
+              } else {
+                setPendingImportFile(file);
+              }
             }}
           />
           <Button variant="primary" onClick={() => setCreating(true)}>
@@ -197,6 +205,16 @@ export default function TravelHome({ onOpen, onNewTrip }: TravelHomeProps) {
             <HomeSide trips={trips} recentPhotos={recentPhotos} onOpen={onOpen} />
           </div>
         </>
+      )}
+      {pendingImportFile && (
+        <HomeImportModal
+          file={pendingImportFile}
+          onClose={() => setPendingImportFile(null)}
+          onImported={(tripId) => {
+            setPendingImportFile(null);
+            onOpen(tripId);
+          }}
+        />
       )}
       {creating && (
         <TripFormModal mode="create" onClose={() => setCreating(false)} onSaved={handleSaved} />

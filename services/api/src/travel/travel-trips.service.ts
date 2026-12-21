@@ -58,7 +58,15 @@ export class TravelTripsService {
     const trips = await this.prisma.trip.findMany({
       where,
       orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
-      include: { _count: { select: { days: true, places: true, transports: true, photos: true } } },
+      include: {
+        _count: { select: { days: true, places: true, transports: true, photos: true } },
+        photos: {
+          where: { hidden: false },
+          orderBy: [{ isCover: 'desc' }, { updatedAt: 'desc' }, { createdAt: 'desc' }],
+          take: 1,
+          select: { id: true },
+        },
+      },
     });
     return trips.map((trip) =>
       this.mapper.toTripSummaryDto(trip, {
@@ -66,6 +74,7 @@ export class TravelTripsService {
         places: trip._count.places,
         transports: trip._count.transports,
         photos: trip._count.photos,
+        coverPhotoId: trip.photos[0]?.id ?? null,
       }),
     );
   }

@@ -214,7 +214,13 @@ export class TravelMapper {
 
   toTripSummaryDto(
     trip: Trip,
-    counts: { days: number; places: number; transports: number; photos: number },
+    counts: {
+      days: number;
+      places: number;
+      transports: number;
+      photos: number;
+      coverPhotoId?: string | null;
+    },
   ): TripSummaryDto {
     return {
       id: trip.id,
@@ -229,6 +235,7 @@ export class TravelMapper {
       transportCount: counts.transports,
       dayCount: counts.days,
       photoCount: counts.photos,
+      coverPhotoId: counts.coverPhotoId ?? null,
       createdAt: trip.createdAt.toISOString(),
       updatedAt: trip.updatedAt.toISOString(),
     };
@@ -252,6 +259,10 @@ export class TravelMapper {
         places: places.length,
         transports: transports.length,
         photos: photos.length,
+        coverPhotoId:
+          photos.find((photo) => photo.isCover && !photo.hidden)?.id ??
+          photos.find((photo) => !photo.hidden)?.id ??
+          null,
       }),
       days: days.map(toTripDayDto),
       places: places.map(toTripPlaceDto),

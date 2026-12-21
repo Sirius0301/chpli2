@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@chpli2/ui';
 import type { TripSummaryDto } from '@chpli2/shared';
 import { formatDateKey } from '../utils/datetime';
+import { usePhotoUrls } from '../utils/usePhotoUrls';
 import StatusBadge from './StatusBadge';
 
 interface HomeTripRowProps {
@@ -16,6 +17,8 @@ export default function HomeTripRow({ trip, onOpen }: HomeTripRowProps) {
     trip.endDate,
     i18n.language,
   )}`;
+  const urls = usePhotoUrls(trip.coverPhotoId ? [trip.coverPhotoId] : []);
+  const coverUrl = trip.coverPhotoId ? urls[trip.coverPhotoId] : undefined;
   return (
     <button
       type="button"
@@ -24,7 +27,16 @@ export default function HomeTripRow({ trip, onOpen }: HomeTripRowProps) {
       aria-label={`${t('trip.open')} ${trip.title}`}
     >
       <span className="travel-trip-row__cover" aria-hidden>
-        <Icon name="travel" size={22} />
+        {coverUrl ? (
+          <img
+            className="travel-trip-row__cover-image"
+            src={coverUrl}
+            alt=""
+            data-testid="travel-trip-cover"
+          />
+        ) : (
+          <Icon name="travel" size={22} />
+        )}
       </span>
       <span className="travel-trip-row__title">
         <strong>{trip.title}</strong>

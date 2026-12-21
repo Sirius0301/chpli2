@@ -2781,6 +2781,10 @@
           "photoCount": {
             "type": "integer"
           },
+          "coverPhotoId": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string"
           },
@@ -2801,6 +2805,7 @@
           "transportCount",
           "dayCount",
           "photoCount",
+          "coverPhotoId",
           "createdAt",
           "updatedAt"
         ]
@@ -3659,6 +3664,10 @@
           "photoCount": {
             "type": "integer"
           },
+          "coverPhotoId": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string"
           },
@@ -3733,6 +3742,7 @@
           "transportCount",
           "dayCount",
           "photoCount",
+          "coverPhotoId",
           "createdAt",
           "updatedAt",
           "days",

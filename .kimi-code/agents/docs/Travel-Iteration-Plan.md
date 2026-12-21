@@ -1,6 +1,6 @@
 # Travel 迭代开发计划 v2（无迁移重建）
 
-> 2026-12-19 规划 · 2026-12-21 I0–I6 交付、I7 P1 离线地图切片、R1 首页 JSON 备份导入、R2 图片 OCR 导入 · 状态：**I0–I6、离线地图、R1 与 R2 已实施；其余任务见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)**。
+> 2026-12-19 规划 · 2026-12-21 I0–I6 交付、I7 P1 离线地图切片、R1 首页 JSON 备份导入、R2 图片 OCR 导入、R3 首页封面与新行程导入 · 状态：**I0–I6、离线地图、R1–R3 已实施；其余任务见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)**。
 >
 > 用户决定：旧 Travel 未实际使用，**不做旧数据迁移**；旧测试数据可以删除；按新功能直接建新表、新测试数据。
 > UI 设计已确认：**Option B · 行程工作台**。设计依据：`.kimi-code/agents/docs/travel-mockups/README.md`、`gallery-b.html`。
@@ -70,7 +70,7 @@
 
 - **入口**：首页新增“导入备份”；仅接受 Travel 导出的 JSON 备份（`chpli2-travel-backup` v1）。
 - **流程**：读取备份 trip 元数据 → 创建新 Trip → 复用现有 JSON 导入预览/确认 → 打开展示页；导入失败时清理刚创建的空行程。
-- **边界**：不新增后端/API；PDF/Markdown 新行程导入、封面缩略图、OCR 与导入撤销仍待后续切片；完整优先级见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)。
+- **边界**：不新增后端/API；PDF/Markdown 新行程导入与封面缩略图由 R3 补齐，图片 OCR 由 R2 补齐，导入撤销仍待后续；完整优先级见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)。
 - **验证**：Travel 31、目标 e2e 18；`pnpm verify:test` 515。
 
 ### R2 图片 OCR 导入（2026-12-21）
@@ -79,6 +79,12 @@
 - **OCR**：新增本机 Tesseract 封装（`travel-ocr.ts`）；默认请求 `chi_sim+eng` 并过滤未安装语言，当前开发机仅 `eng`；OCR 文本按既有 Day/日期分段解析为待确认笔记，映射标记为 `image_ocr_to_notes`。
 - **边界**：不做扫描 PDF OCR、在线 OCR 服务、导入撤销；PDF/Markdown 新行程导入仍在 R3。
 - **验证**：API 集成测试 +2、目标 e2e 19、`pnpm verify:test` 517。
+
+### R3 首页封面与新行程导入（2026-12-21）
+
+- **封面**：`TripSummaryDto` 增加 `coverPhotoId`；Trip 列表取未隐藏的封面（否则最近未隐藏照片）；首页行程行以鉴权照片 URL 显示封面，无照片保留图标占位。
+- **新行程导入**：JSON 备份沿用 R1 回读；PDF/Markdown/文本/图片通过首页弹窗填写标题/起止日期，先解析预览再确认导入；预览阶段取消会删除临时行程。
+- **验证**：Travel 31、目标 e2e 20、`pnpm verify:test` 517。
 
 ## 1. 目标
 
@@ -191,6 +197,7 @@
 | **I7 P1/P2** | 真实底图、OCR、离线地图、协作、模板、更多导入源 | **P1 低清离线瓦片已交付（2026-12-21）**；其余切片见剩余任务书，不预先承诺 |
 | **R1 首页导入（已交付 2026-12-21）** | 首页 JSON 备份回读为新行程 | 首页导入备份并可打开展示页；失败清理；不新增后端 |
 | **R2 图片 OCR（已交付 2026-12-21）** | 图片 OCR 文本进入现有 ImportBatch 预览/确认 | 图片可 OCR 预览并确认成笔记；语言包缺失时错误可见；无在线服务 |
+| **R3 首页封面与导入（已交付 2026-12-21）** | 首页封面、PDF/Markdown/文本/图片新行程导入 | 行程行显示封面；导入先预览后确认；e2e 覆盖 |
 
 **建议第一刀是 I0**：先把旧 Travel 彻底清空并用新模型重建 Trip/Place/Transport，再在这套稳定底座上加时间轴、照片、导入和地图。I0 可拆成 schema/API、B 首页、路线编辑三个可验证切片，但属于同一个迭代。
 

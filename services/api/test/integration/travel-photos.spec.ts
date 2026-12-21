@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
-import type { PhotoDto, RecentPhotoDto, TripDto, TripPlaceDto } from '@chpli2/shared';
+import type { PhotoDto, RecentPhotoDto, TripDto, TripPlaceDto, TripSummaryDto } from '@chpli2/shared';
 import {
   api,
   createTestApp,
@@ -125,6 +125,11 @@ describe('Travel photos (integration)', () => {
     const afterCover = (await api(app).get(`/api/travel/trips/${tripId}`)).body as TripDto;
     expect(afterCover.photos.filter((photo) => photo.isCover)).toHaveLength(1);
     expect(afterCover.photos.find((photo) => photo.isCover)?.id).toBe(secondUpload.body.id);
+    expect(afterCover.coverPhotoId).toBe(secondUpload.body.id);
+    const summaries = (await api(app).get('/api/travel/trips')).body as TripSummaryDto[];
+    expect(summaries.find((summary) => summary.id === tripId)?.coverPhotoId).toBe(
+      secondUpload.body.id,
+    );
 
     await api(app).delete(`/api/travel/photos/${PHOTO_ID}`).expect(204);
     const afterDelete = (await api(app).get(`/api/travel/trips/${tripId}`)).body as TripDto;
