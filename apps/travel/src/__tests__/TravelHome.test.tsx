@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import i18n from '../i18n';
 import TravelHome from '../components/TravelHome';
-import { jsonResponse, makeRecentPhoto, makeTrip, stubFetch } from './fixtures';
+import { jsonResponse, makeImportBatch, makeRecentPhoto, makeTrip, stubFetch } from './fixtures';
 
 const europe = makeTrip();
 const fukuoka = makeTrip({
@@ -98,6 +98,75 @@ describe('TravelHome', () => {
       title: 'Mochi trip',
       status: 'PLANNED',
       travelers: [],
+    });
+  });
+
+
+  it('imports a JSON backup as a new trip and opens it', async () => {
+    const onOpen = vi.fn();
+    const onNewTrip = vi.fn();
+    const backup = {
+      format: 'chpli2-travel-backup',
+      version: 1,
+      trip: {
+        title: '回读行程',
+        startDate: '2099-06-01',
+        endDate: '2099-06-03',
+        status: 'PLANNED',
+        travelers: [],
+        budgetMinor: 50000,
+        budgetCurrency: 'EUR',
+      },
+      places: [],
+      transports: [],
+      activities: [],
+      meals: [],
+      notes: [],
+      stays: [],
+      photos: [],
+      expenses: [],
+    };
+    const file = new File([JSON.stringify(backup)], 'backup.json', {
+      type: 'application/json',
+    });
+    const fetchMock = stubFetch((url, init) => {
+      if (url === '/api/travel/trips' && init?.method === 'POST') {
+        return jsonResponse(makeTrip({ id: 'imp1', title: '回读行程' }), 201);
+      }
+      if (url === '/api/travel/trips') return jsonResponse([europe]);
+      if (url.startsWith('/api/travel/photos/recent')) return jsonResponse([]);
+      if (url === '/api/travel/trips/imp1/imports') {
+        return jsonResponse(
+          makeImportBatch({ tripId: 'imp1', sourceType: 'JSON', fileName: 'backup.json' }),
+          201,
+        );
+      }
+      if (url === '/api/travel/imports/import1/confirm') {
+        return jsonResponse(
+          makeImportBatch({ tripId: 'imp1', status: 'IMPORTED', importedCount: 1 }),
+        );
+      }
+      return jsonResponse({}, 404);
+    });
+
+    render(<TravelHome onOpen={onOpen} onNewTrip={onNewTrip} />);
+    await screen.findByRole('button', { name: '查看 2026 欧洲之旅' });
+    fireEvent.change(screen.getByLabelText('导入备份'), { target: { files: [file] } });
+
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith('imp1'));
+    expect(onNewTrip).not.toHaveBeenCalled();
+    const createCall = fetchMock.mock.calls.find(
+      ([url, init]) =>
+        String(url) === '/api/travel/trips' &&
+        (init as RequestInit | undefined)?.method === 'POST',
+    );
+    expect(createCall).toBeDefined();
+    expect(JSON.parse((createCall![1] as RequestInit).body as string)).toMatchObject({
+      title: '回读行程',
+      startDate: '2099-06-01',
+      endDate: '2099-06-03',
+      budgetMinor: 50000,
+      budgetCurrency: 'EUR',
     });
   });
 

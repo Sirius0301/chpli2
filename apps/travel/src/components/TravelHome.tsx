@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Input, Loading, Tabs } from '@chpli2/ui';
 import {
@@ -9,6 +9,7 @@ import {
   type TripSummaryDto,
 } from '@chpli2/shared';
 import { api } from '../api';
+import { importBackupAsNewTrip } from '../utils/homeImport';
 import HomeSide from './HomeSide';
 import HomeStats from './HomeStats';
 import HomeTripRow from './HomeTripRow';
@@ -31,6 +32,9 @@ export default function TravelHome({ onOpen, onNewTrip }: TravelHomeProps) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<TripFilter>('ALL');
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -86,6 +90,20 @@ export default function TravelHome({ onOpen, onNewTrip }: TravelHomeProps) {
     onNewTrip(trip.id);
   };
 
+  const handleImportFile = async (file: File | undefined) => {
+    if (!file) return;
+    setImporting(true);
+    setImportError(false);
+    try {
+      const tripId = await importBackupAsNewTrip(file);
+      setImporting(false);
+      onOpen(tripId);
+    } catch {
+      setImporting(false);
+      setImportError(true);
+    }
+  };
+
   return (
     <section className="travel-page travel-home">
       <header className="travel-page-head">
@@ -103,12 +121,31 @@ export default function TravelHome({ onOpen, onNewTrip }: TravelHomeProps) {
               aria-label={t('travel.home.searchLabel')}
             />
           </div>
+          <Button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={importing}
+          >
+            {importing ? t('travel.home.importing') : t('travel.home.import')}
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            aria-label={t('travel.home.import')}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              void handleImportFile(file);
+            }}
+          />
           <Button variant="primary" onClick={() => setCreating(true)}>
             {t('travel.newTrip')}
           </Button>
         </div>
       </header>
 
+      {importError && <Alert tone="danger">{t('travel.home.importError')}</Alert>}
       {loadError && (
         <Alert
           tone="danger"
