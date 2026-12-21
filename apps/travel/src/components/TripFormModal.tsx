@@ -13,6 +13,7 @@ import {
   localDateKey,
 } from '../utils/datetime';
 import { translatedError } from '../utils/errors';
+import { TRIP_TEMPLATES, applyTripTemplate, findTripTemplate } from '../utils/tripTemplates';
 
 interface TripFormModalProps {
   mode: 'create' | 'edit';
@@ -35,8 +36,24 @@ export default function TripFormModal({ mode, trip, onClose, onSaved }: TripForm
     trip?.budgetMinor != null ? (trip.budgetMinor / 100).toFixed(2) : '',
   );
   const [budgetCurrency, setBudgetCurrency] = useState(trip?.budgetCurrency ?? 'CNY');
+  const [templateId, setTemplateId] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const selectedTemplate = mode === 'create' ? findTripTemplate(templateId) : null;
+
+  const handleTemplateChange = (value: string) => {
+    setTemplateId(value);
+    const template = findTripTemplate(value);
+    if (!template) {
+      const previous = findTripTemplate(templateId);
+      if (previous && title === t(previous.titleKey)) setTitle('');
+      return;
+    }
+    setTitle(t(template.titleKey));
+    setStartDate(today);
+    setEndDate(addDaysToDateKey(today, template.dayCount - 1));
+  };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -46,6 +63,14 @@ export default function TripFormModal({ mode, trip, onClose, onSaved }: TripForm
     }
     if (endDate < startDate) {
       setError(t('travel.tripForm.endBeforeStart'));
+      return;
+    }
+    if (
+      mode === 'create' &&
+      selectedTemplate &&
+      endDate < addDaysToDateKey(startDate, selectedTemplate.dayCount - 1)
+    ) {
+      setError(t('travel.tripForm.templateTooShort'));
       return;
     }
     setSubmitting(true);
@@ -64,11 +89,21 @@ export default function TripFormModal({ mode, trip, onClose, onSaved }: TripForm
       budgetCurrency: budget.trim() ? budgetCurrency.trim().toUpperCase() : null,
     };
     try {
-      const saved =
-        mode === 'create'
-          ? await api.createTrip(body)
-          : await api.updateTrip(trip!.id, body);
-      onSaved(saved);
+      if (mode === 'create') {
+        const saved = await api.createTrip(body);
+        if (selectedTemplate) {
+          try {
+            await applyTripTemplate(saved.id, startDate, selectedTemplate, t);
+          } catch (caught) {
+            await api.deleteTrip(saved.id).catch(() => undefined);
+            throw caught;
+          }
+        }
+        onSaved(saved);
+      } else {
+        const saved = await api.updateTrip(trip!.id, body);
+        onSaved(saved);
+      }
     } catch (caught) {
       setError(translatedError(caught, t));
     } finally {
@@ -104,6 +139,23 @@ export default function TripFormModal({ mode, trip, onClose, onSaved }: TripForm
     >
       <form id={formId} className="travel-form" onSubmit={handleSubmit}>
         {error && <Alert tone="danger">{error}</Alert>}
+        {mode === 'create' && (
+          <Field label={t('travel.tripForm.template')}>
+            <Select value={templateId} onChange={(event) => handleTemplateChange(event.target.value)}>
+              <option value="">{t('travel.tripForm.templateBlank')}</option>
+              {TRIP_TEMPLATES.map((template) => (
+                <option key={template.id} value={template.id}>
+                  {t(template.titleKey)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+        {selectedTemplate && (
+          <p className="travel-template-hint">
+            {t('travel.tripForm.templateHint', { count: selectedTemplate.activities.length })}
+          </p>
+        )}
         <Field label={t('trip.titleLabel')} required>
           <Input
             value={title}
