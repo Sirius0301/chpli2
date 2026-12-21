@@ -37,6 +37,10 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 2. **元数据与删除** — 修改说明、设为封面、保存；选择另一张并删除，确认对话框覆盖取消/确认语义。
 3. **展示闭环** — 关闭编辑器返回展示页，照片 Tab 显示相册；回首页显示最近回忆轮播。
 
+单规格文件 `trip-import-ocr.spec.ts`：
+
+1. **图片 OCR 导入** — 上传 PNG 行程截图，Tesseract 生成笔记预览，确认后在日程中可见图片里的 Day 内容。
+
 单规格文件 `trip-home-import.spec.ts`：
 
 1. **首页 JSON 备份导入** — 首页“导入备份”把 Travel JSON 备份创建成新行程并打开展示页。

@@ -109,7 +109,7 @@ describe('Travel import/export (integration)', () => {
 
     const unsupported = await api(app)
       .post(`/api/travel/trips/${trip.id}/imports`)
-      .attach('file', Buffer.from('x'), 'photo.png');
+      .attach('file', Buffer.from('x'), 'photo.bmp');
     expect(unsupported.status).toBe(422);
   });
 

@@ -495,7 +495,7 @@
             }
           }
         },
-        "summary": "Upload a PDF/Markdown/text/JSON file and create a preview batch",
+        "summary": "Upload a PDF/image/Markdown/text/JSON file and create a preview batch",
         "tags": [
           "travel"
         ]

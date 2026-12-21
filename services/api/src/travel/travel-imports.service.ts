@@ -1,12 +1,14 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { ImportBatch, Prisma } from '@prisma/client';
-import { ERROR_CODES, type ImportBatchDto, type TripDto } from '@chpli2/shared';
+import { ERROR_CODES, MEMO_IMAGE_MAX_BYTES, type ImportBatchDto, type TripDto } from '@chpli2/shared';
 import { PrismaService } from '../shared/prisma.service';
 import { DomainException, notFoundException, storageUnavailable, unprocessableException } from '../shared/http-error';
 import { ObjectStorageService } from '../shared/object-storage.service';
 import { requireUserTrip } from './travel-entry-helpers';
+import { sniffImageMime } from '../memo/images.service';
 import { extractPdfText } from './travel-pdf';
+import { extractImageText } from './travel-ocr';
 import { parseJsonImport, parseTextImport, type ParsedImport } from './travel-import-parser';
 import { TravelActivitiesService } from './travel-activities.service';
 import { TravelMealsService } from './travel-meals.service';
@@ -24,6 +26,11 @@ const SOURCE_BY_EXTENSION: Record<string, ImportSource> = {
   md: 'MARKDOWN',
   markdown: 'MARKDOWN',
   txt: 'TEXT',
+  png: 'IMAGE',
+  jpg: 'IMAGE',
+  jpeg: 'IMAGE',
+  webp: 'IMAGE',
+  gif: 'IMAGE',
 };
 type ImportSource = ImportBatch['sourceType'];
 
@@ -40,7 +47,7 @@ function detectSource(fileName: string): { sourceType: ImportSource; ext: string
   if (!sourceType) {
     throw unprocessableException(
       ERROR_CODES.VALIDATION_ERROR,
-      'only .pdf, .json, .md/.markdown and .txt imports are supported',
+      'only .pdf, .json, .md/.markdown, .txt and image imports are supported',
     );
   }
   return { sourceType, ext };
@@ -96,6 +103,17 @@ export class TravelImportsService {
   ): Promise<ImportBatchDto> {
     const trip = await this.trips.get(userId, tripId);
     const { sourceType, ext } = detectSource(file.originalName);
+    if (sourceType === 'IMAGE') {
+      if (file.size > MEMO_IMAGE_MAX_BYTES || file.buffer.length > MEMO_IMAGE_MAX_BYTES) {
+        throw unprocessableException(ERROR_CODES.VALIDATION_ERROR, 'image exceeds the size limit');
+      }
+      if (!sniffImageMime(file.buffer)) {
+        throw unprocessableException(
+          ERROR_CODES.VALIDATION_ERROR,
+          'file must be a JPEG, PNG, WebP or GIF image',
+        );
+      }
+    }
     const contentHash = createHash('sha256').update(file.buffer).digest('hex');
     const existing = await this.prisma.importBatch.findUnique({
       where: { tripId_contentHash: { tripId, contentHash } },
@@ -399,6 +417,9 @@ function parseBuffer(
   fileName: string,
 ): ParsedImport {
   if (sourceType === 'JSON') return parseJsonImport(buffer, trip);
+  if (sourceType === 'IMAGE') {
+    return parseTextImport(extractImageText(buffer), trip, fileName, 'image_ocr_to_notes');
+  }
   const text = sourceType === 'PDF' ? extractPdfText(buffer) : buffer.toString('utf8');
   return parseTextImport(text, trip, fileName);
 }

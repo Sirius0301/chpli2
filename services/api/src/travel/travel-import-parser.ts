@@ -105,6 +105,7 @@ export function parseTextImport(
   content: string,
   trip: TripDto,
   fileName: string,
+  mapping = 'text_day_sections_to_notes',
 ): ParsedTextImport {
   const normalized = normalizeText(content);
   const lines = normalized.split('\n');
@@ -193,7 +194,7 @@ export function parseTextImport(
     preview: {
       counts: { ...EMPTY_COUNTS, notes: notes.length },
       items: items.slice(0, 60),
-      mapping: ['text_day_sections_to_notes'],
+      mapping: [mapping],
       warnings: [],
       sourceTextPreview: normalized.trim().slice(0, 1000),
     },

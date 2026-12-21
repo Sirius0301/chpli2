@@ -38,7 +38,7 @@ CHPLI 不仅存储信息，也帮助用户理解经历、做出有意识的选�
 
 ## 当前状态
 
-- **Travel I0–I6 + I7 P1 离线地图（2026-12-21）**：旧 Travel 表和 API 已移除；新 `Trip`、`TripDay`、`TripPlace`、`Transport`、`Activity`、`Meal`、`TripNote`、`Stay`、`Photo`、`ImportBatch`、`Expense` 落地；B 首页、只读展示页、路线编辑、日程时间轴、计划/回忆切换、类型编辑器、住宿卡片、照片上传队列/相册、首页最近回忆轮播、导入导出、离线地图与笔记费用上线；日历同步按 Transport 的计划时间与端点时区投影；测试数据脚本已切换到新模型。I7 P1 离线地图切片与 R1 首页 JSON 备份导入已上线；其余优先级见 [Travel-Remaining-Taskbook.md](.kimi-code/agents/docs/Travel-Remaining-Taskbook.md)。详见 [ROADMAP.md](ROADMAP.md) 与 [Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)。
+- **Travel I0–I6 + I7 P1 离线地图 + R1/R2 导入（2026-12-21）**：旧 Travel 表和 API 已移除；新 `Trip`、`TripDay`、`TripPlace`、`Transport`、`Activity`、`Meal`、`TripNote`、`Stay`、`Photo`、`ImportBatch`、`Expense` 落地；B 首页、只读展示页、路线编辑、日程时间轴、计划/回忆切换、类型编辑器、住宿卡片、照片上传队列/相册、首页最近回忆轮播、PDF/图片 OCR 导入导出、离线地图与笔记费用上线；日历同步按 Transport 的计划时间与端点时区投影；测试数据脚本已切换到新模型。I7 P1 离线地图切片、R1 首页 JSON 备份导入与 R2 图片 OCR 导入已上线；其余优先级见 [Travel-Remaining-Taskbook.md](.kimi-code/agents/docs/Travel-Remaining-Taskbook.md)。详见 [ROADMAP.md](ROADMAP.md) 与 [Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)。
 - Calendar（Memo）、Notes、Bookmarks、Growth、LifeFolder 等模块的已交付切片见 [ROADMAP.md](ROADMAP.md)；冻结与解冻范围见 [AGENTS.md](AGENTS.md)。
 
 本地运行（数据库使用 Docker，首次自动初始化）：
@@ -46,7 +46,7 @@ CHPLI 不仅存储信息，也帮助用户理解经历、做出有意识的选�
 ```bash
 pnpm install
 pnpm dev:db             # 启动 PostgreSQL 容器（chpli2-postgres，端口 5432）
-pnpm -C services/api db:migrate                    # 仅需首次（PDF 导入需要本机 pdftotext / Poppler）
+pnpm -C services/api db:migrate                    # 仅需首次（PDF 导入需要本机 pdftotext / Poppler；图片 OCR 需要 tesseract，中文需 chi_sim 语言包）
 pnpm dev                # 一键启动 API :4000 + Host :3000 + 各 Remote
 ```
 
@@ -62,7 +62,7 @@ pnpm build && pnpm typecheck
 
 ## 当前迭代范围（2026-12-19 更新）
 
-Memo（Calendar）、Notes、Travel 可按各自计划推进；Host、Bookmarks、Growth、LifeFolder 冻结，解冻需明确指令。Travel 于 2026-12-19 按用户指令解冻，UI 采用 Option B；I0–I6、I7 P1 离线地图与 R1 首页 JSON 导入已于 2026-12-21 交付；后续按 Travel-Remaining-Taskbook 推进。
+Memo（Calendar）、Notes、Travel 可按各自计划推进；Host、Bookmarks、Growth、LifeFolder 冻结，解冻需明确指令。Travel 于 2026-12-19 按用户指令解冻，UI 采用 Option B；I0–I6、I7 P1 离线地图、R1 首页 JSON 导入与 R2 图片 OCR 导入已于 2026-12-21 交付；后续按 Travel-Remaining-Taskbook 推进。
 
 ## 迭代约定
 

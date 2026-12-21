@@ -1,6 +1,6 @@
 # Travel 迭代开发计划 v2（无迁移重建）
 
-> 2026-12-19 规划 · 2026-12-21 I0–I6 交付、I7 P1 离线地图切片、R1 首页 JSON 备份导入 · 状态：**I0–I6、离线地图与 R1 已实施；其余任务见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)**。
+> 2026-12-19 规划 · 2026-12-21 I0–I6 交付、I7 P1 离线地图切片、R1 首页 JSON 备份导入、R2 图片 OCR 导入 · 状态：**I0–I6、离线地图、R1 与 R2 已实施；其余任务见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)**。
 >
 > 用户决定：旧 Travel 未实际使用，**不做旧数据迁移**；旧测试数据可以删除；按新功能直接建新表、新测试数据。
 > UI 设计已确认：**Option B · 行程工作台**。设计依据：`.kimi-code/agents/docs/travel-mockups/README.md`、`gallery-b.html`。
@@ -63,7 +63,7 @@
 
 - **离线底图**：打包 Natural Earth 110m 数据生成的等距圆柱低清瓦片（z0–4，256×128，171 张，约 1.1MB），不请求在线瓦片；地图只按当前行程视口裁剪显示瓦片，节点/路线仍叠加矢量层；无坐标时退回原确定性示意布局。
 - **UI**：地图 Tab 保留三层切换、节点/路线、规则卡与计数；底图仅作背景，节点/路线仍来自 TripPlace/Transport；图例更新为“离线低清瓦片 · z0–4”，资产说明见 `apps/travel/src/assets/README.md`。
-- **范围**：本次仅交付 z0–4 低清离线瓦片（限定缩放范围、当前视口裁剪）；真实在线底图、图片 OCR、更高清瓦片包下载、协作、模板市场、更多导入源仍为 I7 其余 P1/P2，待另立任务。
+- **范围**：本次仅交付 z0–4 低清离线瓦片（限定缩放范围、当前视口裁剪）；真实在线底图、更高清瓦片包下载、协作、模板市场、更多导入源仍为 I7 其余 P1/P2；图片 OCR 已由 R2 交付。
 - **验证**：`pnpm verify:test` 514；Travel + user-journey 目标 e2e 17 通过；开发库样本与坐标保持可直接查看离线底图。
 
 ### R1 首页 JSON 备份导入（2026-12-21）
@@ -72,6 +72,13 @@
 - **流程**：读取备份 trip 元数据 → 创建新 Trip → 复用现有 JSON 导入预览/确认 → 打开展示页；导入失败时清理刚创建的空行程。
 - **边界**：不新增后端/API；PDF/Markdown 新行程导入、封面缩略图、OCR 与导入撤销仍待后续切片；完整优先级见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)。
 - **验证**：Travel 31、目标 e2e 18；`pnpm verify:test` 515。
+
+### R2 图片 OCR 导入（2026-12-21）
+
+- **导入源**：`ImportSourceType` 增加 `IMAGE`；支持 `.png/.jpg/.jpeg/.webp/.gif`，校验图片大小与魔数；沿用 ImportBatch 内容哈希幂等、对象存储、预览与确认流程。
+- **OCR**：新增本机 Tesseract 封装（`travel-ocr.ts`）；默认请求 `chi_sim+eng` 并过滤未安装语言，当前开发机仅 `eng`；OCR 文本按既有 Day/日期分段解析为待确认笔记，映射标记为 `image_ocr_to_notes`。
+- **边界**：不做扫描 PDF OCR、在线 OCR 服务、导入撤销；PDF/Markdown 新行程导入仍在 R3。
+- **验证**：API 集成测试 +2、目标 e2e 19、`pnpm verify:test` 517。
 
 ## 1. 目标
 
@@ -183,6 +190,7 @@
 | **I6 费用与收口（已交付 2026-12-21）** | `Expense`、费用统计；笔记费用 Tab；B 首页/展示页完整收口；移动端评估 | 费用记录/汇总；首页/展示页各模块闭环；移动端范围确认 |
 | **I7 P1/P2** | 真实底图、OCR、离线地图、协作、模板、更多导入源 | **P1 低清离线瓦片已交付（2026-12-21）**；其余切片见剩余任务书，不预先承诺 |
 | **R1 首页导入（已交付 2026-12-21）** | 首页 JSON 备份回读为新行程 | 首页导入备份并可打开展示页；失败清理；不新增后端 |
+| **R2 图片 OCR（已交付 2026-12-21）** | 图片 OCR 文本进入现有 ImportBatch 预览/确认 | 图片可 OCR 预览并确认成笔记；语言包缺失时错误可见；无在线服务 |
 
 **建议第一刀是 I0**：先把旧 Travel 彻底清空并用新模型重建 Trip/Place/Transport，再在这套稳定底座上加时间轴、照片、导入和地图。I0 可拆成 schema/API、B 首页、路线编辑三个可验证切片，但属于同一个迭代。
 

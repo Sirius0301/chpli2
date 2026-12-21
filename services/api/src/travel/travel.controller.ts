@@ -333,7 +333,7 @@ export class TravelController {
 
   @Post('trips/:id/imports')
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Upload a PDF/Markdown/text/JSON file and create a preview batch' })
+  @ApiOperation({ summary: 'Upload a PDF/image/Markdown/text/JSON file and create a preview batch' })
   @ApiCreatedResponse({ type: ImportBatchDtoSchema })
   @UseInterceptors(
     FileInterceptor('file', {

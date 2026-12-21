@@ -120,7 +120,7 @@ export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
         <input
           ref={fileInput}
           type="file"
-          accept=".pdf,.json,.md,.markdown,.txt"
+          accept=".pdf,.json,.md,.markdown,.txt,.png,.jpg,.jpeg,.webp,.gif"
           className="travel-transfer__input"
           aria-label={t('travel.transfer.fileLabel')}
           onChange={(event) => void handleFile(event.target.files?.[0])}
