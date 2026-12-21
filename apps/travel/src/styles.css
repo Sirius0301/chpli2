@@ -2543,3 +2543,21 @@
   color: var(--chpli-muted);
   font-size: var(--chpli-font-sm);
 }
+
+/* R5: optional online basemap controls */
+.travel-map__basemap-switch {
+  display: flex;
+  justify-content: flex-end;
+  margin: 10px 0 0;
+}
+
+.travel-map__fallback {
+  margin: 8px 0 0;
+  color: var(--chpli-warning-text);
+  font-size: var(--chpli-font-sm);
+}
+
+.travel-map__legend a {
+  color: inherit;
+  text-decoration: underline;
+}

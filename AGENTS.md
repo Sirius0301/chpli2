@@ -5,7 +5,7 @@
 ## 当前冻结范围（2026-12-21 更新）
 
 - Memo（Calendar）、Notes、Travel 可按各自的迭代计划修改，以及它们直接依赖的 `packages/ui`、`packages/shared` 和对应测试。
-- **Travel 已于 2026-12-19 按用户指令解冻**；UI 以已确认的 **Option B · 行程工作台** 为设计依据（见 `.kimi-code/agents/docs/travel-mockups/README.md`），开发计划见 `.kimi-code/agents/docs/Travel-Iteration-Plan.md`（已确认，I0–I6、I7 P1 离线地图、R1–R4 已交付；剩余任务见 `Travel-Remaining-Taskbook.md`）。
+- **Travel 已于 2026-12-19 按用户指令解冻**；UI 以已确认的 **Option B · 行程工作台** 为设计依据（见 `.kimi-code/agents/docs/travel-mockups/README.md`），开发计划见 `.kimi-code/agents/docs/Travel-Iteration-Plan.md`（已确认，I0–I6、I7 P1 离线地图、R1–R5 已交付；剩余任务见 `Travel-Remaining-Taskbook.md`）。
 - **Host、Bookmarks、Growth、LifeFolder 冻结**。未经用户明确指令“解冻某个 app”，不得修改这些目录、样式或导航。
 - 跨 app 共享组件变更必须保持既有调用方行为兼容，并运行受影响 app 的测试；不能以“统一”为名批量改冻结 app。
 - 解冻按单个 app 进行，完成一个再解冻下一个；解冻指令需写入本轮交付说明。

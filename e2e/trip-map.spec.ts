@@ -3,6 +3,10 @@ import { authedApi, signIn } from './auth';
 
 /** Travel I5: schematic map with country/city/in-city layers from TripPlace. */
 let authToken = '';
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAKklEQVR4nGP8//8/AzGAiShVDAwM/0kBI0Datm0bIcDIyEiCu0eNBgIAAP//w9keAWU54LEAAAAASUVORK5CYII=',
+  'base64',
+);
 const http = (page: Page) => authedApi(page, authToken);
 
 async function createTrip(request: APIRequestContext, title: string) {
@@ -107,6 +111,14 @@ test('map switches layers and keeps nodes and routes aligned to TripPlace', asyn
   await expect(page.getByText(`CityOne-${stamp} → CityTwo-${stamp}`)).toBeVisible();
   await expect(page.getByTestId('travel-map-basemap')).toBeVisible();
 
+  await page.route('https://tile.openstreetmap.org/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: PNG }),
+  );
+  await page.getByRole('tab', { name: 'Online', exact: true }).click();
+  await expect(page.getByTestId('travel-map-online-basemap')).toBeVisible();
+  await expect(page.getByText('© OpenStreetMap contributors')).toBeVisible();
+  await page.getByRole('tab', { name: 'Offline', exact: true }).click();
+  await expect(page.getByTestId('travel-map-basemap')).toBeVisible();
   await page.getByRole('tab', { name: 'Countries', exact: true }).click();
   await expect(page.getByText(`MapLand-${stamp}`).first()).toBeVisible();
   await expect(page.getByText('No same-level routes on this layer')).toBeVisible();
@@ -115,4 +127,34 @@ test('map switches layers and keeps nodes and routes aligned to TripPlace', asyn
   await expect(page.getByRole('combobox', { name: 'City', exact: true })).toBeVisible();
   await expect(page.getByText(`StationOne-${stamp}`).first()).toBeVisible();
   await expect(page.getByText(`StationOne-${stamp} → StationTwo-${stamp}`)).toBeVisible();
+});
+
+
+test('falls back to offline tiles when online tiles fail', async ({ page }) => {
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const title = `E2E-MapFallback-${stamp}`;
+  const trip = await createTrip(http(page), title);
+  const country = await createPlace(http(page), trip.id, {
+    level: 'COUNTRY',
+    name: `FallbackLand-${stamp}`,
+    latitude: 52,
+    longitude: 13,
+  });
+  await createPlace(http(page), trip.id, {
+    level: 'CITY',
+    parentId: country.id,
+    name: `FallbackCity-${stamp}`,
+    latitude: 52,
+    longitude: 13,
+  });
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByRole('button', { name: `Open ${title}` }).click();
+  await page.getByRole('tab', { name: 'Map', exact: true }).click();
+  await page.getByRole('tab', { name: 'Online', exact: true }).click();
+  await expect(
+    page.getByText('Online basemap unavailable; reverted to offline tiles.'),
+  ).toBeVisible();
+  await expect(page.getByTestId('travel-map-basemap')).toBeVisible();
 });

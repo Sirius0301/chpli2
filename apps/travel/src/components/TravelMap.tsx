@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Select, Tabs } from '@chpli2/ui';
 import type { TripDto } from '@chpli2/shared';
@@ -10,19 +10,37 @@ import {
   type TravelMapLayer,
 } from '../utils/map';
 import OfflineTileBasemap from './OfflineTileBasemap';
+import OnlineTileBasemap from './OnlineTileBasemap';
+import { ONLINE_TILE_CONFIG } from '../utils/onlineTiles';
 
 interface TravelMapProps {
   trip: TripDto;
 }
 
 const LAYERS: TravelMapLayer[] = ['COUNTRY', 'CITY', 'LOCAL'];
+type BasemapSource = 'OFFLINE' | 'ONLINE';
 
 /** Read-only schematic route map with country/city/in-city layers. */
 export default function TravelMap({ trip }: TravelMapProps) {
   const { t } = useTranslation();
   const [layer, setLayer] = useState<TravelMapLayer>('CITY');
   const [cityId, setCityId] = useState<string | null>(null);
-  const graph = useMemo(() => buildMapGraph(trip, layer, cityId), [trip, layer, cityId]);
+  const [basemap, setBasemap] = useState<BasemapSource>('OFFLINE');
+  const [onlineUnavailable, setOnlineUnavailable] = useState(false);
+  const graph = useMemo(
+    () =>
+      buildMapGraph(
+        trip,
+        layer,
+        cityId,
+        basemap === 'ONLINE' ? 'MERCATOR' : 'EQUIRECTANGULAR',
+      ),
+    [trip, layer, cityId, basemap],
+  );
+  const handleOnlineError = useCallback(() => {
+    setOnlineUnavailable(true);
+    setBasemap('OFFLINE');
+  }, []);
 
   return (
     <div className="travel-map">
@@ -62,7 +80,28 @@ export default function TravelMap({ trip }: TravelMapProps) {
             </Select>
           </div>
         )}
-        <MapCanvas graph={graph} />
+        <div className="travel-map__basemap-switch">
+          <Tabs<BasemapSource>
+            variant="pill"
+            size="sm"
+            items={[
+              { value: 'OFFLINE', label: t('travel.map.basemapOffline') },
+              { value: 'ONLINE', label: t('travel.map.basemapOnline') },
+            ]}
+            value={basemap}
+            onChange={(value) => {
+              setOnlineUnavailable(false);
+              setBasemap(value);
+            }}
+            ariaLabel={t('travel.map.basemapLabel')}
+          />
+        </div>
+        <MapCanvas graph={graph} basemap={basemap} onOnlineError={handleOnlineError} />
+        {onlineUnavailable && (
+          <p className="travel-map__fallback" role="status">
+            {t('travel.map.onlineFallback')}
+          </p>
+        )}
         <div className="travel-map__legend">
           <span>
             <i className="travel-map__legend-node" aria-hidden />
@@ -72,7 +111,23 @@ export default function TravelMap({ trip }: TravelMapProps) {
             <i className="travel-map__legend-route" aria-hidden />
             {t('travel.map.legendRoute')}
           </span>
-          <span>{t('travel.map.schematic')}</span>
+          <span>
+            {basemap === 'ONLINE' ? (
+              ONLINE_TILE_CONFIG.attributionUrl ? (
+                <a
+                  href={ONLINE_TILE_CONFIG.attributionUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {ONLINE_TILE_CONFIG.attribution}
+                </a>
+              ) : (
+                ONLINE_TILE_CONFIG.attribution
+              )
+            ) : (
+              t('travel.map.schematic')
+            )}
+          </span>
         </div>
       </section>
       <aside className="travel-map__aside">
@@ -89,7 +144,15 @@ export default function TravelMap({ trip }: TravelMapProps) {
   );
 }
 
-function MapCanvas({ graph }: { graph: MapGraph }) {
+function MapCanvas({
+  graph,
+  basemap,
+  onOnlineError,
+}: {
+  graph: MapGraph;
+  basemap: BasemapSource;
+  onOnlineError: () => void;
+}) {
   const { t } = useTranslation();
   if (graph.nodes.length === 0) {
     return <p className="travel-empty travel-empty--compact">{t('travel.map.noNodes')}</p>;
@@ -107,7 +170,11 @@ function MapCanvas({ graph }: { graph: MapGraph }) {
         preserveAspectRatio="xMidYMid meet"
         aria-hidden
       >
-        <OfflineTileBasemap bounds={graph.bounds} />
+        {basemap === 'ONLINE' ? (
+          <OnlineTileBasemap bounds={graph.bounds} onError={onOnlineError} />
+        ) : (
+          <OfflineTileBasemap bounds={graph.bounds} />
+        )}
         {graph.routes.map((route) => {
           const from = positions.get(route.fromId);
           const to = positions.get(route.toId);

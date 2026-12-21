@@ -1,6 +1,7 @@
 import type { RouteLevel, TransportDto, TripDto, TripPlaceDto } from '@chpli2/shared';
 
 export type TravelMapLayer = 'COUNTRY' | 'CITY' | 'LOCAL';
+export type MapProjection = 'EQUIRECTANGULAR' | 'MERCATOR';
 
 export interface MapNode {
   id: string;
@@ -38,6 +39,7 @@ export interface MapGraph {
   cities: TripPlaceDto[];
   selectedCityId: string | null;
   bounds: MapBounds | null;
+  projection: MapProjection;
 }
 
 const VIEW_WIDTH = 1000;
@@ -58,25 +60,35 @@ function fallbackPositions(count: number): Array<{ x: number; y: number }> {
   });
 }
 
+function mercatorY(latitude: number): number {
+  const clamped = Math.max(-85.05112878, Math.min(85.05112878, latitude));
+  const radians = (clamped * Math.PI) / 180;
+  return (1 - Math.log(Math.tan(radians) + 1 / Math.cos(radians)) / Math.PI) / 2;
+}
+
 export function projectMapPoint(
   latitude: number,
   longitude: number,
   bounds: MapBounds,
+  projection: MapProjection = 'EQUIRECTANGULAR',
 ): { x: number; y: number } {
+  const yRatio =
+    projection === 'MERCATOR'
+      ? (mercatorY(latitude) - mercatorY(bounds.maxLat)) /
+        (mercatorY(bounds.minLat) - mercatorY(bounds.maxLat))
+      : (bounds.maxLat - latitude) / (bounds.maxLat - bounds.minLat);
   return {
     x:
       PADDING_X +
       ((longitude - bounds.minLng) / (bounds.maxLng - bounds.minLng)) *
         (VIEW_WIDTH - PADDING_X * 2),
-    y:
-      PADDING_Y +
-      ((bounds.maxLat - latitude) / (bounds.maxLat - bounds.minLat)) *
-        (VIEW_HEIGHT - PADDING_Y * 2),
+    y: PADDING_Y + yRatio * (VIEW_HEIGHT - PADDING_Y * 2),
   };
 }
 
 function positionNodes(
   nodes: Omit<MapNode, 'x' | 'y' | 'index'>[],
+  projection: MapProjection,
 ): { nodes: MapNode[]; bounds: MapBounds | null } {
   const located = nodes.filter(
     (node) => node.latitude !== null && node.longitude !== null,
@@ -117,7 +129,12 @@ function positionNodes(
   const bounds = { minLat, maxLat, minLng, maxLng };
   return {
     nodes: nodes.map((node, index) => {
-      const point = projectMapPoint(node.latitude as number, node.longitude as number, bounds);
+      const point = projectMapPoint(
+        node.latitude as number,
+        node.longitude as number,
+        bounds,
+        projection,
+      );
       return { ...node, x: point.x, y: point.y, index };
     }),
     bounds,
@@ -173,6 +190,7 @@ export function buildMapGraph(
   trip: TripDto,
   layer: TravelMapLayer,
   cityId?: string | null,
+  projection: MapProjection = 'EQUIRECTANGULAR',
 ): MapGraph {
   const cities = trip.places.filter((place) => place.level === 'CITY');
   if (layer === 'LOCAL') {
@@ -185,7 +203,7 @@ export function buildMapGraph(
     const places = selectedId
       ? trip.places.filter((place) => place.level === 'LOCATION' && place.parentId === selectedId)
       : [];
-    const positioned = positionNodes(places.map((place) => baseNode(place, trip)));
+    const positioned = positionNodes(places.map((place) => baseNode(place, trip)), projection);
     return {
       layer,
       nodes: positioned.nodes,
@@ -197,10 +215,11 @@ export function buildMapGraph(
       cities: cityOptions,
       selectedCityId: selectedId,
       bounds: positioned.bounds,
+      projection,
     };
   }
   const places = nodesFor(trip, layer);
-  const positioned = positionNodes(places.map((place) => baseNode(place, trip)));
+  const positioned = positionNodes(places.map((place) => baseNode(place, trip)), projection);
   return {
     layer,
     nodes: positioned.nodes,
@@ -208,6 +227,7 @@ export function buildMapGraph(
     cities: [],
     selectedCityId: null,
     bounds: positioned.bounds,
+    projection,
   };
 }
 

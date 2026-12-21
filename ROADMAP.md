@@ -6,11 +6,12 @@
 
 ## 当前状态（2026-12-21）
 
+- **Travel R5 在线底图（2026-12-21）**：地图 Tab 增加离线/在线底图切换，默认离线；在线瓦片使用 Web Mercator 与节点/路线对齐；provider URL/归属通过 `.env.example` 配置，不在前端 env 放密钥；瓦片失败自动回退离线并提示。验证：Travel 32、`pnpm verify:test` 518、目标 e2e 22。
 - **Travel R4 行程模板（2026-12-21）**：内置城市短途（3 天）、海边度假（5 天）、商务出差（2 天）三个模板，创建时预填标题/日期并生成真实活动与笔记骨架（复用现有 Activity/TripNote API）；天数不足阻止提交、骨架失败清理临时行程。验证：Travel 31、`pnpm verify:test` 517、目标 e2e 21。
 - **Travel R3 首页封面与新行程导入（2026-12-21）**：`TripSummaryDto` 增加 `coverPhotoId`，列表取未隐藏封面或最近未隐藏照片；首页行程行显示鉴权封面。首页导入扩展为 PDF/Markdown/文本/图片：弹窗填写标题/起止日期，解析预览后确认；取消预览清理临时行程；JSON 备份仍走 R1 回读。验证：Travel 31、`pnpm verify:test` 517、目标 e2e 20。
 - **Travel R2 图片 OCR 导入（2026-12-21）**：`ImportSourceType` 增加 `IMAGE`；支持 PNG/JPEG/WebP/GIF，魔数与大小校验后沿用 ImportBatch 幂等/对象存储/预览/确认；本地 Tesseract 提取文本并经既有 Day/日期分段生成笔记，默认请求 `chi_sim+eng` 并过滤未安装语言（当前开发机仅 `eng`）。验证：API 264、Travel 31、`pnpm verify:test` 517；目标 e2e 19（新增 `trip-import-ocr`）。
 - **Travel R1 首页 JSON 备份导入（2026-12-21）**：首页“导入行程”读取 `chpli2-travel-backup` v1 的 trip 元数据，创建新行程后复用现有导入预览/确认；失败清理新行程；不新增后端/API。当时仅支持 JSON 备份；PDF/Markdown 新行程导入与封面由 R3、图片 OCR 由 R2 补齐。验证：Travel 31、目标 e2e 18、`pnpm verify:test` 515。剩余任务见 [Travel-Remaining-Taskbook.md](.kimi-code/agents/docs/Travel-Remaining-Taskbook.md)。
-- **Travel I7 P1 离线地图切片（2026-12-21）**：打包 Natural Earth 110m 数据生成的等距圆柱低清瓦片（z0–4、256×128、171 张、约 1.1MB），地图 Tab 按当前行程视口裁剪显示，不请求在线瓦片；保留三层、节点/路线、计数与规则卡；无坐标时仍用确定性兜底。真实在线底图、更高清瓦片包、协作与更多导入源仍待另立任务（图片 OCR 与模板分别由 R2/R4 补齐）。验证：`pnpm verify:test` 514；Travel + user-journey 目标 e2e 17 通过。
+- **Travel I7 P1 离线地图切片（2026-12-21）**：打包 Natural Earth 110m 数据生成的等距圆柱低清瓦片（z0–4、256×128、171 张、约 1.1MB），地图 Tab 按当前行程视口裁剪显示，不请求在线瓦片；保留三层、节点/路线、计数与规则卡；无坐标时仍用确定性兜底。更高清瓦片包、协作与更多导入源仍待另立任务（图片 OCR、模板与在线底图分别由 R2/R4/R5 补齐）。验证：`pnpm verify:test` 514；Travel + user-journey 目标 e2e 17 通过。
 - **Travel I6 费用与收口（2026-12-21）**：新增 `Expense` CRUD 与 `EXPENSE_NOT_FOUND`，类别/金额/币种/日期校验、Trip 日期守卫；编辑器和导入导出接入费用；展示页新增笔记费用 Tab（预算、类别统计、费用列表）；首页统计补照片；Trip 表单补预算/币种；修复 Travel Remote 入口未引入 `styles.css` 导致 Host 挂载无样式的问题。390px 评估：Travel 模块与长 Tab 条不横向溢出，Host 壳层仍为桌面优先。验证：`pnpm verify:test` 514（API 262、travel 30）；目标的 Travel + user-journey e2e 17 通过（运行在已有本地 dev 服务上）；开发库已生成费用/预算样本。
 - **Travel I5 地图（2026-12-21）**：沿用 TripPlace 坐标与同级 Transport；展示页新增地图 Tab，支持国家 / 城市 / 市内三层、市内城市选择、节点/路线计数、节点与路线列表、同级规则提示和示意地图声明；无坐标时使用确定性兜底布局；样本数据补齐坐标。验证：`pnpm verify:test` 510（API 260、travel 28、其余按模块回归）；`trip-calendar` 4 + `trip-display` 1 + `trip-map` 1 + `trip-itinerary` 1 + `trip-photos` 1 + `trip-transfer` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）。
 - **Travel I4 导入导出（2026-12-21）**：新增 `ImportBatch` 与内容哈希幂等；支持 PDF（`pdftotext` 提取）/Markdown/文本/JSON 导入，文本按 Day/日期分段生成笔记，JSON 备份可还原地点、交通、条目与照片；导入先预览后确认，重复上传返回原批次；导出 JSON 备份、行程表 Markdown、回忆册 Markdown，支持包含照片、隐藏确认号与价格；展示页新增导入导出 Tab。验证：`pnpm verify:test` 509（API 260、travel 27、其余按模块回归）；`trip-calendar` 4 + `trip-display` 1 + `trip-itinerary` 1 + `trip-photos` 1 + `trip-transfer` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库已导入三份参考 PDF 样本。
@@ -18,7 +19,7 @@
 - **Travel I2 住宿与展示（2026-12-21）**：新增 `Stay` 表与 CRUD API、行程日期范围守卫和 `STAY_NOT_FOUND`；B 风格只读展示页上线（概览 / 日程 / 住宿交通），首页进入展示页、展示页“编辑”进入编辑页；展示页含住宿卡片、时间轴住宿条目、当天住宿和计划/回忆切换；编辑器类型选择新增住宿。验证：`pnpm verify:test` 498（API 255、travel 21、其余按模块回归）；`trip-calendar` 4 + `trip-display` 1 + `trip-itinerary` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库已应用 I2 迁移并生成含住宿的样本数据。
 - **Travel I1 时间轴与日常条目（2026-12-21）**：新增 `Activity`、`Meal`、`TripNote` 三张分类表与 CRUD API；`TripDto` 聚合活动/餐饮/笔记；行程日期缩小会拒绝排除已有条目；B 风格编辑页增加“日程/路线”切换、日期轨、计划/实际表、右侧属性栏、类型选择与三类编辑器；TripHeader 提供计划/回忆切换和实际为空时沿用计划的视图。验证：`pnpm verify:test` 491（API 252、travel 17、其余按模块回归）；`trip-calendar` 4 + `trip-itinerary` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库已应用 I1 迁移并生成含活动/餐饮/笔记的样本数据。
 - **Travel I0 新行程与路线底座（2026-12-21）**：按已确认的无迁移方案删除旧 `Trip`/`Transport`/`Country`/`City`/`Location` 及 Travel 来源的日历/outbox 行，落地新 `Trip`、`TripDay`、`TripPlace`、`Transport`；API 改为 Trip/Place/Transport CRUD，支持同级与同城校验、端点时区、用户隔离与日历投影；Option B 首页（服务器列表/筛选/统计/下一程/概览/创建）与路线编辑壳（地点树/路线表/三套弹窗/删除确认）上线；旧 localStorage trip id、旧 geo API 与 `Trip.type` 全部移除。`scripts/create-test-data.mjs` 已生成三趟新模型样本；旧 geo seed 删除。验证：`pnpm verify:test` 480（shared 67、ui 34、API 248、host 23、calendar 35、notes 46、travel 10、bookmarks 5、growth 8、lifefolder 4）；`pnpm test:e2e:test` 92 通过；开发库迁移与新版规则测试数据已写入。
-- **Travel 解冻与无迁移重建决策（2026-12-19）**：用户确认保留并采用 **Option B · 行程工作台** UI 设计，明确解冻 Travel；旧 Travel 未实际使用，明确**不做旧数据迁移**，旧测试数据可删除。设计依据：[travel-mockups/README.md](.kimi-code/agents/docs/travel-mockups/README.md)（总览 `gallery-b.html`）；计划：[Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)（v2，已确认；I0–I6、I7 P1 离线地图、R1–R4 已交付）；剩余优先级：[Travel-Remaining-Taskbook.md](.kimi-code/agents/docs/Travel-Remaining-Taskbook.md)。
+- **Travel 解冻与无迁移重建决策（2026-12-19）**：用户确认保留并采用 **Option B · 行程工作台** UI 设计，明确解冻 Travel；旧 Travel 未实际使用，明确**不做旧数据迁移**，旧测试数据可删除。设计依据：[travel-mockups/README.md](.kimi-code/agents/docs/travel-mockups/README.md)（总览 `gallery-b.html`）；计划：[Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)（v2，已确认；I0–I6、I7 P1 离线地图、R1–R5 已交付）；剩余优先级：[Travel-Remaining-Taskbook.md](.kimi-code/agents/docs/Travel-Remaining-Taskbook.md)。
 - **Host 侧边栏导航（2026-12-19）**：按用户本轮指令解冻 Host（仅调整侧边栏顺序与点击重置导航，未修改其他冻结 app）；顺序调整为 首页 → 日历 → 行程 → 笔记 → 书签 → 成长 → 人生文件夹。每次点击模块项都会递增导航 nonce 并重新挂载对应 remote，点击当前 app 也会回到其主页（如 Notes 编辑器 → NotesHome、Travel 详情 → 行程列表、Growth 子页 → 目标页）。新增 Host 单测与 `host-nav` e2e（顺序、Notes 回主页）。测试：Host 23、`host-nav` e2e 2 项通过；全量 e2e 91 通过、1 项 `user-journey` 日历用例因周六无「次日列」而失败（与本次无关）。
 - **Notes 预览换行保留（2026-12-19）**：预览/分屏/阅读视图新增本地 `remark-hard-breaks` 插件，使 Markdown 文本中的单个换行显示为 `<br>`，`\n\n` 仍为独立段落，长文连续行与编辑器行结构一致；段落间距由 0.4em 调整为 1.5em，源文空行在预览中有可见间隔；代码块/行内代码不受影响。新增单元测试覆盖单换行与空行分段，Notes 测试 46、Notes 相关 e2e 37 通过。
 - **Notes 抽屉折叠（2026-12-19）**：左侧搜索与标签栏的抽屉按钮放在侧栏头部「新建笔记」旁边，仅保留图标（保留 `aria-label`，无可见文字/tooltip）；收起后仅保留顶部窄工具栏（含图标展开按钮与「新建笔记」），主区域随之扩展；窄屏默认收起，与 Calendar 筛选栏一致。编辑器标题/发布信息区新增向下抽屉按钮，收起后正文 canvas 占用释放出的高度。中/英/德文案齐全；新增 `notes-drawers` e2e 覆盖侧栏宽度变化、仅图标按钮、窄屏默认状态与正文高度增长。测试：Notes 45、`pnpm check:i18n`、Notes 相关 e2e 全部通过。
@@ -106,11 +107,13 @@
 - **R1 首页 JSON 备份导入（2026-12-21）**：首页可将 JSON 备份回读为新行程。
 - **R2 图片 OCR 导入（2026-12-21）**：图片经本地 OCR 进入导入预览并生成行程笔记。
 - **R3 首页封面与新行程导入（2026-12-21）**：首页封面与 PDF/Markdown/文本/图片新行程导入已交付。
-- **R4 行程模板（2026-12-21）**：3 个内置模板与真实活动/笔记骨架已交付；剩余任务见 Travel-Remaining-Taskbook.md。
+- **R4 行程模板（2026-12-21）**：3 个内置模板与真实活动/笔记骨架已交付。
+- **R5 在线底图（2026-12-21）**：在线底图切换与离线降级已交付；剩余任务见 Travel-Remaining-Taskbook.md。
 - 旧 Plan/Memory 双形态与全局 Country/City/Location 参考数据已删除；旧 Travel 未实际使用，不迁移旧数据、不保留旧 API/数据兼容。
 
 ## 已决策事项
 
+- 2026-12-21 **Travel R5 在线底图**：在线底图切换与失败降级已交付；验证 518 tests、目标 e2e 22。
 - 2026-12-21 **Travel R4 行程模板**：3 个内置模板与骨架创建已交付；验证 517 tests、目标 e2e 21。
 - 2026-12-21 **Travel R3 首页封面与新行程导入**：封面与首页新行程预览导入已交付；验证 517 tests、目标 e2e 20。
 - 2026-12-21 **Travel R2 图片 OCR 导入**：图片 OCR 导入已交付；验证 517 tests、目标 e2e 19。

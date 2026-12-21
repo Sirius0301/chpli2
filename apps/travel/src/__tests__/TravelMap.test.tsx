@@ -25,4 +25,13 @@ describe('TravelMap', () => {
     expect(screen.getByRole('combobox', { name: '城市' })).toBeTruthy();
     expect(screen.getByText('当前图层没有同级路线')).toBeTruthy();
   });
+
+  it('switches to the online basemap and exposes its attribution', () => {
+    render(<TravelMap trip={makeTrip()} />);
+    fireEvent.click(screen.getByRole('tab', { name: '在线' }));
+    expect(screen.getByTestId('travel-map-online-basemap')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '© OpenStreetMap contributors' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: '离线' }));
+    expect(screen.getByTestId('travel-map-basemap')).toBeTruthy();
+  });
 });
