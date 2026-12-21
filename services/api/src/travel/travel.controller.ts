@@ -366,6 +366,17 @@ export class TravelController {
     return this.imports.confirm(user.userId, id);
   }
 
+  @Post('imports/:id/undo')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Undo entries created by an imported batch' })
+  @ApiOkResponse({ type: ImportBatchDtoSchema })
+  undoImport(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') id: string,
+  ): Promise<ImportBatchDto> {
+    return this.imports.undo(user.userId, id);
+  }
+
   @Get('trips/:id/export')
   @ApiOperation({ summary: 'Export a trip as JSON backup, itinerary table or memory book' })
   async exportTrip(

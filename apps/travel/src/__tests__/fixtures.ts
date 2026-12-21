@@ -319,6 +319,7 @@ export function makeImportBatch(overrides: Partial<ImportBatchDto> = {}): Import
     },
     importedAt: null,
     importedCount: 0,
+    canUndo: false,
     error: null,
     createdAt: created,
     updatedAt: created,

@@ -219,6 +219,8 @@ export const api = {
   },
   confirmImport: (id: string) =>
     request<ImportBatchDto>(`/travel/imports/${id}/confirm`, { method: 'POST' }),
+  undoImport: (id: string) =>
+    request<ImportBatchDto>(`/travel/imports/${id}/undo`, { method: 'POST' }),
   exportTrip: async (
     tripId: string,
     options: {

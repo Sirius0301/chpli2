@@ -41,6 +41,7 @@ export class ImportBatchDtoSchema implements ImportBatchDto {
   @ApiProperty({ type: ImportPreviewDtoSchema }) preview!: ImportPreviewDtoSchema;
   @ApiProperty({ type: 'string', nullable: true }) importedAt!: string | null;
   @ApiProperty({ type: 'integer' }) importedCount!: number;
+  @ApiProperty({ type: 'boolean' }) canUndo!: boolean;
   @ApiProperty({ type: 'string', nullable: true }) error!: string | null;
   @ApiProperty({ type: 'string' }) createdAt!: string;
   @ApiProperty({ type: 'string' }) updatedAt!: string;

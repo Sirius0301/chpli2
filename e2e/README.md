@@ -41,6 +41,10 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 
 1. **行程模板** — 新建行程选择城市短途模板，预填标题并生成可编辑的活动/笔记骨架。
 
+单规格文件 `trip-import-undo.spec.ts`：
+
+1. **导入撤销** — 确认 Markdown 导入后通过二次确认撤销，批次变为 Undone 且导入的笔记消失。
+
 单规格文件 `trip-import-ocr.spec.ts`：
 
 1. **图片 OCR 导入** — 上传 PNG 行程截图，Tesseract 生成笔记预览，确认后在日程中可见图片里的 Day 内容。

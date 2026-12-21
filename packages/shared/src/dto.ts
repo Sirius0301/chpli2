@@ -490,6 +490,7 @@ export interface ImportBatchDto {
   preview: ImportPreviewDto;
   importedAt: string | null;
   importedCount: number;
+  canUndo: boolean;
   error: string | null;
   createdAt: string;
   updatedAt: string;

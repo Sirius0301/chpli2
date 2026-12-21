@@ -5,6 +5,7 @@ import type { ImportBatchDto, TravelExportFormat, TripDto } from '@chpli2/shared
 import { api } from '../api';
 import { translatedError } from '../utils/errors';
 import { formatBytes } from '../utils/form';
+import ConfirmDialog from './ConfirmDialog';
 import TripImportPreview from './TripImportPreview';
 
 interface TripTransferProps {
@@ -19,6 +20,8 @@ export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [undoOpen, setUndoOpen] = useState(false);
+  const [undoing, setUndoing] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exportedFile, setExportedFile] = useState<string | null>(null);
@@ -75,6 +78,23 @@ export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
       setError(translatedError(caught, t));
     } finally {
       setConfirming(false);
+    }
+  };
+
+  const handleUndo = async () => {
+    if (!selected) return;
+    setUndoing(true);
+    setError(null);
+    try {
+      const updated = await api.undoImport(selected.id);
+      setBatches((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      setUndoOpen(false);
+      onChanged();
+    } catch (caught) {
+      setError(translatedError(caught, t));
+      setUndoOpen(false);
+    } finally {
+      setUndoing(false);
     }
   };
 
@@ -180,6 +200,16 @@ export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
                   {t(confirming ? 'travel.transfer.confirming' : 'travel.transfer.confirm')}
                 </Button>
               )}
+              {selected.status === 'IMPORTED' && selected.canUndo && (
+                <Button
+                  size="sm"
+                  variant="danger"
+                  disabled={undoing}
+                  onClick={() => setUndoOpen(true)}
+                >
+                  {t('travel.transfer.undo')}
+                </Button>
+              )}
             </div>
             {selected.error && <Alert tone="danger">{selected.error}</Alert>}
             <TripImportPreview batch={selected} />
@@ -254,6 +284,18 @@ export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
           </p>
         )}
       </section>
+      {undoOpen && (
+        <ConfirmDialog
+          title={t('travel.transfer.undoConfirmTitle')}
+          message={t('travel.transfer.undoConfirmMessage')}
+          confirmLabel={t(undoing ? 'travel.transfer.undoing' : 'travel.transfer.undoConfirm')}
+          cancelLabel={t('travel.cancel')}
+          closeLabel={t('travel.close')}
+          busy={undoing}
+          onConfirm={() => void handleUndo()}
+          onCancel={() => setUndoOpen(false)}
+        />
+      )}
     </div>
   );
 }

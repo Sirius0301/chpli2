@@ -523,6 +523,28 @@
         ]
       }
     },
+    "/api/travel/imports/{id}/undo": {
+      "post": {
+        "operationId": "TravelController_undoImport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatchDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Undo entries created by an imported batch",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
     "/api/travel/trips/{id}/export": {
       "get": {
         "operationId": "TravelController_exportTrip",
@@ -3883,6 +3905,9 @@
           "importedCount": {
             "type": "integer"
           },
+          "canUndo": {
+            "type": "boolean"
+          },
           "error": {
             "type": "string",
             "nullable": true
@@ -3904,6 +3929,7 @@
           "preview",
           "importedAt",
           "importedCount",
+          "canUndo",
           "error",
           "createdAt",
           "updatedAt"

@@ -1,5 +1,5 @@
 import { randomUUID, createHash } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { HttpException, Inject, Injectable } from '@nestjs/common';
 import type { ImportBatch, Prisma } from '@prisma/client';
 import { ERROR_CODES, MEMO_IMAGE_MAX_BYTES, type ImportBatchDto, type TripDto } from '@chpli2/shared';
 import { PrismaService } from '../shared/prisma.service';
@@ -34,6 +34,65 @@ const SOURCE_BY_EXTENSION: Record<string, ImportSource> = {
 };
 type ImportSource = ImportBatch['sourceType'];
 
+interface CreatedImportIds {
+  places: string[];
+  transports: string[];
+  activities: string[];
+  meals: string[];
+  notes: string[];
+  stays: string[];
+  photos: string[];
+  expenses: string[];
+}
+
+function emptyCreatedIds(): CreatedImportIds {
+  return {
+    places: [],
+    transports: [],
+    activities: [],
+    meals: [],
+    notes: [],
+    stays: [],
+    photos: [],
+    expenses: [],
+  };
+}
+
+function countCreated(created: CreatedImportIds): number {
+  return (
+    created.transports.length +
+    created.activities.length +
+    created.meals.length +
+    created.notes.length +
+    created.stays.length +
+    created.photos.length +
+    created.expenses.length
+  );
+}
+
+function readCreatedIds(result: Prisma.JsonValue | null): CreatedImportIds | null {
+  if (!result || typeof result !== 'object' || Array.isArray(result)) return null;
+  const created = (result as { created?: unknown }).created;
+  if (!created || typeof created !== 'object' || Array.isArray(created)) return null;
+  const record = created as Record<string, unknown>;
+  const keys: Array<keyof CreatedImportIds> = [
+    'places',
+    'transports',
+    'activities',
+    'meals',
+    'notes',
+    'stays',
+    'photos',
+    'expenses',
+  ];
+  for (const key of keys) {
+    if (!Array.isArray(record[key]) || !record[key].every((value) => typeof value === 'string')) {
+      return null;
+    }
+  }
+  return record as unknown as CreatedImportIds;
+}
+
 export interface ImportUploadFile {
   buffer: Buffer;
   originalName: string;
@@ -64,6 +123,7 @@ function toBatchDto(batch: ImportBatch): ImportBatchDto {
     preview: batch.preview as unknown as ImportBatchDto['preview'],
     importedAt: batch.importedAt?.toISOString() ?? null,
     importedCount: batch.importedCount,
+    canUndo: batch.status === 'IMPORTED' && readCreatedIds(batch.result) !== null,
     error: batch.error,
     createdAt: batch.createdAt.toISOString(),
     updatedAt: batch.updatedAt.toISOString(),
@@ -172,7 +232,7 @@ export class TravelImportsService {
         trip,
         batch.fileName,
       );
-      const count =
+      const created =
         parsed.kind === 'TEXT'
           ? await this.applyNotes(userId, trip, parsed.notes)
           : await this.applyBackup(userId, trip, parsed);
@@ -181,7 +241,8 @@ export class TravelImportsService {
         data: {
           status: 'IMPORTED',
           importedAt: new Date(),
-          importedCount: count,
+          importedCount: countCreated(created),
+          result: { version: 1, created } as unknown as Prisma.InputJsonValue,
           error: null,
         },
       });
@@ -199,25 +260,28 @@ export class TravelImportsService {
     userId: string,
     trip: TripDto,
     notes: Array<{ date: string; title: string; body: string }>,
-  ): Promise<number> {
+  ): Promise<CreatedImportIds> {
+    const created = emptyCreatedIds();
     for (const note of notes) {
-      await this.notes.create(userId, trip.id, {
+      const saved = await this.notes.create(userId, trip.id, {
         title: note.title,
         body: note.body,
         date: note.date,
         tags: [],
         locationPlaceId: null,
       });
+      created.notes.push(saved.id);
     }
-    return notes.length;
+    return created;
   }
 
   private async applyBackup(
     userId: string,
     trip: TripDto,
     parsed: Extract<ParsedImport, { kind: 'JSON' }>,
-  ): Promise<number> {
+  ): Promise<CreatedImportIds> {
     const backup = parsed.backup;
+    const created = emptyCreatedIds();
     const existingPlaces = [...trip.places];
     const placeMap = new Map<string, string>();
     const levelOrder: Record<string, number> = { COUNTRY: 0, CITY: 1, LOCATION: 2 };
@@ -239,7 +303,7 @@ export class TravelImportsService {
       if (place.parentId && !parentId) {
         throw new DomainException(ERROR_CODES.VALIDATION_ERROR, 'backup place parent is missing');
       }
-      const created = await this.places.create(userId, trip.id, {
+      const savedPlace = await this.places.create(userId, trip.id, {
         parentId,
         level: place.level,
         name: place.name,
@@ -253,18 +317,18 @@ export class TravelImportsService {
         status: place.status,
         notes: place.notes,
       });
-      existingPlaces.push(created);
-      placeMap.set(place.id, created.id);
+      created.places.push(savedPlace.id);
+      existingPlaces.push(savedPlace);
+      placeMap.set(place.id, savedPlace.id);
     }
 
-    let count = 0;
     for (const transport of backup.transports) {
       const originId = placeMap.get(transport.origin.id);
       const destinationId = placeMap.get(transport.destination.id);
       if (!originId || !destinationId) {
         throw new DomainException(ERROR_CODES.VALIDATION_ERROR, 'backup transport endpoint is missing');
       }
-      await this.transports.create(userId, trip.id, {
+      const savedTransport = await this.transports.create(userId, trip.id, {
         mode: transport.mode,
         code: transport.code,
         origin: { level: transport.origin.level, id: originId },
@@ -282,12 +346,12 @@ export class TravelImportsService {
         notes: transport.notes,
         syncToCalendar: false,
       });
-      count += 1;
+      created.transports.push(savedTransport.id);
     }
     const placeFor = (oldId: string | null): string | null =>
       oldId ? placeMap.get(oldId) ?? null : null;
     for (const activity of backup.activities) {
-      await this.activities.create(userId, trip.id, {
+      const savedActivity = await this.activities.create(userId, trip.id, {
         title: activity.title,
         category: activity.category,
         date: activity.date,
@@ -305,10 +369,10 @@ export class TravelImportsService {
         actualNotes: activity.actualNotes,
         sortOrder: activity.sortOrder,
       });
-      count += 1;
+      created.activities.push(savedActivity.id);
     }
     for (const meal of backup.meals) {
-      await this.meals.create(userId, trip.id, {
+      const savedMeal = await this.meals.create(userId, trip.id, {
         restaurant: meal.restaurant,
         mealType: meal.mealType,
         date: meal.date,
@@ -327,20 +391,20 @@ export class TravelImportsService {
         actualNotes: meal.actualNotes,
         sortOrder: meal.sortOrder,
       });
-      count += 1;
+      created.meals.push(savedMeal.id);
     }
     for (const note of backup.notes) {
-      await this.notes.create(userId, trip.id, {
+      const savedNote = await this.notes.create(userId, trip.id, {
         title: note.title,
         body: note.body,
         date: note.date,
         tags: note.tags,
         locationPlaceId: placeFor(note.locationPlaceId),
       });
-      count += 1;
+      created.notes.push(savedNote.id);
     }
     for (const stay of backup.stays) {
-      await this.stays.create(userId, trip.id, {
+      const savedStay = await this.stays.create(userId, trip.id, {
         name: stay.name,
         locationPlaceId: placeFor(stay.locationPlaceId),
         address: stay.address,
@@ -360,10 +424,10 @@ export class TravelImportsService {
         actualNotes: stay.actualNotes,
         sortOrder: stay.sortOrder,
       });
-      count += 1;
+      created.stays.push(savedStay.id);
     }
     for (const expense of backup.expenses) {
-      await this.expenses.create(userId, trip.id, {
+      const savedExpense = await this.expenses.create(userId, trip.id, {
         title: expense.title,
         category: expense.category,
         amountMinor: expense.amountMinor,
@@ -371,13 +435,13 @@ export class TravelImportsService {
         date: expense.date,
         notes: expense.notes,
       });
-      count += 1;
+      created.expenses.push(savedExpense.id);
     }
     for (const photo of backup.photos) {
       if (!photo.dataBase64) continue;
       const data = Buffer.from(photo.dataBase64, 'base64');
       const id = randomUUID();
-      await this.photos.upload(userId, trip.id, id, 'json-restore', {
+      const savedPhoto = await this.photos.upload(userId, trip.id, id, 'json-restore', {
         buffer: data,
         originalName: photo.fileName,
         size: data.length,
@@ -390,9 +454,76 @@ export class TravelImportsService {
         isCover: photo.isCover,
         hidden: photo.hidden,
       });
-      count += 1;
+      created.photos.push(savedPhoto.id);
     }
-    return count;
+    return created;
+  }
+
+  async undo(userId: string, batchId: string): Promise<ImportBatchDto> {
+    const batch = await this.prisma.importBatch.findFirst({
+      where: { id: batchId, userId },
+    });
+    if (!batch) {
+      throw notFoundException(ERROR_CODES.IMPORT_BATCH_NOT_FOUND, 'import batch not found');
+    }
+    if (batch.status === 'UNDONE') return toBatchDto(batch);
+    if (batch.status !== 'IMPORTED') {
+      throw new DomainException(ERROR_CODES.VALIDATION_ERROR, 'import batch cannot be undone');
+    }
+    const created = readCreatedIds(batch.result);
+    if (!created) {
+      throw new DomainException(
+        ERROR_CODES.VALIDATION_ERROR,
+        'import batch has no undo record',
+      );
+    }
+    for (const id of created.photos) {
+      await this.deleteIfPresent(() => this.photos.delete(userId, id));
+    }
+    for (const id of created.transports) {
+      await this.deleteIfPresent(() => this.transports.delete(userId, id));
+    }
+    for (const id of created.activities) {
+      await this.deleteIfPresent(() => this.activities.delete(userId, id));
+    }
+    for (const id of created.meals) {
+      await this.deleteIfPresent(() => this.meals.delete(userId, id));
+    }
+    for (const id of created.notes) {
+      await this.deleteIfPresent(() => this.notes.delete(userId, id));
+    }
+    for (const id of created.stays) {
+      await this.deleteIfPresent(() => this.stays.delete(userId, id));
+    }
+    for (const id of created.expenses) {
+      await this.deleteIfPresent(() => this.expenses.delete(userId, id));
+    }
+    for (const id of [...created.places].reverse()) {
+      await this.deleteIfPresent(() => this.places.delete(userId, id), true);
+    }
+    const updated = await this.prisma.importBatch.update({
+      where: { id: batchId },
+      data: {
+        status: 'UNDONE',
+        contentHash: `${batch.contentHash}:undone:${batch.id}`,
+      },
+    });
+    return toBatchDto(updated);
+  }
+
+  private async deleteIfPresent(
+    operation: () => Promise<void>,
+    allowConflict = false,
+  ): Promise<void> {
+    try {
+      await operation();
+    } catch (error) {
+      if (error instanceof HttpException) {
+        const status = error.getStatus();
+        if (status === 404 || (allowConflict && status === 409)) return;
+      }
+      throw error;
+    }
   }
 
   private async readBuffer(key: string): Promise<Buffer> {
