@@ -4,9 +4,10 @@
 >
 > 2026-12-18：已完成的切片任务书与过期走查记录已从仓库清理；决策要点保留在本文「已决策事项」，实现以代码为准。
 
-## 当前状态（2026-12-19）
+## 当前状态（2026-12-21）
 
-- **Travel 解冻与无迁移重建（2026-12-19）**：用户确认保留并采用 **Option B · 行程工作台** UI 设计，明确解冻 Travel；旧 Travel 未实际使用，明确**不做旧数据迁移**，旧测试数据可删除，后续按新功能直接建新表/新测试数据。当前进入迭代开发计划草案阶段，尚未开始代码切片。设计依据：[travel-mockups/README.md](.kimi-code/agents/docs/travel-mockups/README.md)（总览 `gallery-b.html`）；计划草案：[Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)（v2，待确认）。
+- **Travel I0 新行程与路线底座（2026-12-21）**：按已确认的无迁移方案删除旧 `Trip`/`Transport`/`Country`/`City`/`Location` 及 Travel 来源的日历/outbox 行，落地新 `Trip`、`TripDay`、`TripPlace`、`Transport`；API 改为 Trip/Place/Transport CRUD，支持同级与同城校验、端点时区、用户隔离与日历投影；Option B 首页（服务器列表/筛选/统计/下一程/概览/创建）与路线编辑壳（地点树/路线表/三套弹窗/删除确认）上线；旧 localStorage trip id、旧 geo API 与 `Trip.type` 全部移除。`scripts/create-test-data.mjs` 已生成三趟新模型样本；旧 geo seed 删除。验证：`pnpm verify:test` 480（shared 67、ui 34、API 248、host 23、calendar 35、notes 46、travel 10、bookmarks 5、growth 8、lifefolder 4）；`pnpm test:e2e:test` 92 通过；开发库迁移与新版规则测试数据已写入。
+- **Travel 解冻与无迁移重建决策（2026-12-19）**：用户确认保留并采用 **Option B · 行程工作台** UI 设计，明确解冻 Travel；旧 Travel 未实际使用，明确**不做旧数据迁移**，旧测试数据可删除。设计依据：[travel-mockups/README.md](.kimi-code/agents/docs/travel-mockups/README.md)（总览 `gallery-b.html`）；计划：[Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)（v2，已确认；I0 已交付）。
 - **Host 侧边栏导航（2026-12-19）**：按用户本轮指令解冻 Host（仅调整侧边栏顺序与点击重置导航，未修改其他冻结 app）；顺序调整为 首页 → 日历 → 行程 → 笔记 → 书签 → 成长 → 人生文件夹。每次点击模块项都会递增导航 nonce 并重新挂载对应 remote，点击当前 app 也会回到其主页（如 Notes 编辑器 → NotesHome、Travel 详情 → 行程列表、Growth 子页 → 目标页）。新增 Host 单测与 `host-nav` e2e（顺序、Notes 回主页）。测试：Host 23、`host-nav` e2e 2 项通过；全量 e2e 91 通过、1 项 `user-journey` 日历用例因周六无「次日列」而失败（与本次无关）。
 - **Notes 预览换行保留（2026-12-19）**：预览/分屏/阅读视图新增本地 `remark-hard-breaks` 插件，使 Markdown 文本中的单个换行显示为 `<br>`，`\n\n` 仍为独立段落，长文连续行与编辑器行结构一致；段落间距由 0.4em 调整为 1.5em，源文空行在预览中有可见间隔；代码块/行内代码不受影响。新增单元测试覆盖单换行与空行分段，Notes 测试 46、Notes 相关 e2e 37 通过。
 - **Notes 抽屉折叠（2026-12-19）**：左侧搜索与标签栏的抽屉按钮放在侧栏头部「新建笔记」旁边，仅保留图标（保留 `aria-label`，无可见文字/tooltip）；收起后仅保留顶部窄工具栏（含图标展开按钮与「新建笔记」），主区域随之扩展；窄屏默认收起，与 Calendar 筛选栏一致。编辑器标题/发布信息区新增向下抽屉按钮，收起后正文 canvas 占用释放出的高度。中/英/德文案齐全；新增 `notes-drawers` e2e 覆盖侧栏宽度变化、仅图标按钮、窄屏默认状态与正文高度增长。测试：Notes 45、`pnpm check:i18n`、Notes 相关 e2e 全部通过。
@@ -82,13 +83,14 @@
 | Life Folder | L1 | 分类体系 + 文件记录（MinIO）+ 模板 + 推荐；敏感默认私有 | 已交付（2026-11-14） |
 | Life Folder | L2 | 对话协助（OpenAI 兼容网关，env 配置，未配置 503 降级） | 待启动（网关设计见 L1 决策） |
 
-### Travel 模块（旧实现；2026-12-19 起无迁移重建）
-- 旧 Plan/Memory 双形态、同级地图连线、日历同步投影曾交付；用户确认旧 Travel 未实际使用，不迁移旧数据，按 Option B UI 和新模型重建，不保留旧 API/数据兼容。
+### Travel 模块（2026-12-19 起无迁移重建）
+- **I0 已交付（2026-12-21）**：新 Trip/TripDay/TripPlace/Transport 数据模型、Trip/Place/Transport API、B 首页与路线编辑壳、按 Transport 计划时间与端点时区的日历投影、三语与用户隔离；I1 起继续 Activity/Meal/Note、展示页、照片、导入、地图等迭代。
+- 旧 Plan/Memory 双形态与全局 Country/City/Location 参考数据已删除；旧 Travel 未实际使用，不迁移旧数据、不保留旧 API/数据兼容。
 
 ## 已决策事项
 
-- 2026-12-19 **Travel 无迁移重建**：旧 Travel 未实际使用；用户确认不迁移旧数据、旧测试数据可删除，按新的 TripPlace/分类对象模型和新测试数据直接重建；计划 v2 见 `.kimi-code/agents/docs/Travel-Iteration-Plan.md`。
-- 2026-12-19 **Travel 解冻与 UI 设计确认**：用户确认保留/采用 Option B UI（见 `.kimi-code/agents/docs/travel-mockups/`），明确解冻 Travel，进入迭代开发计划讨论；计划草案见 `.kimi-code/agents/docs/Travel-Iteration-Plan.md`，待确认，尚未开始代码切片。
+- 2026-12-19 **Travel 无迁移重建**：旧 Travel 未实际使用；用户确认不迁移旧数据、旧测试数据可删除，按新的 TripPlace/分类对象模型和新测试数据直接重建；计划 v2 见 `.kimi-code/agents/docs/Travel-Iteration-Plan.md`。**2026-12-21 I0 已交付**：新表/新 API/Option B 首页与路线壳/日历投影；旧 geo seed 删除，三趟样本由 `scripts/create-test-data.mjs` 生成。
+- 2026-12-19 **Travel 解冻与 UI 设计确认**：用户确认保留/采用 Option B UI（见 `.kimi-code/agents/docs/travel-mockups/`），明确解冻 Travel，进入迭代开发计划讨论；计划见 `.kimi-code/agents/docs/Travel-Iteration-Plan.md`，已确认，I0 于 2026-12-21 交付。
 - 2026-12-18 **UI 视觉升级方向（用户选择 + 全 app 解冻）**：用户确认方向四「玻璃拟态」的品牌蓝轻量版——保留 CHPLI 蓝色 Logo 与 C/H/P/L/I 价值观、浅蓝渐变背景、玻璃质感卡片、柔和阴影、山景 hero、图标导航/模块卡、笔记缩略图；**保留现有信息架构与操作习惯**，不改导航模块、不新增悬浮入口。用户明确「UI 设计可以解冻所有 app」，本轮 UI 设计覆盖 Host 及 6 个 remote；产品仍保留逐 app 迁移、逐 app 跑测试的纪律。实现落点：`packages/ui` token + `Icon`、Host 壳层/首页、HomeNotes 缩略图、`NoteHomeCardDto.coverImageId`（共享契约 + API + 快照）。
 - 2026-11-27 **Memo/Notes 功能排期确认**：N-11 Mermaid、N-01 Notes 回收站、M-03 通知深链接、M-01 Memo 搜索、N-02 标签/分类管理、N-03 搜索高亮/摘要、M-04 跳转到指定日期、N-04 版本 Diff 均已交付；下一刀为 N-05 出链/反链上下文。M-02 单次实例编辑暂不做（需“实例例外”模型）；N-09 评论/公开分享继续 Hold；N-08 通用附件、N-10 富文本大改、M-08 通知时间配置暂缓。详见 `.kimi-code/agents/docs/CHPLI-Memo-Notes-Feature-Backlog.md`。
 - 2026-11-27 **迭代冻结**：只允许修改 Memo（Calendar）/Notes 及其依赖；Host/Travel/Bookmarks/Growth/LifeFolder 冻结，按用户明确指令单个解冻。解冻前不得以“统一 UI”为由批量修改。

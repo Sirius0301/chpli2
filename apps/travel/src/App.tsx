@@ -1,7 +1,7 @@
 import './i18n';
 import { useEffect, useState } from 'react';
-import TripList from './components/TripList';
-import TripDetail from './components/TripDetail';
+import TravelHome from './components/TravelHome';
+import TripEditor from './components/TripEditor';
 
 export interface TravelAppProps {
   /** When provided (e.g. navigating from the calendar), open this trip directly. */
@@ -20,9 +20,7 @@ export default function TravelApp({ initialTripId }: TravelAppProps = {}) {
   }, [initialTripId]);
 
   if (view.kind === 'detail') {
-    return (
-      <TripDetail tripId={view.tripId} onBack={() => setView({ kind: 'list' })} />
-    );
+    return <TripEditor tripId={view.tripId} onBack={() => setView({ kind: 'list' })} />;
   }
-  return <TripList onOpen={(tripId) => setView({ kind: 'detail', tripId })} />;
+  return <TravelHome onOpen={(tripId) => setView({ kind: 'detail', tripId })} />;
 }

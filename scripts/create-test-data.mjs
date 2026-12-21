@@ -276,9 +276,13 @@ for (const off of [7, 14]) {
     await api('PUT', `/api/memos/${M(9)}/completion`, { date: d(off), completed: false });
   }
 }
-if (m9.date !== d(friOffset)) {
-  await api('PATCH', `/api/memos/${M(9)}`, { date: d(friOffset), updatedAt: m9.updatedAt });
-}
+// 旧数据可能来自更早的运行：同时归位日期与结束日，避免下一次运行
+// 找不到未来的周五实例（POST 对已存在的 id 是幂等返回，不会更新字段）。
+await api('PATCH', `/api/memos/${M(9)}`, {
+  date: d(friOffset),
+  repeatEnd: d(40),
+  updatedAt: m9.updatedAt,
+});
 await api('PUT', `/api/memos/${M(9)}/completion`, { date: d(friOffset + 7), completed: true });
 await api('PUT', `/api/memos/${M(9)}/completion`, { date: d(friOffset + 14), completed: true });
 ok('每周例会（锚定周五）已完成 2 个未来实例（导航到对应周可见划线）');
@@ -299,107 +303,164 @@ ok('今日备忘上传 2 张图片');
 
 // ---------- 2. Travel ----------
 console.log('\n■ 行程');
-const T = (n) => `10000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-// 参考数据（国家/城市/地点）可能被测试重置清空：为空时自动重新 seed。
-let countries = await api('GET', '/api/travel/countries');
-if (!countries.length) {
-  console.log('  旅行参考数据为空，重新执行 db:seed…');
-  execFileSync('pnpm', ['-C', 'services/api', 'db:seed'], { stdio: 'inherit' });
-  countries = await api('GET', '/api/travel/countries');
-}
-const cn = countries.find((c) => c.code === 'CN' || c.name?.includes('中国')) ?? countries[0];
-const jp = countries.find((c) => c.code === 'JP' || c.name?.includes('日本')) ?? countries[1];
-const cnCities = await api('GET', `/api/travel/countries/${cn.id}/cities`);
-const sh = cnCities.find((c) => c.name?.includes('上海')) ?? cnCities[0];
-const cd = cnCities.find((c) => c.name?.includes('成都')) ?? cnCities[1] ?? cnCities[0];
-const shLocs = await api('GET', `/api/travel/cities/${sh.id}/locations`);
-const locA = shLocs[0];
-const locB = shLocs[1] ?? shLocs[0];
+const travel = '/api/travel';
+const deleteTripsByTitle = async (title) => {
+  const trips = await api('GET', `${travel}/trips`);
+  for (const trip of trips.filter((item) => item.title === title)) {
+    await api('DELETE', `${travel}/trips/${trip.id}`);
+  }
+};
+const createSampleTrip = async (title, startDate, endDate, status, travelers = []) => {
+  await deleteTripsByTitle(title);
+  return api('POST', `${travel}/trips`, { title, startDate, endDate, status, travelers });
+};
+const addPlace = async (tripId, body) =>
+  api('POST', `${travel}/trips/${tripId}/places`, body);
+const addTransport = async (tripId, body) =>
+  api('POST', `${travel}/trips/${tripId}/transports`, body);
 
-// 行程 POST 无客户端 id（cuid 服务端生成）且无列表/删除端点：用标题经 SQL
-// 查重复用，多余的重复行程连同交通段一并清掉（FK 级联），保证脚本幂等。
-const ensureTrip = async (title, type) => {
-  const sql = (query) =>
-    execFileSync(
-      'docker',
-      ['exec', 'chpli2-postgres', 'psql', '-U', 'chpli2', '-d', 'chpli2', '-tAc', query],
-      { encoding: 'utf8' },
-    ).trim();
-  const existing = sql(
-    `SELECT id FROM "Trip" WHERE "userId" = '${uid}' AND title = '${title}' ORDER BY "createdAt" ASC`,
-  )
-    .split('\n')
-    .filter(Boolean);
-  let id = existing[0];
-  if (!id) {
-    id = (await api('POST', '/api/travel/trips', { title, type })).id;
-  }
-  for (const extra of existing.slice(1)) {
-    sql(`DELETE FROM "Trip" WHERE id = '${extra}' AND "userId" = '${uid}'`);
-    console.log(`  · 清理重复行程「${title}」(${extra})`);
-  }
-  return { id, title };
-};
-const trip1 = await ensureTrip('日本关西 5 日游（计划）', 'PLAN');
-const trip2 = await ensureTrip('2025 川西徒步（回忆）', 'MEMORY');
-ok(`行程 2 个：${trip1.title} / ${trip2.title}（SQL 查重复用，重复已清理）`);
-// 历史版本脚本在同一行程上重复插过交通段：先按 (行程, 方式, 出发时间) 去重保留最早一条。
-execFileSync(
-  'docker',
-  [
-    'exec',
-    'chpli2-postgres',
-    'psql',
-    '-U',
-    'chpli2',
-    '-d',
-    'chpli2',
-    '-c',
-    `DELETE FROM "Transport" t USING "Transport" keep WHERE t."tripId" = keep."tripId" AND t.mode = keep.mode AND COALESCE(t."plannedDepartureAt", t."actualDepartureAt") = COALESCE(keep."plannedDepartureAt", keep."actualDepartureAt") AND t.id > keep.id AND t."tripId" IN ('${trip1.id}', '${trip2.id}');`,
-  ],
-  { stdio: 'pipe' },
+const europe = await createSampleTrip(
+  '2026 欧洲之旅',
+  '2026-12-26',
+  '2027-01-14',
+  'PLANNED',
+  ['CiCi', 'Shimin'],
 );
-// 交通段同样按 方式+出发时间 查重（GET 行程详情含 transports），不存在才创建。
-const ensureTransport = async (tripId, payload) => {
-  const trip = await api('GET', `/api/travel/trips/${tripId}`);
-  const timeKey = payload.plannedDepartureAt ?? payload.actualDepartureAt;
-  const exists = trip.transports.some(
-    (t) => t.mode === payload.mode && (t.plannedDepartureAt ?? t.actualDepartureAt) === timeKey,
-  );
-  if (!exists) await api('POST', `/api/travel/trips/${tripId}/transports`, payload);
-};
-await ensureTransport(trip1.id, {
-  mode: 'FLIGHT',
-  syncToCalendar: true,
-  origin: { level: 'COUNTRY', id: cn.id },
-  destination: { level: 'COUNTRY', id: jp.id },
-  plannedDepartureAt: '2026-12-01T08:30:00+08:00',
-  plannedArrivalAt: '2026-12-01T12:05:00+09:00',
+const germany = await addPlace(europe.id, {
+  level: 'COUNTRY',
+  name: 'Germany',
+  timezone: 'Europe/Berlin',
 });
-await ensureTransport(trip1.id, {
+const switzerland = await addPlace(europe.id, {
+  level: 'COUNTRY',
+  name: 'Switzerland',
+  timezone: 'Europe/Zurich',
+});
+const berlin = await addPlace(europe.id, {
+  level: 'CITY',
+  parentId: germany.id,
+  name: 'Berlin',
+  timezone: 'Europe/Berlin',
+});
+const munich = await addPlace(europe.id, {
+  level: 'CITY',
+  parentId: germany.id,
+  name: 'Munich',
+  timezone: 'Europe/Berlin',
+});
+const basel = await addPlace(europe.id, {
+  level: 'CITY',
+  parentId: switzerland.id,
+  name: 'Basel',
+  timezone: 'Europe/Zurich',
+});
+const berlinStation = await addPlace(europe.id, {
+  level: 'LOCATION',
+  parentId: berlin.id,
+  name: 'Berlin Hauptbahnhof',
+});
+const alexanderplatz = await addPlace(europe.id, {
+  level: 'LOCATION',
+  parentId: berlin.id,
+  name: 'Alexanderplatz',
+});
+await addTransport(europe.id, {
   mode: 'TRAIN',
-  origin: { level: 'CITY', id: sh.id },
-  destination: { level: 'CITY', id: cd.id },
-  plannedDepartureAt: '2026-12-02T07:00:00+08:00',
-  plannedArrivalAt: '2026-12-02T15:20:00+08:00',
+  origin: { level: 'CITY', id: berlin.id },
+  destination: { level: 'CITY', id: munich.id },
+  code: 'ICE 103',
+  plannedDepartureAt: '2026-12-27T09:30:00+01:00',
+  plannedArrivalAt: '2026-12-27T13:45:00+01:00',
 });
-await ensureTransport(trip1.id, {
+await addTransport(europe.id, {
+  mode: 'TRAIN',
+  origin: { level: 'CITY', id: munich.id },
+  destination: { level: 'CITY', id: basel.id },
+  plannedDepartureAt: '2026-12-29T10:00:00+01:00',
+  plannedArrivalAt: '2026-12-29T13:15:00+01:00',
+});
+await addTransport(europe.id, {
   mode: 'SUBWAY',
+  origin: { level: 'LOCATION', id: berlinStation.id },
+  destination: { level: 'LOCATION', id: alexanderplatz.id },
+  plannedDepartureAt: '2026-12-26T18:10:00+01:00',
+  plannedArrivalAt: '2026-12-26T18:25:00+01:00',
   syncToCalendar: false,
-  origin: { level: 'LOCATION', id: locA.id },
-  destination: { level: 'LOCATION', id: locB.id },
-  plannedDepartureAt: '2026-12-02T16:10:00+08:00',
-  plannedArrivalAt: '2026-12-02T16:40:00+08:00',
 });
-await ensureTransport(trip2.id, {
-  mode: 'BUS',
-  origin: { level: 'CITY', id: cd.id },
-  destination: { level: 'CITY', id: sh.id },
-  actualDepartureAt: '2025-04-05T08:00:00+08:00',
-  actualArrivalAt: '2025-04-05T18:30:00+08:00',
+
+const kyushu = await createSampleTrip(
+  '2025 福冈 · 温泉美食',
+  '2025-05-26',
+  '2025-05-31',
+  'ENDED',
+);
+const japan = await addPlace(kyushu.id, {
+  level: 'COUNTRY',
+  name: 'Japan',
+  timezone: 'Asia/Tokyo',
 });
-ok('交通段 4 个（国家/城市/位置三级，PLAN 含同步日历段，MEMORY 仅实际时间；按 方式+时间 查重）');
-edge('同城起终点相同、跨层级连接会被 422 拒绝（设计约束，未创建）');
+const fukuoka = await addPlace(kyushu.id, {
+  level: 'CITY',
+  parentId: japan.id,
+  name: 'Fukuoka',
+  timezone: 'Asia/Tokyo',
+});
+const hakata = await addPlace(kyushu.id, {
+  level: 'LOCATION',
+  parentId: fukuoka.id,
+  name: 'Hakata',
+});
+const tenjin = await addPlace(kyushu.id, {
+  level: 'LOCATION',
+  parentId: fukuoka.id,
+  name: 'Tenjin',
+});
+await addTransport(kyushu.id, {
+  mode: 'SUBWAY',
+  origin: { level: 'LOCATION', id: hakata.id },
+  destination: { level: 'LOCATION', id: tenjin.id },
+  plannedDepartureAt: '2025-05-27T10:00:00+09:00',
+  plannedArrivalAt: '2025-05-27T10:25:00+09:00',
+  actualDepartureAt: '2025-05-27T10:06:00+09:00',
+  actualArrivalAt: '2025-05-27T10:32:00+09:00',
+});
+
+const jiangnan = await createSampleTrip(
+  '2025 七夕 · 水韵江南',
+  '2025-08-29',
+  '2025-08-31',
+  'ENDED',
+);
+const china = await addPlace(jiangnan.id, {
+  level: 'COUNTRY',
+  name: '中国',
+  timezone: 'Asia/Shanghai',
+});
+const shanghai = await addPlace(jiangnan.id, {
+  level: 'CITY',
+  parentId: china.id,
+  name: '上海',
+  timezone: 'Asia/Shanghai',
+});
+const suzhou = await addPlace(jiangnan.id, {
+  level: 'CITY',
+  parentId: china.id,
+  name: '苏州',
+  timezone: 'Asia/Shanghai',
+});
+await addTransport(jiangnan.id, {
+  mode: 'TRAIN',
+  origin: { level: 'CITY', id: shanghai.id },
+  destination: { level: 'CITY', id: suzhou.id },
+  plannedDepartureAt: '2025-08-30T09:00:00+08:00',
+  plannedArrivalAt: '2025-08-30T09:35:00+08:00',
+  actualDepartureAt: '2025-08-30T09:08:00+08:00',
+  actualArrivalAt: '2025-08-30T09:41:00+08:00',
+});
+
+ok('行程 3 个：2026 欧洲之旅（计划）、2025 福冈、2025 七夕（回忆）');
+ok('TripPlace 树：国家/城市/地点三级，交通段按同级规则创建');
+ok('计划行程写入日历（未同步的市内段除外）；回忆行程不产生日历事件');
 
 // ---------- 3. Notes ----------
 console.log('\n■ 笔记');

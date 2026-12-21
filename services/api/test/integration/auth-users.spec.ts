@@ -373,7 +373,7 @@ describe('per-user data isolation (E35)', () => {
     const created = await request(app.getHttpServer() as Express)
       .post('/api/travel/trips')
       .set('Authorization', `Bearer ${alice.token}`)
-      .send({ title: 'Ivan trip', type: 'PLAN' });
+      .send({ title: 'Ivan trip', startDate: '2026-12-01', endDate: '2026-12-03' });
     expect(created.status).toBe(201);
     const tripId = created.body.id as string;
 

@@ -1,10 +1,18 @@
-# Travel 迭代开发计划 v2（无迁移重建 · 草案）
+# Travel 迭代开发计划 v2（无迁移重建）
 
-> 2026-12-19 · 状态：**待确认** · 本轮只做规划，不开始代码切片。
+> 2026-12-19 规划 · 2026-12-21 I0 交付 · 状态：**已确认，I0 已实施**。
 >
 > 用户决定：旧 Travel 未实际使用，**不做旧数据迁移**；旧测试数据可以删除；按新功能直接建新表、新测试数据。
 > UI 设计已确认：**Option B · 行程工作台**。设计依据：`.kimi-code/agents/docs/travel-mockups/README.md`、`gallery-b.html`。
 > Travel 已于 2026-12-19 按用户指令解冻；Host、Bookmarks、Growth、LifeFolder 仍冻结。
+
+## 0. I0 交付（2026-12-21）
+
+- **旧数据清理**：migration `20261219000000_travel_rebuild` 删除旧 `Trip`/`Transport`/`Country`/`City`/`Location`，并清理 Travel 来源的 `CalendarEvent` 与 `Transport*` outbox 行为；其他模块数据不动。
+- **新底座**：`Trip`（手动状态、必填起止日期、同行人/预算）、`TripDay`、`TripPlace`（国家/城市/地点树，坐标/时区）、`Transport`（同级端点、端点时区、计划/实际时间、日历同步开关）与手写 DTO/OpenAPI。
+- **API**：Trip 列表/创建/详情/更新/删除；TripPlace 创建/更新/删除；Transport 创建/更新/删除；同级、同城、时间顺序、时区与用户隔离校验；计划时间经 outbox 投影到 Calendar，删行程/删交通段同步移除投影。
+- **Travel UI**：Option B 风格首页（服务器列表、状态筛选、搜索、统计、下一程、概览、创建弹窗）与路线编辑壳（地点树、路线表、Trip/Place/Transport 弹窗、删除确认、三语）。I0 只展示已实现的边界；展示页与时间轴在后续迭代加入。
+- **验证与数据**：`scripts/create-test-data.mjs` 的 Travel 部分改为三趟新模型样本；API 集成/契约、Travel 组件和 Travel e2e 全部按新接口重写；旧 geo seed 已移除。验证记录见 ROADMAP 与提交说明。
 
 ## 1. 目标
 

@@ -27,8 +27,6 @@ export class CalendarSyncService implements OnModuleInit {
   }
 
   async handleUpsert(payload: TransportEventPayload): Promise<void> {
-    // MEMORY trips never sync to the calendar.
-    if (payload.tripType === 'MEMORY') return;
     // A transport without any planned time has nothing to show; make sure no
     // stale event lingers (idempotent no-op when nothing exists).
     if (payload.startsAt == null && payload.endsAt == null) {

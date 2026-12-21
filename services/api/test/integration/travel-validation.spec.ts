@@ -1,50 +1,75 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
-import type { CityDto, CountryDto, LocationDto, TripDto } from '@chpli2/shared';
+import type { TripDto, TripPlaceDto, TripSummaryDto } from '@chpli2/shared';
 import {
   api,
   createTestApp,
   migrateDeploy,
   registerTestUser,
   resetDatabase,
-  seed,
 } from '../helpers';
 
-/** Input validation, route rules and persistence, exercised over HTTP. */
-describe('Travel validation and persistence (integration)', () => {
+/** New Travel v2 API: trip meta, TripPlace hierarchy, route validation and persistence. */
+describe('Travel v2 trips, places and transports (integration)', () => {
   let app: INestApplication;
-  let germany: CountryDto;
-  let china: CountryDto;
-  let berlin: CityDto;
-  let munich: CityDto;
-  let berlinLocations: LocationDto[];
+  let baseTrip: TripDto;
+  let germany: TripPlaceDto;
+  let berlin: TripPlaceDto;
+  let munich: TripPlaceDto;
+  let berlinA: TripPlaceDto;
+  let berlinB: TripPlaceDto;
+  let munichA: TripPlaceDto;
+  let munichB: TripPlaceDto;
+
+  const dateRange = { startDate: '2026-12-01', endDate: '2026-12-03' };
 
   beforeAll(async () => {
     migrateDeploy();
     app = await createTestApp();
     await resetDatabase(app);
-    await registerTestUser(app, 'travel-tester');
-    await seed(app);
+    await registerTestUser(app, 'travel-v2-tester');
 
-    const countries = (await api(app).get('/api/travel/countries')).body as CountryDto[];
-    germany = countries.find((c) => c.code === 'DE')!;
-    china = countries.find((c) => c.code === 'CN')!;
-    const germanCities = (
-      await api(app).get(`/api/travel/countries/${germany.id}/cities`)
-    ).body as CityDto[];
-    berlin = germanCities.find((c) => c.name === 'Berlin')!;
-    munich = germanCities.find((c) => c.name === 'Munich')!;
-    berlinLocations = (
-      await api(app).get(`/api/travel/cities/${berlin.id}/locations`)
-    ).body as LocationDto[];
-
-    const munichLocations = (
-      await api(app).get(`/api/travel/cities/${munich.id}/locations`)
-    ).body as LocationDto[];
-
-    // Cross-city location pair used by the CITY_MISMATCH test.
-    expect(berlinLocations[0]!.cityId).toBe(berlin.id);
-    expect(munichLocations[0]!.cityId).toBe(munich.id);
+    baseTrip = await createTrip('Base fixture trip');
+    germany = await createPlace(baseTrip.id, {
+      level: 'COUNTRY',
+      name: 'Germany',
+      timezone: 'Europe/Berlin',
+      latitude: 51.1,
+      longitude: 10.4,
+    });
+    berlin = await createPlace(baseTrip.id, {
+      level: 'CITY',
+      parentId: germany.id,
+      name: 'Berlin',
+      timezone: 'Europe/Berlin',
+    });
+    munich = await createPlace(baseTrip.id, {
+      level: 'CITY',
+      parentId: germany.id,
+      name: 'Munich',
+      timezone: 'Europe/Berlin',
+    });
+    berlinA = await createPlace(baseTrip.id, {
+      level: 'LOCATION',
+      parentId: berlin.id,
+      name: 'Berlin A',
+      timezone: 'Europe/Berlin',
+    });
+    berlinB = await createPlace(baseTrip.id, {
+      level: 'LOCATION',
+      parentId: berlin.id,
+      name: 'Berlin B',
+    });
+    munichA = await createPlace(baseTrip.id, {
+      level: 'LOCATION',
+      parentId: munich.id,
+      name: 'Munich A',
+    });
+    munichB = await createPlace(baseTrip.id, {
+      level: 'LOCATION',
+      parentId: munich.id,
+      name: 'Munich B',
+    });
   });
 
   afterAll(async () => {
@@ -52,26 +77,126 @@ describe('Travel validation and persistence (integration)', () => {
     await app.close();
   });
 
-  async function createTrip(type: 'PLAN' | 'MEMORY' = 'PLAN'): Promise<TripDto> {
-    const res = await api(app).post('/api/travel/trips').send({ title: 'T', type });
-    expect(res.status).toBe(201);
+  async function createTrip(title: string, extra: Record<string, unknown> = {}): Promise<TripDto> {
+    const res = await api(app)
+      .post('/api/travel/trips')
+      .send({ title, ...dateRange, ...extra });
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
     return res.body as TripDto;
   }
 
-  it('exposes geo endpoints with the seeded reference data', async () => {
-    const countries = (await api(app).get('/api/travel/countries')).body as CountryDto[];
-    expect(countries.map((c) => c.code).sort()).toEqual(['CN', 'DE', 'JP']);
-    const cities = (
-      await api(app).get(`/api/travel/countries/${china.id}/cities`)
-    ).body as CityDto[];
-    expect(cities.map((c) => c.name).sort()).toEqual(['Beijing', 'Shanghai']);
-    expect(berlinLocations.length).toBeGreaterThanOrEqual(2);
+  async function createPlace(
+    tripId: string,
+    body: Record<string, unknown>,
+  ): Promise<TripPlaceDto> {
+    const res = await api(app).post(`/api/travel/trips/${tripId}/places`).send(body);
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    return res.body as TripPlaceDto;
+  }
+
+  it('creates trips with day rows and exposes them through the server list', async () => {
+    expect(baseTrip.status).toBe('PLANNED');
+    expect(baseTrip.startDate).toBe('2026-12-01');
+    expect(baseTrip.endDate).toBe('2026-12-03');
+    expect(baseTrip.days.map((d) => d.date)).toEqual([
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+    ]);
+    const refreshed = (await api(app).get(`/api/travel/trips/${baseTrip.id}`)).body as TripDto;
+    expect(refreshed.placeCount).toBe(7);
+    expect(refreshed.places).toHaveLength(7);
+
+    const list = (await api(app).get('/api/travel/trips')).body as TripSummaryDto[];
+    expect(list.some((trip) => trip.id === baseTrip.id)).toBe(true);
+    expect(list.find((trip) => trip.id === baseTrip.id)?.transportCount).toBe(0);
+    expect(list.find((trip) => trip.id === baseTrip.id)?.placeCount).toBe(7);
+  });
+
+  it('creates the TripPlace hierarchy and rejects invalid parents', async () => {
+    expect(germany.level).toBe('COUNTRY');
+    expect(berlin.parentId).toBe(germany.id);
+    expect(berlinA.parentId).toBe(berlin.id);
+
+    const cityWithoutCountry = await api(app)
+      .post(`/api/travel/trips/${baseTrip.id}/places`)
+      .send({ level: 'CITY', name: 'Orphan city' });
+    expect(cityWithoutCountry.status).toBe(400);
+    expect(cityWithoutCountry.body).toMatchObject({ errorCode: 'VALIDATION_ERROR' });
+
+    const countryWithParent = await api(app)
+      .post(`/api/travel/trips/${baseTrip.id}/places`)
+      .send({ level: 'COUNTRY', name: 'Nested country', parentId: germany.id });
+    expect(countryWithParent.status).toBe(400);
+    expect(countryWithParent.body).toMatchObject({ errorCode: 'VALIDATION_ERROR' });
+
+    const locationWithCountryParent = await api(app)
+      .post(`/api/travel/trips/${baseTrip.id}/places`)
+      .send({ level: 'LOCATION', name: 'Bad parent', parentId: germany.id });
+    expect(locationWithCountryParent.status).toBe(400);
+    expect(locationWithCountryParent.body).toMatchObject({ errorCode: 'VALIDATION_ERROR' });
+  });
+
+  it('rejects an invalid timezone', async () => {
+    const res = await api(app)
+      .post(`/api/travel/trips/${baseTrip.id}/places`)
+      .send({ level: 'CITY', name: 'Bad TZ', parentId: germany.id, timezone: 'Mars/Olympus' });
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ errorCode: 'VALIDATION_ERROR' });
+  });
+
+  it('lists, searches and filters trips', async () => {
+    const filtered = await createTrip('Filtered plan trip');
+    const ended = await createTrip('Ended filter trip', { status: 'ENDED' });
+
+    const byTitle = (
+      await api(app).get('/api/travel/trips').query({ q: 'Filtered plan' })
+    ).body as TripSummaryDto[];
+    expect(byTitle.map((trip) => trip.id)).toEqual([filtered.id]);
+
+    const byStatus = (
+      await api(app).get('/api/travel/trips').query({ status: 'ENDED' })
+    ).body as TripSummaryDto[];
+    expect(byStatus.every((trip) => trip.status === 'ENDED')).toBe(true);
+    expect(byStatus.some((trip) => trip.id === ended.id)).toBe(true);
+  });
+
+  it('updates trip metadata and reconciles day rows when dates change', async () => {
+    const trip = await createTrip('Dates to change');
+    const res = await api(app)
+      .patch(`/api/travel/trips/${trip.id}`)
+      .send({ title: 'Dates changed', startDate: '2026-12-02', endDate: '2026-12-04', status: 'ONGOING' });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      title: 'Dates changed',
+      status: 'ONGOING',
+      startDate: '2026-12-02',
+      endDate: '2026-12-04',
+    });
+    expect((res.body as TripDto).days.map((d) => d.date)).toEqual([
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+    ]);
+  });
+
+  it('rejects a reversed date range and an invalid status', async () => {
+    const reversed = await api(app)
+      .post('/api/travel/trips')
+      .send({ title: 'Bad dates', startDate: '2026-12-05', endDate: '2026-12-01' });
+    expect(reversed.status).toBe(400);
+    expect(reversed.body).toMatchObject({ errorCode: 'VALIDATION_ERROR' });
+
+    const badStatus = await api(app)
+      .post('/api/travel/trips')
+      .send({ title: 'Bad status', ...dateRange, status: 'MEMORY' });
+    expect(badStatus.status).toBe(400);
+    expect(badStatus.body).toMatchObject({ errorCode: 'VALIDATION_ERROR' });
   });
 
   it('rejects country->city routes with ROUTE_LEVEL_MISMATCH', async () => {
-    const trip = await createTrip();
     const res = await api(app)
-      .post(`/api/travel/trips/${trip.id}/transports`)
+      .post(`/api/travel/trips/${baseTrip.id}/transports`)
       .send({
         mode: 'FLIGHT',
         origin: { level: 'COUNTRY', id: germany.id },
@@ -82,25 +207,20 @@ describe('Travel validation and persistence (integration)', () => {
   });
 
   it('rejects cross-city location routes with ROUTE_CITY_MISMATCH', async () => {
-    const trip = await createTrip();
-    const munichLocations = (
-      await api(app).get(`/api/travel/cities/${munich.id}/locations`)
-    ).body as LocationDto[];
     const res = await api(app)
-      .post(`/api/travel/trips/${trip.id}/transports`)
+      .post(`/api/travel/trips/${baseTrip.id}/transports`)
       .send({
         mode: 'CAR',
-        origin: { level: 'LOCATION', id: berlinLocations[0]!.id },
-        destination: { level: 'LOCATION', id: munichLocations[0]!.id },
+        origin: { level: 'LOCATION', id: berlinA.id },
+        destination: { level: 'LOCATION', id: munichA.id },
       });
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({ errorCode: 'ROUTE_CITY_MISMATCH' });
   });
 
   it('rejects identical endpoints with ROUTE_SAME_ENDPOINT', async () => {
-    const trip = await createTrip();
     const res = await api(app)
-      .post(`/api/travel/trips/${trip.id}/transports`)
+      .post(`/api/travel/trips/${baseTrip.id}/transports`)
       .send({
         mode: 'WALK',
         origin: { level: 'CITY', id: berlin.id },
@@ -110,10 +230,9 @@ describe('Travel validation and persistence (integration)', () => {
     expect(res.body).toMatchObject({ errorCode: 'ROUTE_SAME_ENDPOINT' });
   });
 
-  it('rejects planned arrival before departure with TIME_ORDER_INVALID', async () => {
-    const trip = await createTrip();
-    const res = await api(app)
-      .post(`/api/travel/trips/${trip.id}/transports`)
+  it('rejects invalid planned and actual time order', async () => {
+    const planned = await api(app)
+      .post(`/api/travel/trips/${baseTrip.id}/transports`)
       .send({
         mode: 'TRAIN',
         origin: { level: 'CITY', id: berlin.id },
@@ -121,14 +240,11 @@ describe('Travel validation and persistence (integration)', () => {
         plannedDepartureAt: '2026-12-01T11:00:00Z',
         plannedArrivalAt: '2026-12-01T09:00:00Z',
       });
-    expect(res.status).toBe(400);
-    expect(res.body).toMatchObject({ errorCode: 'TIME_ORDER_INVALID' });
-  });
+    expect(planned.status).toBe(400);
+    expect(planned.body).toMatchObject({ errorCode: 'TIME_ORDER_INVALID' });
 
-  it('rejects actual arrival before departure with TIME_ORDER_INVALID', async () => {
-    const trip = await createTrip();
-    const res = await api(app)
-      .post(`/api/travel/trips/${trip.id}/transports`)
+    const actual = await api(app)
+      .post(`/api/travel/trips/${baseTrip.id}/transports`)
       .send({
         mode: 'BUS',
         origin: { level: 'CITY', id: berlin.id },
@@ -136,92 +252,153 @@ describe('Travel validation and persistence (integration)', () => {
         actualDepartureAt: '2026-11-01T10:00:00Z',
         actualArrivalAt: '2026-11-01T09:00:00Z',
       });
-    expect(res.status).toBe(400);
-    expect(res.body).toMatchObject({ errorCode: 'TIME_ORDER_INVALID' });
+    expect(actual.status).toBe(400);
+    expect(actual.body).toMatchObject({ errorCode: 'TIME_ORDER_INVALID' });
   });
 
-  it('accepts planned times in the past and persists them', async () => {
-    const trip = await createTrip();
+  it('accepts a same-city location route and resolves endpoint data', async () => {
     const res = await api(app)
-      .post(`/api/travel/trips/${trip.id}/transports`)
-      .send({
-        mode: 'FLIGHT',
-        origin: { level: 'COUNTRY', id: germany.id },
-        destination: { level: 'COUNTRY', id: china.id },
-        plannedDepartureAt: '2019-05-01T08:00:00+02:00',
-        plannedArrivalAt: '2019-05-01T22:30:00+08:00',
-      });
-    expect(res.status).toBe(201);
-    expect(res.body.plannedDepartureAt).toBe('2019-05-01T06:00:00.000Z');
-    expect(res.body.origin).toMatchObject({ level: 'COUNTRY', name: 'Germany' });
-    expect(res.body.destination).toMatchObject({ level: 'COUNTRY', name: 'China' });
-  });
-
-  it('accepts same-city location routes and resolves endpoint names', async () => {
-    const trip = await createTrip();
-    const res = await api(app)
-      .post(`/api/travel/trips/${trip.id}/transports`)
+      .post(`/api/travel/trips/${baseTrip.id}/transports`)
       .send({
         mode: 'SUBWAY',
-        origin: { level: 'LOCATION', id: berlinLocations[0]!.id },
-        destination: { level: 'LOCATION', id: berlinLocations[1]!.id },
+        origin: { level: 'LOCATION', id: berlinA.id },
+        destination: { level: 'LOCATION', id: berlinB.id },
+        plannedDepartureAt: '2026-12-02T16:10:00+01:00',
+        plannedArrivalAt: '2026-12-02T16:40:00+01:00',
+        originTimezone: 'Europe/Berlin',
+        destinationTimezone: 'Europe/Berlin',
+        priceMinor: 290,
+        priceCurrency: 'EUR',
       });
-    expect(res.status).toBe(201);
-    expect(res.body.origin.cityId).toBe(berlin.id);
-    expect(res.body.origin.name).toBe(berlinLocations[0]!.name);
-    expect(res.body.destination.name).toBe(berlinLocations[1]!.name);
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    expect(res.body.origin).toMatchObject({
+      id: berlinA.id,
+      name: 'Berlin A',
+      cityId: berlin.id,
+    });
+    expect(res.body.destination).toMatchObject({ id: berlinB.id, name: 'Berlin B' });
+    expect(res.body.plannedDepartureAt).toBe('2026-12-02T15:10:00.000Z');
+    expect(res.body.originTimezone).toBe('Europe/Berlin');
+    expect(res.body.priceMinor).toBe(290);
   });
 
-  it('returns 404 with TRIP_NOT_FOUND for unknown trips', async () => {
-    const res = await api(app).get('/api/travel/trips/does-not-exist');
-    expect(res.status).toBe(404);
-    expect(res.body).toMatchObject({ errorCode: 'TRIP_NOT_FOUND' });
+  it('rejects unknown endpoints and invalid transport timezones', async () => {
+    const unknown = await api(app)
+      .post(`/api/travel/trips/${baseTrip.id}/transports`)
+      .send({
+        mode: 'TRAIN',
+        origin: { level: 'CITY', id: 'does-not-exist' },
+        destination: { level: 'CITY', id: munich.id },
+      });
+    expect(unknown.status).toBe(400);
+
+    const badTimezone = await api(app)
+      .post(`/api/travel/trips/${baseTrip.id}/transports`)
+      .send({
+        mode: 'TRAIN',
+        origin: { level: 'CITY', id: berlin.id },
+        destination: { level: 'CITY', id: munich.id },
+        originTimezone: 'Not/AZone',
+      });
+    expect(badTimezone.status).toBe(400);
+    expect(badTimezone.body).toMatchObject({ errorCode: 'VALIDATION_ERROR' });
   });
 
-  it('returns 404 with TRANSPORT_NOT_FOUND for unknown transports', async () => {
-    const patch = await api(app)
+  it('prevents deleting places that have children or are used by transports', async () => {
+    const customTrip = await createTrip('Place deletion fixture');
+    const country = await createPlace(customTrip.id, { level: 'COUNTRY', name: 'Japan' });
+    const city = await createPlace(customTrip.id, {
+      level: 'CITY',
+      parentId: country.id,
+      name: 'Fukuoka',
+    });
+    const place = await createPlace(customTrip.id, {
+      level: 'LOCATION',
+      parentId: city.id,
+      name: 'Hakata',
+    });
+    const dest = await createPlace(customTrip.id, {
+      level: 'LOCATION',
+      parentId: city.id,
+      name: 'Tenjin',
+    });
+    await api(app)
+      .post(`/api/travel/trips/${customTrip.id}/transports`)
+      .send({
+        mode: 'SUBWAY',
+        origin: { level: 'LOCATION', id: place.id },
+        destination: { level: 'LOCATION', id: dest.id },
+      })
+      .expect(201);
+
+    const countryDelete = await api(app).delete(`/api/travel/places/${country.id}`);
+    expect(countryDelete.status).toBe(409);
+    expect(countryDelete.body).toMatchObject({ errorCode: 'TRIP_PLACE_IN_USE' });
+
+    const placeDelete = await api(app).delete(`/api/travel/places/${place.id}`);
+    expect(placeDelete.status).toBe(409);
+    expect(placeDelete.body).toMatchObject({ errorCode: 'TRIP_PLACE_IN_USE' });
+  });
+
+  it('returns 404 with stable error codes for unknown entities', async () => {
+    const tripRes = await api(app).get('/api/travel/trips/does-not-exist');
+    expect(tripRes.status).toBe(404);
+    expect(tripRes.body).toMatchObject({ errorCode: 'TRIP_NOT_FOUND' });
+
+    const placeRes = await api(app).patch('/api/travel/places/does-not-exist').send({ name: 'x' });
+    expect(placeRes.status).toBe(404);
+    expect(placeRes.body).toMatchObject({ errorCode: 'TRIP_PLACE_NOT_FOUND' });
+
+    const transportPatch = await api(app)
       .patch('/api/travel/transports/does-not-exist')
       .send({ mode: 'BUS' });
-    expect(patch.status).toBe(404);
-    expect(patch.body).toMatchObject({ errorCode: 'TRANSPORT_NOT_FOUND' });
+    expect(transportPatch.status).toBe(404);
+    expect(transportPatch.body).toMatchObject({ errorCode: 'TRANSPORT_NOT_FOUND' });
 
-    const del = await api(app).delete('/api/travel/transports/does-not-exist');
-    expect(del.status).toBe(404);
-    expect(del.body).toMatchObject({ errorCode: 'TRANSPORT_NOT_FOUND' });
+    const transportDelete = await api(app).delete('/api/travel/transports/does-not-exist');
+    expect(transportDelete.status).toBe(404);
+    expect(transportDelete.body).toMatchObject({ errorCode: 'TRANSPORT_NOT_FOUND' });
+  });
+
+  it('persists a created transport and returns it on the trip', async () => {
+    const trip = await createTrip('Persistence trip');
+    const country = await createPlace(trip.id, { level: 'COUNTRY', name: 'France' });
+    const paris = await createPlace(trip.id, {
+      level: 'CITY',
+      parentId: country.id,
+      name: 'Paris',
+    });
+    const lyon = await createPlace(trip.id, {
+      level: 'CITY',
+      parentId: country.id,
+      name: 'Lyon',
+    });
+    await api(app)
+      .post(`/api/travel/trips/${trip.id}/transports`)
+      .send({
+        mode: 'TRAIN',
+        origin: { level: 'CITY', id: paris.id },
+        destination: { level: 'CITY', id: lyon.id },
+        code: 'TGV 100',
+        plannedDepartureAt: '2026-12-01T09:30:00+01:00',
+        plannedArrivalAt: '2026-12-01T11:45:00+01:00',
+      })
+      .expect(201);
+    const read = (await api(app).get(`/api/travel/trips/${trip.id}`)).body as TripDto;
+    expect(read.transports).toHaveLength(1);
+    expect(read.transports[0]).toMatchObject({
+      mode: 'TRAIN',
+      code: 'TGV 100',
+      origin: { name: 'Paris' },
+      destination: { name: 'Lyon' },
+    });
   });
 
   it('rejects malformed bodies with VALIDATION_ERROR', async () => {
     const res = await api(app)
       .post('/api/travel/trips')
-      .send({ title: 'x', type: 'WRONG' });
+      .send({ title: 'x', startDate: 'not-a-date', endDate: '2026-12-01' });
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({ errorCode: 'VALIDATION_ERROR' });
-  });
-
-  it('persists data: a trip reads back identically after creation', async () => {
-    const trip = await createTrip('PLAN');
-    await api(app)
-      .post(`/api/travel/trips/${trip.id}/transports`)
-      .send({
-        mode: 'TRAIN',
-        origin: { level: 'CITY', id: berlin.id },
-        destination: { level: 'CITY', id: munich.id },
-        plannedDepartureAt: '2026-12-01T09:30:00Z',
-        plannedArrivalAt: '2026-12-01T11:45:00Z',
-      })
-      .expect(201);
-
-    const first = (await api(app).get(`/api/travel/trips/${trip.id}`)).body as TripDto;
-    const second = (await api(app).get(`/api/travel/trips/${trip.id}`)).body as TripDto;
-    expect(second).toEqual(first);
-    expect(second.transports).toHaveLength(1);
-    expect(second.transports[0]).toMatchObject({
-      tripId: trip.id,
-      mode: 'TRAIN',
-      plannedDepartureAt: '2026-12-01T09:30:00.000Z',
-      plannedArrivalAt: '2026-12-01T11:45:00.000Z',
-      origin: { level: 'CITY', id: berlin.id, name: 'Berlin' },
-      destination: { level: 'CITY', id: munich.id, name: 'Munich' },
-    });
   });
 });

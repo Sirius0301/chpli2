@@ -7,7 +7,6 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { ApiExceptionFilter } from '../src/shared/api-exception.filter';
 import { PrismaService } from '../src/shared/prisma.service';
-import { seedReferenceData } from '../src/travel/seed-reference-data';
 
 /** Applies the latest migrations to the database configured by DATABASE_URL. */
 export function migrateDeploy(): void {
@@ -62,17 +61,11 @@ export async function resetDatabase(app: INestApplication): Promise<void> {
   await prisma.calendarEvent.deleteMany();
   await prisma.outboxEvent.deleteMany();
   await prisma.transport.deleteMany();
+  await prisma.tripDay.deleteMany();
+  await prisma.tripPlace.deleteMany();
   await prisma.trip.deleteMany();
   await prisma.loginCode.deleteMany();
   await prisma.user.deleteMany();
-  await prisma.location.deleteMany();
-  await prisma.city.deleteMany();
-  await prisma.country.deleteMany();
-}
-
-/** Seeds the development reference data (idempotent). */
-export async function seed(app: INestApplication) {
-  return seedReferenceData(app.get(PrismaService));
 }
 
 /**

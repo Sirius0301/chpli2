@@ -7,9 +7,8 @@ const repoRoot = path.resolve(e2eDir, '..');
 const apiDir = path.join(repoRoot, 'services', 'api');
 
 /**
- * Ensures the PostgreSQL schema is migrated and the reference geo data
- * (countries/cities/locations) exists. Both scripts are idempotent, so this
- * is safe to run before every test session.
+ * Ensures the PostgreSQL schema is migrated. Travel test data is created by
+ * the e2e specs themselves; there is no global reference geography anymore.
  */
 function run(script: string): void {
   const result = spawnSync('pnpm', ['-C', apiDir, script], {
@@ -23,5 +22,4 @@ function run(script: string): void {
 
 export default function globalSetup(): void {
   run('db:migrate');
-  run('db:seed');
 }

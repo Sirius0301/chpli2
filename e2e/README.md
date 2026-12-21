@@ -21,18 +21,16 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 
 单规格文件 `trip-calendar.spec.ts`：
 
-1. **完整闭环** — 新建 PLAN 行程 → 添加 COUNTRY 级交通段（同步开关默认开）→
-   断言提交中按钮禁用且无重复提交 → Calendar 出现恰好一个事件 → 修改计划时间后
-   仍只有一个事件且时间已更新（幂等）→ `page.reload()` 后行程与事件仍在（持久化）→
-   删除交通段（先取消确认对话框不删，再确认删除）→ 日历事件消失。
-2. **领域规则** — MEMORY 行程的交通段不进入日历（且无同步开关）。
-3. **校验** — 同端点 / 跨级（COUNTRY→CITY）线路：表单即时提示错误且提交被阻止；
-   另用 request fixture 直接调 API 断言 400 与稳定 errorCode
-   （`ROUTE_SAME_ENDPOINT` / `ROUTE_LEVEL_MISMATCH`）。
+1. **完整闭环** — B 风格首页新建行程 → 添加国家/城市地点 → 添加同级交通段（同步开关默认开）→
+   Calendar 出现恰好一个事件 → 修改计划时间后仍只有一个事件且时间已更新（幂等）→
+   `page.reload()` 后行程与事件仍在（持久化）→ 删除交通段（先取消确认对话框不删，再确认删除）→ 日历事件消失。
+2. **校验** — 同端点线路：TransportModal 即时提示错误且提交被阻止；
+   跨层级、跨城市地点路线由 API 直接断言 400 与稳定 errorCode
+   （`ROUTE_LEVEL_MISMATCH` / `ROUTE_CITY_MISMATCH`）。
+3. **同步默认值** — ENDED 行程的交通段同步开关默认关闭且不产生日历事件。
 4. **i18n** — 语言切换器在 中文 / English / Deutsch 间切换导航文案。
-
 测试自包含：每个用例自己创建行程与交通段；globalSetup 会幂等执行
-`pnpm -C services/api db:migrate` 与 `db:seed`（参考地理数据）。
+`pnpm -C services/api db:migrate`；Travel 行程与地点由用例自行创建。
 
 ## 前置条件
 
@@ -52,7 +50,7 @@ pnpm test:e2e:test                # 独立 chpli2_test 库，Playwright 自己�
 
 `test:e2e:test` 设置 `E2E_ISOLATED_DB=1`，Playwright 不复用已有服务器；如果 dev server 占着端口会启动失败，这是有意的隔离保护。
 
-`playwright.config.ts` 的 `webServer` 会自动启动 4 个服务（API :4000、host :3000、
+`playwright.config.ts` 的 `webServer` 会自动启动 8 个服务（API :4000、host :3000、
 travel :3001、calendar :3002），本地已占用对应端口时直接复用
 （`reuseExistingServer = !CI && !E2E_ISOLATED_DB`；`test:e2e:test` 下要求端口空闲并强制自己起服务）。服务 stdout/stderr 被
 `e2e/scripts/dev-server.mjs` 同时输出到控制台与 `e2e/.logs/<name>.log`，调试时先看日志。

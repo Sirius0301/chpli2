@@ -4,7 +4,8 @@ import type {
   ReminderStatus,
   RouteLevel,
   TransportMode,
-  TripType,
+  TripPlaceStatus,
+  TripStatus,
 } from './types.js';
 
 /** A route endpoint reference. The caller resolves the city context for LOCATION level. */
@@ -13,57 +14,152 @@ export interface RouteEndpointRef {
   id: string;
 }
 
-export interface CountryDto {
-  id: string;
-  name: string;
-  code: string;
-}
-
-export interface CityDto {
-  id: string;
-  countryId: string;
-  name: string;
-}
-
-export interface LocationDto {
-  id: string;
-  cityId: string;
-  name: string;
-}
-
 export interface RouteEndpointDto {
   level: RouteLevel;
   id: string;
   name: string;
+  /** For LOCATION endpoints: its parent CITY place id. */
   cityId?: string;
+  timezone?: string | null;
+}
+
+export interface TripSummaryDto {
+  id: string;
+  title: string;
+  /** YYYY-MM-DD local calendar date. */
+  startDate: string;
+  /** YYYY-MM-DD local calendar date. */
+  endDate: string;
+  status: TripStatus;
+  travelers: string[];
+  budgetMinor: number | null;
+  budgetCurrency: string | null;
+  placeCount: number;
+  transportCount: number;
+  dayCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TripDayDto {
+  id: string;
+  date: string;
+  cityPlaceId: string | null;
+  title: string | null;
+  notes: string | null;
 }
 
 export interface CreateTripDto {
   title: string;
-  type: TripType;
+  startDate: string;
+  endDate: string;
+  status?: TripStatus;
+  travelers?: string[];
+  budgetMinor?: number | null;
+  budgetCurrency?: string | null;
+}
+
+export interface UpdateTripDto {
+  title?: string;
+  startDate?: string;
+  endDate?: string;
+  status?: TripStatus;
+  travelers?: string[];
+  budgetMinor?: number | null;
+  budgetCurrency?: string | null;
+}
+
+export interface TripPlaceDto {
+  id: string;
+  tripId: string;
+  parentId: string | null;
+  level: RouteLevel;
+  name: string;
+  timezone: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  address: string | null;
+  category: string | null;
+  openHours: string | null;
+  bookingUrl: string | null;
+  status: TripPlaceStatus | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTripPlaceDto {
+  parentId?: string | null;
+  level: RouteLevel;
+  name: string;
+  timezone?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  address?: string | null;
+  category?: string | null;
+  openHours?: string | null;
+  bookingUrl?: string | null;
+  status?: TripPlaceStatus | null;
+  notes?: string | null;
+}
+
+export interface UpdateTripPlaceDto {
+  parentId?: string | null;
+  name?: string;
+  timezone?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  address?: string | null;
+  category?: string | null;
+  openHours?: string | null;
+  bookingUrl?: string | null;
+  status?: TripPlaceStatus | null;
+  notes?: string | null;
+}
+
+export interface TripDto extends TripSummaryDto {
+  days: TripDayDto[];
+  places: TripPlaceDto[];
+  transports: TransportDto[];
 }
 
 export interface CreateTransportDto {
   mode: TransportMode;
+  code?: string | null;
   origin: RouteEndpointRef;
   destination: RouteEndpointRef;
-  /** ISO 8601 strings with offset, e.g. "2026-12-01T09:30:00+01:00". May be past dates. */
+  /** ISO 8601 instants with offset, e.g. "2026-12-01T09:30:00+01:00". May be past dates. */
   plannedDepartureAt?: string | null;
   plannedArrivalAt?: string | null;
   actualDepartureAt?: string | null;
   actualArrivalAt?: string | null;
-  /** Whether this transport should sync to the calendar. Ignored for MEMORY trips. */
+  /** IANA zones for the departure/arrival endpoints. */
+  originTimezone?: string | null;
+  destinationTimezone?: string | null;
+  bookingPlatform?: string | null;
+  confirmationCode?: string | null;
+  priceMinor?: number | null;
+  priceCurrency?: string | null;
+  notes?: string | null;
   syncToCalendar?: boolean;
 }
 
 export interface UpdateTransportDto {
   mode?: TransportMode;
+  code?: string | null;
   origin?: RouteEndpointRef;
   destination?: RouteEndpointRef;
   plannedDepartureAt?: string | null;
   plannedArrivalAt?: string | null;
   actualDepartureAt?: string | null;
   actualArrivalAt?: string | null;
+  originTimezone?: string | null;
+  destinationTimezone?: string | null;
+  bookingPlatform?: string | null;
+  confirmationCode?: string | null;
+  priceMinor?: number | null;
+  priceCurrency?: string | null;
+  notes?: string | null;
   syncToCalendar?: boolean;
 }
 
@@ -78,22 +174,24 @@ export interface TransportDto {
   id: string;
   tripId: string;
   mode: TransportMode;
+  code: string | null;
   origin: RouteEndpointDto;
   destination: RouteEndpointDto;
   plannedDepartureAt: string | null;
   plannedArrivalAt: string | null;
   actualDepartureAt: string | null;
   actualArrivalAt: string | null;
+  originTimezone: string | null;
+  destinationTimezone: string | null;
+  bookingPlatform: string | null;
+  confirmationCode: string | null;
+  priceMinor: number | null;
+  priceCurrency: string | null;
+  notes: string | null;
+  syncToCalendar: boolean;
   calendarSync: CalendarSyncStateDto | null;
-}
-
-export interface TripDto {
-  id: string;
-  title: string;
-  type: TripType;
   createdAt: string;
   updatedAt: string;
-  transports: TransportDto[];
 }
 
 export interface CalendarEventDto {

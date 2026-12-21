@@ -139,16 +139,14 @@ test('成长：创建目标与技能并验证展示', async ({ page }) => {
   await expect(page.locator('.skill-list', { hasText: '跑步' })).toBeVisible();
 });
 
-// ---------- 5. 行程：新建行程并验证 ----------
-test('行程：创建计划行程并验证列表与详情', async ({ page }) => {
+// ---------- 5. 行程：通过新建弹窗创建并进入路线编辑器 ----------
+test('行程：创建计划行程并进入路线编辑器', async ({ page }) => {
   await openModule(page, '行程');
-  // 行程的创建表单直接内嵌在列表页（.trip-create），无需打开弹窗
-  const form = page.locator('.trip-create');
-  await form.getByLabel('标题', { exact: true }).fill('五一京都行');
-  await form.getByRole('button', { name: '创建行程' }).click();
-  const item = page.locator('.trip-card', { hasText: '五一京都行' });
-  await expect(item).toBeVisible();
-  await item.getByRole('button', { name: '查看' }).click();
+  await page.getByRole('button', { name: '新建行程', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '新建行程' });
+  await dialog.getByRole('textbox', { name: /标题/ }).fill('五一京都行');
+  await dialog.getByRole('button', { name: '创建行程' }).click();
+  await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('heading', { name: '五一京都行' })).toBeVisible();
 });
 

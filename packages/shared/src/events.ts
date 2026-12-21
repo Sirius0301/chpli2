@@ -7,7 +7,6 @@ export interface TransportEventPayload {
   tripId: string;
   /** Owning user; drives per-user scoping of the calendar projection (M0). */
   userId: string;
-  tripType: 'PLAN' | 'MEMORY';
   /** Resolved display names for event title construction. */
   title: string;
   startsAt: string | null;

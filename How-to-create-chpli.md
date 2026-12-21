@@ -4,6 +4,8 @@
 > 目标读者：能写基础 TypeScript/React，但还没有独立从空目录搭出这套系统的人。
 > 计划长度：10 周 × 7 天 × 2 小时 = **140 小时**；第 8 周末是「最小可交付门」，第 9–10 周做部署与空白重建。
 > 使用方法：先花 40 分钟读完第 1–3 章，再从 Day 1 开始；每天结束写 5 行日志；每周日做周考与复盘。
+>
+> 2026-12-21 更新：Travel 已按 v2 无迁移重建（I0），相关章节已切到 Trip/TripDay/TripPlace/Transport；旧 `Country/City/Location`、`Trip.type`、全局 seed 已移除。当前实现与验证以代码、`ROADMAP.md` 和 `Travel-Iteration-Plan.md` 为准。
 
 ---
 
@@ -41,8 +43,8 @@
 - [ ] 独立 git 仓库，没有复制现有源码（允许查文档、看参考实现、看报错；不允许整文件粘贴）。
 - [ ] `pnpm` monorepo：`apps/host` + `apps/travel` + `apps/calendar` + `services/api` + `packages/shared` + `packages/ui` + `e2e`。
 - [ ] 用户注册/登录/JWT/全局守卫/按用户隔离（跨用户访问返回 404）。
-- [ ] Travel：PLAN/MEMORY 行程创建与详情、交通段增删改查、同级线路校验（国家↔国家、城市↔城市、同城地点↔地点）。
-- [ ] Outbox → Calendar 投影：创建/更新/删除同步，重复投递不产生第二条事件，MEMORY 永不同步。
+- [ ] Travel：Trip/TripDay/TripPlace/Transport CRUD、同级与同城线路、计划/实际时间、用户隔离。
+- [ ] Outbox → Calendar 投影：Transport 计划时间创建/更新/删除同步，重复投递不产生第二条事件，每条 Transport 的 `syncToCalendar` 独立。
 - [ ] Memo 日历：月/周/日三视图、纯日期语义、重复规则展开、按实例完成。
 - [ ] Host 通过 Module Federation 加载 2 个 Remote，中/英/德三语，窄屏可用。
 - [ ] 测试：shared 单测、API 集成测试、React 组件测试、3 条真实浏览器 e2e（创建→立即可见→刷新仍在→删除）。
@@ -70,7 +72,7 @@
 | **Could** | Notes 编辑器、Growth、LifeFolder、Portal postMessage、验证码登录、农历、通知 | 第一遍不做；第二次迭代再加 |
 | **Won't** | 已退役的 Event/Calendar/Reminder/Holiday 表、评论系统、管理后台、全量文案与图片 | 明确不做，避免时间黑洞 |
 
-> **重要省时点**：`schema.prisma` 里有 28 个模型，但 `Calendar`、`Event`、`Reminder`、`HolidayEntry` 是 Memo 化之前的遗留（见 `ROADMAP.md` 的 F1/F2/F4 退役记录）。核心复刻只需要约 14 个模型：`User`、`Country`、`City`、`Location`、`Trip`、`Transport`、`OutboxEvent`、`CalendarEvent`、`Memo`、`MemoCompletion`、`LoginCode`（可选）、`Bookmark`（可选）、`MemoImage`（可选）、`Note`（可选）。
+> **重要省时点**：`schema.prisma` 里有 28 个模型，但 `Calendar`、`Event`、`Reminder`、`HolidayEntry` 是 Memo 化之前的遗留（见 `ROADMAP.md` 的 F1/F2/F4 退役记录）。核心复刻只需要约 14 个模型：`User`、`Trip`、`TripDay`、`TripPlace`、`Transport`、`OutboxEvent`、`CalendarEvent`、`Memo`、`MemoCompletion`、`LoginCode`（可选）、`Bookmark`（可选）、`MemoImage`（可选）、`Note`（可选）。
 
 ### 1.5 三条铁律
 
@@ -141,7 +143,7 @@ chpli2/
 1. **Plan 与 Memory 不互斥**，也不由当前时间自动转换；计划时间可以在过去，到期后等待用户确认。
 2. **计划时间与实际时间分别保存**；前端展示时区分两者。
 3. **旅行线路只允许同级连接**：国家↔国家、城市↔城市、同城内地点↔地点；禁止国家→城市、城市→地点、跨城市地点连线。
-4. **只有 PLAN 行程且 `syncToCalendar=true` 才同步日历**；MEMORY 永不同步；关闭同步时要清除已有投影。
+4. **Transport 的 `syncToCalendar=true` 才同步日历的计划时间**；关闭同步时要清除已有投影。
 5. **跨模块不直接改对方的数据表**：通过 API 或领域事件协作；同步必须幂等、可追溯、可恢复。
 6. **图片和文件进对象存储**，数据库只存元数据和存储键。
 7. **时间语义分三种**：时刻用 UTC 语义（本仓库 Prisma 映射为 `TIMESTAMP(3)`，读写统一按 UTC ISO 字符串；新项目建议 `timestamptz`）；纯日期用 `YYYY-MM-DD` 的 day key（无时区）；展示按用户本地时区/语言格式化。三者不要混。
@@ -156,11 +158,11 @@ chpli2/
 | 3 | `services/api/prisma/schema.prisma` + `migrations/` | 数据所有权、关系、唯一约束、历史迁移 |
 | 4 | `src/main.ts`、`src/app.module.ts` | 全局前缀、校验管道、异常过滤器、模块图 |
 | 5 | `src/auth/auth.guard.ts`、`auth.service.ts` | 请求如何认证？用户身份如何进入业务层？ |
-| 6 | `src/travel/travel.controller.ts`、`travel.service.ts` | 一个垂直切片的 Controller→Service→Prisma 全貌 |
+| 6 | `src/travel/travel.controller.ts`、`travel-transports.service.ts` | 一个垂直切片的 Controller→Service→Prisma 全貌 |
 | 7 | `src/shared/outbox-dispatcher.ts`、`src/calendar/calendar-sync.service.ts` | 跨模块事件如何发、如何消费、如何幂等 |
 | 8 | `packages/shared/src/validation.ts`、`events.ts`、`memo.ts` | 前后端共享契约与领域规则 |
 | 9 | `apps/host/src/App.tsx`、`apps/host/rsbuild.config.ts`、`apps/travel/src/index.tsx` | Host 如何加载 Remote、共享 React、异步边界 |
-| 10 | `apps/travel/src/api.ts`、`TransportForm.tsx`、`apps/calendar/src/dates.ts` | 前端请求、表单校验、日期语义 |
+| 10 | `apps/travel/src/api.ts`、`TransportModal.tsx`、`apps/calendar/src/dates.ts` | 前端请求、表单校验、日期语义 |
 | 11 | `services/api/test/`、`e2e/trip-calendar.spec.ts` | 测试分层与真实用户旅程 |
 
 > 注意：`Developer-Tutorial.md` 写于更早版本，个别路由与状态已过期（例如日历事件页已被 Memo 取代、Travel 日历投影现在用 `/api/calendar/travel-events` 做 API 级断言）。**以源码、测试和 `ROADMAP.md` 为准**；本计划已按当前代码校正。
@@ -326,12 +328,12 @@ AI 可以极大加速，但也会制造「我看懂了」的幻觉。约定：
 
 | Day / 主题 | 输入（30m） | 动手（75m）与验收 | 费曼输出（15m） |
 |---|---|---|---|
-| **D1** 环境与首次运行 | README「本地运行」+ Developer-Tutorial §5；核对 Node 20+、pnpm 11、Docker | 起 DB → migrate → seed → `pnpm dev`；手动走通「建行程→加交通段→等待约 1 秒并刷新详情，看到 SYNCED 徽标；用 API 查 travel-events 看到投影」；记录进程/端口 ✅ 3000 与 4000/api/docs 可访问 | 5 句话讲「打开 :3000 背后发生了什么」，画进程图 |
+| **D1** 环境与首次运行 | README「本地运行」+ Developer-Tutorial §5；核对 Node 20+、pnpm 11、Docker | 起 DB → migrate → `pnpm dev`；启动后可用 `node scripts/create-test-data.mjs` 准备演示数据；手动走通「建行程→加地点→加交通段→等待约 1 秒并刷新，看到 SYNCED 徽标；用 API 查 travel-events 看到投影」；记录进程/端口 ✅ 3000 与 4000/api/docs 可访问 | 5 句话讲「打开 :3000 背后发生了什么」，画进程图 |
 | **D2** 仓库地图与依赖 | 根 `package.json`、`pnpm-workspace.yaml`、各包 `package.json`；跑 `pnpm list -r --depth -1` | 画目录树 + 依赖图；标出 `shared/ui` 被谁引用；抄下所有根脚本 ✅ 能说出 7 前端/1 后端/2 共享包的分工 | 为什么用 monorepo？`workspace:*` 解析到什么？拆成 10 个仓库会多什么成本？ |
-| **D3** 数据层 | `schema.prisma` 全部模型；19 个迁移目录名；`prisma/seed.ts` | psql `\dt`、`\d+ "Transport"`；查 seed 数据；画 Must 模型 ER 图；标出 4 张遗留表 ✅ 说出每张 Must 表的归属模块 | schema / migration / seed / generate 四者区别；为什么不能手改表？ |
-| **D4** 后端请求链路 | `main.ts`、`app.module.ts`、`auth.guard.ts`、`travel.controller.ts`、`travel.service.ts` | Swagger 调 register/login/countries/create trip；用 curl 带 token；在代码里定位每个 handler ✅ 能指出 Guard、ValidationPipe、ExceptionFilter 的位置 | 带 token 的 POST 经过哪些层？401/400/409/422 分别在哪产生？ |
+| **D3** 数据层 | `schema.prisma` 全部模型；迁移目录；`scripts/create-test-data.mjs` | psql `\dt`、`\d+ "Transport"`；启动 API 后运行 `node scripts/create-test-data.mjs`；画 Must 模型 ER 图；标出表归属 ✅ 说出每张 Must 表的归属模块 | schema / migration / generate 三者区别；为什么不能手改表？ |
+| **D4** 后端请求链路 | `main.ts`、`app.module.ts`、`auth.guard.ts`、`travel.controller.ts`、`travel-*.service.ts` | Swagger 调 register/login → create trip → create place → create transport；用 curl 带 token；在代码里定位每个 handler ✅ 能指出 Guard、ValidationPipe、ExceptionFilter 的位置 | 带 token 的 POST 经过哪些层？401/400/409/422 分别在哪产生？ |
 | **D5** 前端与 Module Federation | `apps/host/src/App.tsx`、`host/rsbuild.config.ts`、`travel/src/index.tsx` + `bootstrap.tsx` | DevTools Network 看 `remoteEntry.js`；直接开 :3001 独立运行；停掉 travel 看错误边界 ✅ 能说出 Host/Remote 的加载顺序 | Host 如何加载 Remote？React 为什么必须 singleton？remote 入口为什么要 `import('./bootstrap')`？ |
-| **D6** 黄金链路 | `travel.service.ts` 事务段（约 106–122 行）、`outbox-dispatcher.ts`、`calendar-sync.service.ts`、`shared/events.ts` | 创建交通段后查 `"OutboxEvent"` 与 `"CalendarEvent"`；修改/删除再查；建 MEMORY 行程验证不同步 ✅ 能用 SQL 证明 `syncKey` 只有一行 | 从点击 Add 到 CalendarEvent 出现，画 8 步时序图；哪一步保证幂等？ |
+| **D6** 黄金链路 | `travel-transports.service.ts` 事务段、`outbox-dispatcher.ts`、`calendar-sync.service.ts`、`shared/events.ts` | 创建交通段后查 `"OutboxEvent"` 与 `"CalendarEvent"`；修改/删除再查；切换 Transport 的 `syncToCalendar` 验证清除投影 ✅ 能用 SQL 证明 `syncKey` 只有一行 | 从点击 Add 到 CalendarEvent 出现，画 8 步时序图；哪一步保证幂等？ |
 | **D7** 测试与质量门 | `test/setup.ts`、一个 integration spec、一个组件测试、`e2e/playwright.config.ts` + `trip-calendar.spec.ts` | **先备份开发库或切到 `chpli2_test`**，再跑 `pnpm verify`；若环境允许跑 `pnpm test:e2e`；读一次失败日志 ✅ 能说出每层测试的命令与职责 | 测试金字塔每层测什么？为什么集成测试用真 DB？为什么 e2e 不能和 dev 并行？ |
 
 **本周门（周日 30 分钟）**
@@ -357,7 +359,7 @@ AI 可以极大加速，但也会制造「我看懂了」的幻觉。约定：
 | **D8** 新仓库骨架 | pnpm workspace 官方文档；参考根 `package.json`、`tsconfig.base.json` | 新建 `chpli-rebuild` + git init；写 `package.json`、`pnpm-workspace.yaml`、`tsconfig.base.json`、`.gitignore`、`.prettierrc.json`；建空目录 ✅ `pnpm -r exec pwd` 列出所有包；首次 commit | workspace 协议如何解析？根脚本如何调度子包？ |
 | **D9** shared 包 | `packages/shared/package.json`、`src/index.ts`、`validation.ts`、`errors.ts` | 建 `@chpli2/shared`（`main: src/index.ts`，不构建）；写 `ApiErrorBody`、`ERROR_CODES`、`validateRoute` + Vitest ✅ 3 个单测通过 | 为什么 shared 不构建？前后端共享类型如何避免漂移？ |
 | **D10** 数据库容器 + Prisma | `infra/docker-compose.yml`、`schema.prisma` 头部、`.env.example` | 写只含 postgres 的 compose；启动容器；`prisma init`；配 `DATABASE_URL`；写 `.env.example` ✅ `pg_isready` 通过，Prisma 能连接 | `DATABASE_URL` 从哪来？容器卷为什么重要？ |
-| **D11** 第一张表与迁移 | 一个现有 `migration.sql`；`schema.prisma` 的 Country/City/Location | 写 schema（先 Country/City/Location；User 留到 D15）；手写 `0001_init/migration.sql`；`migrate deploy` + `generate`；psql 验证 ✅ 表存在、`_prisma_migrations` 有记录、重复 deploy 不报错 | `migrate deploy` 与 `migrate dev` 的区别；迁移为什么只向前？ |
+| **D11** 第一张表与迁移 | 一个现有 `migration.sql`；`schema.prisma` 的 Trip/TripPlace/Transport | 写 schema（先 Trip/TripPlace/Transport；User 留到 D15）；手写 `0001_init/migration.sql`；`migrate deploy` + `generate`；psql 验证 ✅ 表存在、`_prisma_migrations` 有记录、重复 deploy 不报错 | `migrate deploy` 与 `migrate dev` 的区别；迁移为什么只向前？ |
 | **D12** Nest 基座 | `main.ts`、`app.module.ts`、`shared/prisma.service.ts`、`api-exception.filter.ts` | 建 Nest 入口：全局前缀 `/api`、`ValidationPipe`、异常过滤器、Swagger、`PrismaService` ✅ `/api/docs-json` 返回 OpenAPI；启动无 DI 错误 | Nest 的 Module/Controller/Service/Provider 各是什么？依赖注入怎么工作？ |
 | **D13** 第一个端点 + 集成测试 | `services/api/test/setup.ts`、`helpers.ts` | 实现 `GET /api/health`（此时还没有全局 Guard，先不做认证；D17 再加）；写 Supertest 集成测试；`resetDatabase` + `seed`（**先切到独立测试库**）✅ 测试绿，curl 返回 ok | 为什么测试要 reset？测试顺序依赖为什么危险？ |
 | **D14** 周复盘 + 空白重建 | 自己的笔记 | 45 分钟从空目录重搭 root + shared + Prisma 连接（不看参考）；对照差异；补笔记 ✅ 能独立重搭骨架 | 5 分钟讲清「monorepo → DB → Nest」的启动顺序 |
@@ -410,12 +412,12 @@ AI 可以极大加速，但也会制造「我看懂了」的幻觉。约定：
 
 | Day / 主题 | 输入（30m） | 动手（75m）与验收 | 费曼输出（15m） |
 |---|---|---|---|
-| **D22** Travel 模型 | schema `Trip/Transport/Country/City/Location`、`OutboxEvent` | 写模型 + 关系 + 索引；加 `OutboxEvent`（为 D27 准备）；迁移；检查 FK/唯一约束 ✅ 迁移成功，ER 图更新 | 为什么 Country→City→Location 三层？Trip 与 Transport 的基数？ |
-| **D23** Geo API + seed | `geo.controller.ts`、`geo.service.ts`、`seed-reference-data.ts` | 实现 countries/cities/locations；幂等 seed；测试 ✅ 参考数据可查，重复 seed 不重复 | seed 为什么必须幂等？参考数据与用户数据的边界？ |
-| **D24** Trip API | `travel.controller.ts`、`travel.service.ts` 创建/查询；`TripList.tsx` 的 localStorage id 模式 | 实现 create/get；PLAN/MEMORY 枚举；用户隔离；测试；理解现仓库为什么没有 `GET /travel/trips`（前端存 id 逐个取）✅ 两种 trip 可创建，详情只返回自己的；能解释 localStorage id 模式的取舍 | 为什么 Plan 与 Memory 不由时间自动决定？为什么列表用 localStorage 存 id，而不是服务端 list？ |
+| **D22** Travel 模型 | schema `Trip/TripDay/TripPlace/Transport`、`OutboxEvent` | 写模型 + 关系 + 索引；加 `OutboxEvent`（为 D27 准备）；迁移；检查 FK/唯一约束 ✅ 迁移成功，ER 图更新 | 为什么地点用 TripPlace 树？Trip 与 Transport 的基数？ |
+| **D23** TripPlace API | `travel-places.service.ts`、`travel-dto.ts` | 实现 Trip 内国家/城市/地点树、父级层级校验、时区/坐标校验；测试 ✅ 树可建、跨级父级被拒 | 为什么地点属于 Trip 而不放全局参考表？层级如何保证？ |
+| **D24** Trip API | `travel.controller.ts`、`travel-trips.service.ts`、`TravelHome.tsx` | 实现服务端 list/create/get/update/delete；必填起止日期、手动状态、同行人；用户隔离；测试 ✅ 首页读服务器列表，状态/搜索/计数正确 | 为什么去掉 Trip.type？为什么 list 改服务端？ |
 | **D25** Transport 创建 + 领域校验 | `shared/validation.ts` 的 `validateRoute`、`travel.dto.ts` | 实现 create transport；前后端共用 `validateRoute`；同端点/跨级/跨城拒绝；测试 ✅ 3 类非法线路 400 + 稳定 errorCode，合法 201 | 为什么校验放 shared？后端为什么还要再校验一次？ |
 | **D26** 时间与更新/删除 | `isPlannedTimeOrderValid`、update/delete service | PATCH/DELETE；计划/实际时间校验；级联/软删；测试 ✅ 更新时间成功，非法时间 400 + `TIME_ORDER_INVALID`，删除 204 | 计划时间可以过去吗？到达早于出发怎么处理？ |
-| **D27** 事务 + outbox 写入 | `travel.service.ts` 约 106–122 行、280–315 行 | 把 create/update/delete 包进事务；同事务写 outbox；MEMORY 不写；`syncToCalendar=false` 发 Deleted 清除旧投影 ✅ 创建后 outbox 恰好 1 行；回滚时两者都不存在 | 为什么事件要和业务数据同事务？分开写会怎样？ |
+| **D27** 事务 + outbox 写入 | `travel-transports.service.ts` 事务段 | 把 create/update/delete 包进事务；同事务写 outbox；`syncToCalendar=false` 发 Deleted 清除旧投影 ✅ 创建后 outbox 恰好 1 行；回滚时两者都不存在 | 为什么事件要和业务数据同事务？分开写会怎样？ |
 | **D28** 周复盘 + API 黄金链路 | 本周测试 | 用 curl/Supertest 走完整链路；补异常用例；更新接口表/ER 图 ✅ API 层闭环 | 不看代码，讲清 Travel 的 API 与数据所有权 |
 
 **本周门**
@@ -441,8 +443,8 @@ AI 可以极大加速，但也会制造「我看懂了」的幻觉。约定：
 | **D29** Rsbuild + React | `apps/travel/rsbuild.config.ts`、`package.json` | 新建 `apps/travel`；Rsbuild + React；端口 3001；`strictPort: true`；hello page ✅ :3001 可访问，build 成功 | Rsbuild 与 Vite/Webpack 的关系？为什么选它？ |
 | **D30** MF hello remote | Host/Remote 的 MF 配置、`index.tsx`/`bootstrap.tsx` | Remote 暴露 `./App`；Host 懒加载；shared React singleton + 子路径共享；异步边界 ✅ Host 显示 Remote，独立运行也正常，无白屏 | `remoteEntry.js` 里有什么？为什么 shared 要 singleton？为什么 remote 入口要异步？ |
 | **D31** Host 壳 + 登录 | `apps/host/src/App.tsx`、`AuthCard.tsx`、`i18n.ts` | 导航/布局/`Suspense`/`ErrorBoundary`；**最小登录/注册卡**（用户名/密码，token 存 localStorage，`/me` 校验，401 回登录）；先用最小 CSS，D34 再抽到 `@chpli2/ui` ✅ 能注册/登录；切换模块不刷新；Remote 挂了有错误提示 | Host 应该管认证还是 Remote 管？为什么 token 存 localStorage 有风险？ |
-| **D32** Travel 列表/详情 | `apps/travel/src/api.ts`、`App.tsx`、`TripList/TripDetail` | API client（auth header/401）；列表/详情；loading/error/empty ✅ 真实数据渲染；刷新后仍在 | 前端 API 层为什么要统一封装？401 如何回登录？ |
-| **D33** 表单 + 校验 | `TransportForm.tsx`、shared validation | 受控表单；国家/城市/地点联动；即时校验；提交禁用；错误展示 ✅ 非法线路前端阻止；成功创建后列表刷新 | 受控组件与非受控的区别？为什么提交中要禁用？ |
+| **D32** Travel 列表/编辑 | `apps/travel/src/api.ts`、`App.tsx`、`TravelHome/TripEditor` | API client（auth header/401）；列表/详情；loading/error/empty ✅ 真实数据渲染；刷新后仍在 | 前端 API 层为什么要统一封装？401 如何回登录？ |
+| **D33** 表单 + 校验 | `TransportModal.tsx`、shared validation、时区工具 | 受控表单；同级端点选择；端点时区与本地时间换算；即时校验；提交禁用；错误展示 ✅ 非法线路前端阻止；成功创建后列表刷新 | 受控组件与非受控的区别？为什么提交中要禁用？ |
 | **D34** i18n + UI | `host/src/i18n.ts`、`travel/src/i18n.ts`、`packages/ui` | 建 `packages/ui`（tokens + Button/Input/Chip）；三语 resources；localStorage + 语言事件；替换 Host/Travel 手写控件 ✅ 三语切换；无硬编码文案；UI 一致 | i18n、日期格式、时区为什么是三件事？ |
 | **D35** 组件测试 + 浏览器验收 | Testing Library 文档 + 现有 `__tests__` 作参考 | 新建组件测试：测表单/列表；用 role 定位；跑测试；浏览器手动走黄金链路 ✅ 测试绿；三语+窄屏各看一眼 | 组件测试与 e2e 的边界；为什么不用 class 选择器？ |
 
@@ -461,22 +463,22 @@ AI 可以极大加速，但也会制造「我看懂了」的幻觉。约定：
 
 ### 第 6 周：Outbox 与 Calendar 投影
 
-**本周目标**：把 Travel 的领域事件真正消费掉，形成「创建/更新/删除都同步、重复投递不重复、MEMORY 永不同步」的闭环。
+**本周目标**：把 Travel 的领域事件真正消费掉，形成「Transport 按 `syncToCalendar` 创建/更新/删除都同步、重复投递不重复」的闭环。
 **本周交付**：dispatcher + `CalendarEvent` upsert + 幂等测试 + Travel 详情同步徽标 + 只读投影 API。
 
 | Day / 主题 | 输入（30m） | 动手（75m）与验收 | 费曼输出（15m） |
 |---|---|---|---|
 | **D36** Dispatcher | `shared/outbox-dispatcher.ts` | 实现 200ms 轮询、batch、`register`、成功后标记；`onApplicationShutdown` 清理 ✅ 未处理事件被消费；handler 失败不标记 | 轮询 vs 消息队列；为什么第一版先用轮询？ |
 | **D37** CalendarEvent + upsert | `calendar-sync.service.ts` | 建 `CalendarEvent` 模型 + 唯一 `syncKey`；upsert；软删；测试 ✅ 重复处理仍 1 行 | upsert 的并发安全靠什么？`syncKey` 为什么是幂等锚点？ |
-| **D38** 注册事件 + MEMORY | `calendar-sync.service.ts` 约 21–73 行 | 注册 Planned/Updated/Deleted；MEMORY 跳过；`syncToCalendar=false` 用 Deleted 清旧投影 ✅ MEMORY 无事件；删除后软删 | 为什么 MEMORY 永不同步？用户关掉同步后旧事件怎么办？ |
+| **D38** 注册事件 | `calendar-sync.service.ts` | 注册 Planned/Updated/Deleted；按 `Transport.syncToCalendar` 决定；`syncToCalendar=false` 用 Deleted 清旧投影 ✅ 无投影；删除后软删 | 用户关掉同步后旧事件怎么办？为什么按 syncKey 幂等？ |
 | **D39** 幂等与恢复 | outbox 集成测试 | 手工重复投递；重启后重放；并发 tick；测试；日志 ✅ 重复 10 次仍 1 行；重启不丢事件 | 至少一次投递下，消费者必须满足什么？ |
 | **D40** 投影 API + 同步徽标 | `calendar.controller.ts` 的 `travel-events`、`calendar-sync-status.service.ts`、`TransportList.tsx` | 实现 `GET /api/calendar/travel-events`；Travel 详情显示 SYNCED 徽标（模块间只读服务）；**不重建日历事件页**（M1 已用 Memo 取代）✅ API 有 1 条投影；刷新详情后徽标出现；刷新后仍在 | Travel 如何知道日历同步成功？为什么用只读服务而不是直查表？ |
 | **D41** 失败处理 | dispatcher 日志、异常过滤器 | 模拟 handler 抛错；确认事件不标记、下轮重试；加告警日志；测试 ✅ 失败可恢复；进程不崩 | 失败重试会不会无限循环？如何设计死信/上限？ |
 | **D42** 周复盘 + 讲 Outbox | 自己的笔记 | 白板画 Outbox 全链路；30 分钟从零写 dispatcher 骨架；对照 ✅ 能讲清三层 | 用邮局比喻讲 Outbox；面试官版讲 trade-off |
 
 **本周门**
-- [ ] 创建 PLAN + 同步 → `GET /api/calendar/travel-events` 恰好 1 条；更新 → 仍 1 条且内容更新；删除 → 软删。
-- [ ] MEMORY → 0 条；`syncToCalendar=false` → 既有投影被清除。
+- [ ] 创建同步 Transport → `GET /api/calendar/travel-events` 恰好 1 条；更新 → 仍 1 条且内容更新；删除 → 软删。
+- [ ] `syncToCalendar=false` → 0 条；关闭同步 → 既有投影被清除。
 - [ ] 同一条事件重复投递 10 次，`"CalendarEvent"` 仍只有 1 行。
 - [ ] 能画「业务事务 → outbox → dispatcher → handler → upsert」的完整时序。
 
@@ -523,7 +525,7 @@ AI 可以极大加速，但也会制造「我看懂了」的幻觉。约定：
 | Day / 主题 | 输入（30m） | 动手（75m）与验收 | 费曼输出（15m） |
 |---|---|---|---|
 | **D50** e2e 基座 | `playwright.config.ts`、`global-setup.ts`、`auth.ts` | 装 Playwright/Chromium；配置 `webServer`；写第一条「注册→登录→建行程」✅ 1 条 e2e 绿；失败有 trace/screenshot | e2e 为什么单 worker？`webServer` 如何复用已有服务？ |
-| **D51** e2e 领域规则 | `trip-calendar.spec.ts` | 创建→API 投影出现→刷新→修改→删除；非法线路；MEMORY 不同步；role 定位 ✅ 3 条 e2e 绿；不依赖私有 class | 为什么 e2e 断言要相对化？硬编码计数为什么会 flake？ |
+| **D51** e2e 领域规则 | `trip-calendar.spec.ts` | 创建行程/地点/交通→API 投影出现→刷新→修改→删除；非法线路；角色定位 ✅ e2e 绿；不依赖私有 class | 为什么 e2e 断言要相对化？硬编码计数为什么会 flake？ |
 | **D52** 第二模块（可选） | `bookmarks` schema/service/controller | 模型 + CRUD + 用户隔离 + 测试；分类 `text[]`；URL 校验 ✅ API 闭环（落后则跳过） | 新模块如何复用既有模式而不复制？模块边界在哪？ |
 | **D53** 第二模块 UI（可选） | `apps/bookmarks` | Remote + 列表/表单；错误/空态；组件测试 ✅ Host 可进入；CRUD 可用 | 为什么新模块是 Remote，而不是 Host 里的一个页面？ |
 | **D54** 对象存储（可选） | `object-storage.service.ts`、memo images | MinIO compose；上传/下载；DB 只存元数据；magic bytes；测试 ✅ 上传可见；删除清理 | 为什么文件不进数据库？存储键如何设计？ |
@@ -533,7 +535,7 @@ AI 可以极大加速，但也会制造「我看懂了」的幻觉。约定：
 **最小交付门（必须全部打勾才进入 W9）**
 - [ ] 新仓库能 `pnpm install && pnpm dev` 一键启动。
 - [ ] 注册→登录→建行程→加交通段→API 投影出现→刷新仍在→删除→投影消失；Travel 详情徽标正确。
-- [ ] 非法线路被后端拒绝；MEMORY 不同步。
+- [ ] 非法线路被后端拒绝；同级与同城约束成立。
 - [ ] `pnpm verify` 全绿；至少 3 条 e2e 绿。
 - [ ] 能不看代码讲清 Host/MF、Nest/DI、Prisma/迁移、Outbox/幂等四件事。
 
@@ -582,7 +584,7 @@ AI 可以极大加速，但也会制造「我看懂了」的幻觉。约定：
 |---|---|---|
 | **D64** 挑战 1：骨架 + DB + auth 骨架 | 建 workspace、shared、Prisma、Nest、User 模型、注册/登录骨架 | `pnpm dev` 可启动；表存在；注册/登录可用 |
 | **D65** 挑战 2：Travel 后端 | Trip/Transport、validateRoute、CRUD、集成测试 | 非法线路 400 + 稳定 errorCode；合法 201；测试绿 |
-| **D66** 挑战 3：Outbox + Calendar | 事务写事件、dispatcher、upsert、幂等测试 | 创建→1 条事件；重复投递→仍 1 条；MEMORY→0 条 |
+| **D66** 挑战 3：Outbox + Calendar | 事务写事件、dispatcher、upsert、幂等测试 | 创建→1 条事件；重复投递→仍 1 条；`syncToCalendar=false`→0 条 |
 | **D67** 挑战 4：Host + MF + Travel UI | Host、Remote、懒加载、表单、三语 | :3000 加载 :3001；创建→刷新仍在 |
 | **D68** 挑战 5：测试 + 部署配置 | 3 条 e2e、Dockerfile、反代配置 | e2e 绿；本地容器可访问 |
 | **D69** Gap 分析 + 修复 | 对照第 9 章评分表，找最低的 3 项，重做 | 最低 3 项各提升至少 1 档 |
@@ -641,7 +643,6 @@ allowBuilds:
 pnpm install
 pnpm dev:db
 pnpm -C services/api db:migrate
-pnpm -C services/api db:seed
 pnpm dev
 # 打开 http://localhost:3000 和 http://localhost:4000/api/docs
 # 先确认 DATABASE_URL 指向独立测试库或已备份，再跑 verify（见 2.6 数据安全）
@@ -667,12 +668,11 @@ cd services/api
 pnpm add @prisma/client
 pnpm add -D prisma tsx
 pnpm exec prisma init --datasource-provider postgresql
-# 编辑 prisma/schema.prisma：先 Country、City、Location（User 在 P3 认证阶段加）
+# 编辑 prisma/schema.prisma：先 Trip、TripPlace、Transport（User 在 P3 认证阶段加）
 mkdir -p prisma/migrations/0001_init
 # 手写 migration.sql：CREATE TABLE IF NOT EXISTS ...
 pnpm exec prisma migrate deploy
 pnpm exec prisma generate
-pnpm exec tsx prisma/seed.ts
 ```
 
 验收：
@@ -705,22 +705,27 @@ pnpm add -D @nestjs/testing supertest @types/supertest vitest tsx typescript
 
 ### 6.5 P4：Travel 垂直切片（Day 22–28）
 
-数据模型：`Country 1─N City 1─N Location`；`Trip 1─N Transport`；`OutboxEvent`（`CalendarEvent` 在 P6 加）。
+> 当前 v2（2026-12-21 I0）：旧 `Country/City/Location` 与 `Trip.type` 已移除，改为 Trip 内 `TripPlace` 树（COUNTRY→CITY→LOCATION）+ `TripDay` + `Transport`；本节的旧日课仅作历史训练材料，下面的正式契约与现仓库一致。
+
+数据模型：`Trip 1─N TripDay`；`Trip 1─N TripPlace`（自引用树）；`Trip 1─N Transport`（端点 → TripPlace）；`OutboxEvent`（`CalendarEvent` 在 P6 加）。
 
 路由（与现仓库一致）：
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | `/api/travel/countries` | 国家列表 |
-| GET | `/api/travel/countries/:id/cities` | 城市列表 |
-| GET | `/api/travel/cities/:id/locations` | 地点列表 |
-| POST | `/api/travel/trips` | 创建行程 `{title,type}` |
-| GET | `/api/travel/trips/:id` | 详情（含交通段） |
-| POST | `/api/travel/trips/:id/transports` | 创建交通段 |
-| PATCH | `/api/travel/transports/:id` | 修改 |
-| DELETE | `/api/travel/transports/:id` | 删除 → 204 |
+| GET | `/api/travel/trips` | 行程摘要列表 |
+| POST | `/api/travel/trips` | 创建行程 `{title,startDate,endDate}` |
+| GET | `/api/travel/trips/:id` | 详情（含 days/places/transports） |
+| PATCH | `/api/travel/trips/:id` | 修改行程元数据/日期 |
+| DELETE | `/api/travel/trips/:id` | 删除行程并清理日历投影 |
+| POST | `/api/travel/trips/:id/places` | 创建地点（国家/城市/地点） |
+| PATCH | `/api/travel/places/:id` | 修改地点 |
+| DELETE | `/api/travel/places/:id` | 删除未使用的地点 |
+| POST | `/api/travel/trips/:id/transports` | 创建同级交通段 |
+| PATCH | `/api/travel/transports/:id` | 修改交通段 |
+| DELETE | `/api/travel/transports/:id` | 删除交通段并清理投影 |
 
-校验分层：DTO 形态错误 400；Travel 领域错误（同端点/跨级/跨城/时间倒序）也是 400，但带稳定 `errorCode`；Memo/Growth 等模块的领域错误用 422。`validateRoute` 放 shared，前后端共用；后端仍要再校验一次。复刻时保持「同模块内一致 + 错误码稳定」，不要为了统一数字改动既有契约。
+校验分层：DTO 形态错误 400；Travel 领域错误（同端点/跨级/跨城/时间倒序/时区非法）也是 400，但带稳定 `errorCode`；Memo/Growth 等模块的领域错误用 422。`validateRoute` 放 shared，前后端共用；后端仍要再校验一次。复刻时保持「同模块内一致 + 错误码稳定」，不要为了统一数字改动既有契约。
 
 ### 6.6 P5：Host + MF + Travel UI（Day 29–35）
 
@@ -793,9 +798,9 @@ await prisma.calendarEvent.upsert({
 ```
 
 规则：
-- 只有 PLAN 且 `syncToCalendar=true` 才发 Planned/Updated；MEMORY 不发；关闭同步或删除时发 Deleted。
+- 每条 Transport 的 `syncToCalendar=true` 才按计划时间发 Planned/Updated；关闭同步或删除时发 Deleted；旧的 MEMORY 身份已移除。
 - dispatcher 轮询 `processedAt=null`，handler 成功后才标记；失败保留，下轮重试。
-- 测试必须覆盖：创建、更新两次仍 1 条、删除软删、MEMORY 0 条、关闭同步清旧投影、重复投递 10 次仍 1 条。
+- 测试必须覆盖：创建、更新两次仍 1 条、删除软删、`syncToCalendar=false` 0 条、关闭同步清旧投影、重复投递 10 次仍 1 条。
 
 ### 6.8 P7：Memo 日历（Day 43–49）
 
@@ -811,7 +816,7 @@ await prisma.calendarEvent.upsert({
 - shared：`validateRoute`、`expandMemoToRange`、日期/时区工具。
 - API：每条路由至少 1 正常 + 1 异常 + 1 越权；outbox 至少 1 条幂等测试。
 - 前端：表单提交禁用、非法校验提示、空态、错误态。
-- e2e：注册→登录→建行程→加交通段→API 投影出现→刷新仍在→删除→投影消失；非法线路；MEMORY 不同步。
+- e2e：注册→登录→建行程→加地点/交通段→API 投影出现→刷新仍在→删除→投影消失；非法线路；同级与同城约束。
 
 ### 6.10 P9：部署（Day 57–63）
 
@@ -860,7 +865,7 @@ await prisma.calendarEvent.upsert({
 - 12 岁版：把「要办的事」和「要寄的通知」写在同一张纸上，避免办完事忘了寄信。
 - 专业版：业务行 + `OutboxEvent` 同事务；dispatcher 至少一次投递；消费者幂等。
 - 反例：先写业务再发消息 → 消息失败 → 日历永远缺一条；先发消息再写业务 → 消息指向不存在的行。
-- 源码锚点：`services/api/src/travel/travel.service.ts:106`、`services/api/src/shared/outbox-dispatcher.ts`。
+- 源码锚点：`services/api/src/travel/travel-transports.service.ts`、`services/api/src/shared/outbox-dispatcher.ts`。
 - 自测：handler 成功但标记失败，下一轮会怎样？
 
 ### 卡 6｜幂等与 syncKey
@@ -998,7 +1003,7 @@ await prisma.calendarEvent.upsert({
 | 数据库与迁移 | 15 | 模型/关系/唯一约束正确；迁移可重复；seed 幂等 |
 | 认证与隔离 | 15 | 注册/登录/me；Guard；跨用户 404；密码哈希 |
 | Travel 与校验 | 15 | 行程创建/详情 + 交通段 CRUD；三类非法线路；时间校验；错误码 |
-| Outbox 与幂等 | 20 | 同事务写入；dispatcher；upsert；重复 10 次 1 行；MEMORY 0 条 |
+| Outbox 与幂等 | 20 | 同事务写入；dispatcher；upsert；重复 10 次 1 行；`syncToCalendar=false` 0 条 |
 | Host/MF/UI | 10 | 两个应用；懒加载；三语；刷新持久；错误边界 |
 | 测试 | 10 | 单测/集成/组件/e2e 各至少 1 条真实断言 |
 | 部署 | 5 | 构建、容器、反代、HTTPS、备份至少跑通 |
@@ -1054,7 +1059,6 @@ await prisma.calendarEvent.upsert({
 pnpm install
 pnpm dev:db                 # PostgreSQL + MinIO
 pnpm -C services/api db:migrate
-pnpm -C services/api db:seed
 pnpm dev                    # API + 7 个前端
 
 # 质量门

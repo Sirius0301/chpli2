@@ -1,13 +1,15 @@
 import type {
   ApiErrorBody,
-  CityDto,
-  CountryDto,
   CreateTransportDto,
   CreateTripDto,
-  LocationDto,
+  CreateTripPlaceDto,
   TransportDto,
   TripDto,
+  TripPlaceDto,
+  TripSummaryDto,
   UpdateTransportDto,
+  UpdateTripDto,
+  UpdateTripPlaceDto,
 } from '@chpli2/shared';
 import { authFetchHeaders, handleAuthFailure } from '@chpli2/shared';
 
@@ -47,21 +49,35 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(response.status, errorCode, message);
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
 export const api = {
-  listCountries: () => request<CountryDto[]>('/travel/countries'),
-  listCities: (countryId: string) =>
-    request<CityDto[]>(`/travel/countries/${countryId}/cities`),
-  listLocations: (cityId: string) =>
-    request<LocationDto[]>(`/travel/cities/${cityId}/locations`),
+  listTrips: () => request<TripSummaryDto[]>('/travel/trips'),
   createTrip: (body: CreateTripDto) =>
     request<TripDto>('/travel/trips', { method: 'POST', body: JSON.stringify(body) }),
   getTrip: (id: string) => request<TripDto>(`/travel/trips/${id}`),
+  updateTrip: (id: string, body: UpdateTripDto) =>
+    request<TripDto>(`/travel/trips/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteTrip: (id: string) => request<void>(`/travel/trips/${id}`, { method: 'DELETE' }),
+
+  createPlace: (tripId: string, body: CreateTripPlaceDto) =>
+    request<TripPlaceDto>(`/travel/trips/${tripId}/places`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updatePlace: (id: string, body: UpdateTripPlaceDto) =>
+    request<TripPlaceDto>(`/travel/places/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deletePlace: (id: string) =>
+    request<void>(`/travel/places/${id}`, { method: 'DELETE' }),
+
   createTransport: (tripId: string, body: CreateTransportDto) =>
     request<TransportDto>(`/travel/trips/${tripId}/transports`, {
       method: 'POST',

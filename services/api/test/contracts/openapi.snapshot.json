@@ -72,6 +72,29 @@
       }
     },
     "/api/travel/trips": {
+      "get": {
+        "operationId": "TravelController_listTrips",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TripSummaryDtoSchema"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the current user travel trips",
+        "tags": [
+          "travel"
+        ]
+      },
       "post": {
         "operationId": "TravelController_createTrip",
         "parameters": [],
@@ -87,7 +110,7 @@
             }
           }
         },
-        "summary": "Create a trip",
+        "summary": "Create a trip with its day rows",
         "tags": [
           "travel"
         ]
@@ -109,7 +132,97 @@
             }
           }
         },
-        "summary": "Get a trip with its transports",
+        "summary": "Get a trip with places, days and transports",
+        "tags": [
+          "travel"
+        ]
+      },
+      "patch": {
+        "operationId": "TravelController_updateTrip",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update trip metadata or dates",
+        "tags": [
+          "travel"
+        ]
+      },
+      "delete": {
+        "operationId": "TravelController_deleteTrip",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Trip deleted"
+          }
+        },
+        "summary": "Delete a trip and all its travel data",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/trips/{id}/places": {
+      "post": {
+        "operationId": "TravelController_createPlace",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripPlaceDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a country/city/location place inside a trip",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/places/{id}": {
+      "patch": {
+        "operationId": "TravelController_updatePlace",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripPlaceDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update a trip place",
+        "tags": [
+          "travel"
+        ]
+      },
+      "delete": {
+        "operationId": "TravelController_deletePlace",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Place deleted"
+          }
+        },
+        "summary": "Delete an unused trip place",
         "tags": [
           "travel"
         ]
@@ -131,7 +244,7 @@
             }
           }
         },
-        "summary": "Add a transport segment to a trip",
+        "summary": "Add a same-level transport segment",
         "tags": [
           "travel"
         ]
@@ -166,99 +279,7 @@
             "description": "Transport deleted"
           }
         },
-        "summary": "Delete a transport segment (confirmation happens in the UI)",
-        "tags": [
-          "travel"
-        ]
-      }
-    },
-    "/api/travel/countries": {
-      "get": {
-        "operationId": "GeoController_listCountries",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CountryDtoSchema"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "List all countries",
-        "tags": [
-          "travel"
-        ]
-      }
-    },
-    "/api/travel/countries/{id}/cities": {
-      "get": {
-        "operationId": "GeoController_listCities",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CityDtoSchema"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "List cities of a country",
-        "tags": [
-          "travel"
-        ]
-      }
-    },
-    "/api/travel/cities/{id}/locations": {
-      "get": {
-        "operationId": "GeoController_listLocations",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LocationDtoSchema"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "List locations of a city",
-        "tags": [
-          "travel"
-        ]
-      }
-    },
-    "/api/travel/seed": {
-      "post": {
-        "deprecated": true,
-        "description": "DEV ONLY — idempotently inserts reference countries, cities and locations (China/Germany/Japan etc.). Never call in production.",
-        "operationId": "SeedController_seed",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "summary": "Insert development reference data (DEV ONLY)",
+        "summary": "Delete a transport segment",
         "tags": [
           "travel"
         ]
@@ -2247,6 +2268,195 @@
   "servers": [],
   "components": {
     "schemas": {
+      "TripSummaryDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "ONGOING",
+              "ENDED"
+            ]
+          },
+          "travelers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "budgetMinor": {
+            "type": "integer",
+            "nullable": true
+          },
+          "budgetCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "placeCount": {
+            "type": "integer"
+          },
+          "transportCount": {
+            "type": "integer"
+          },
+          "dayCount": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "startDate",
+          "endDate",
+          "status",
+          "travelers",
+          "budgetMinor",
+          "budgetCurrency",
+          "placeCount",
+          "transportCount",
+          "dayCount",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "TripDayDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "cityPlaceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "cityPlaceId",
+          "title",
+          "notes"
+        ]
+      },
+      "TripPlaceDtoSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tripId": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "COUNTRY",
+              "CITY",
+              "LOCATION"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "openHours": {
+            "type": "string",
+            "nullable": true
+          },
+          "bookingUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WISHLIST",
+              "VISITED"
+            ],
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tripId",
+          "parentId",
+          "level",
+          "name",
+          "timezone",
+          "latitude",
+          "longitude",
+          "address",
+          "category",
+          "openHours",
+          "bookingUrl",
+          "status",
+          "notes",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "RouteEndpointDtoSchema": {
         "type": "object",
         "properties": {
@@ -2267,12 +2477,43 @@
           "cityId": {
             "type": "string",
             "nullable": true
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "level",
           "id",
           "name"
+        ]
+      },
+      "CalendarSyncStateDtoSchema": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "syncKey": {
+            "type": "string"
+          },
+          "syncedAt": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SYNCED",
+              "PENDING_DELETE"
+            ]
+          }
+        },
+        "required": [
+          "eventId",
+          "syncKey",
+          "syncedAt",
+          "status"
         ]
       },
       "TransportDtoSchema": {
@@ -2297,6 +2538,10 @@
               "OTHER"
             ]
           },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
           "origin": {
             "$ref": "#/components/schemas/RouteEndpointDtoSchema"
           },
@@ -2319,40 +2564,74 @@
             "type": "string",
             "nullable": true
           },
+          "originTimezone": {
+            "type": "string",
+            "nullable": true
+          },
+          "destinationTimezone": {
+            "type": "string",
+            "nullable": true
+          },
+          "bookingPlatform": {
+            "type": "string",
+            "nullable": true
+          },
+          "confirmationCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceMinor": {
+            "type": "integer",
+            "nullable": true
+          },
+          "priceCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "syncToCalendar": {
+            "type": "boolean"
+          },
           "calendarSync": {
-            "type": "object",
             "nullable": true,
-            "properties": {
-              "eventId": {
-                "type": "string"
-              },
-              "syncKey": {
-                "type": "string"
-              },
-              "syncedAt": {
-                "type": "string"
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "SYNCED",
-                  "PENDING_DELETE"
-                ]
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CalendarSyncStateDtoSchema"
               }
-            }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
           }
         },
         "required": [
           "id",
           "tripId",
           "mode",
+          "code",
           "origin",
           "destination",
           "plannedDepartureAt",
           "plannedArrivalAt",
           "actualDepartureAt",
           "actualArrivalAt",
-          "calendarSync"
+          "originTimezone",
+          "destinationTimezone",
+          "bookingPlatform",
+          "confirmationCode",
+          "priceMinor",
+          "priceCurrency",
+          "notes",
+          "syncToCalendar",
+          "calendarSync",
+          "createdAt",
+          "updatedAt"
         ]
       },
       "TripDtoSchema": {
@@ -2364,18 +2643,60 @@
           "title": {
             "type": "string"
           },
-          "type": {
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          },
+          "status": {
             "type": "string",
             "enum": [
-              "PLAN",
-              "MEMORY"
+              "PLANNED",
+              "ONGOING",
+              "ENDED"
             ]
+          },
+          "travelers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "budgetMinor": {
+            "type": "integer",
+            "nullable": true
+          },
+          "budgetCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "placeCount": {
+            "type": "integer"
+          },
+          "transportCount": {
+            "type": "integer"
+          },
+          "dayCount": {
+            "type": "integer"
           },
           "createdAt": {
             "type": "string"
           },
           "updatedAt": {
             "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripDayDtoSchema"
+            }
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripPlaceDtoSchema"
+            }
           },
           "transports": {
             "type": "array",
@@ -2387,67 +2708,20 @@
         "required": [
           "id",
           "title",
-          "type",
+          "startDate",
+          "endDate",
+          "status",
+          "travelers",
+          "budgetMinor",
+          "budgetCurrency",
+          "placeCount",
+          "transportCount",
+          "dayCount",
           "createdAt",
           "updatedAt",
+          "days",
+          "places",
           "transports"
-        ]
-      },
-      "CountryDtoSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "code"
-        ]
-      },
-      "CityDtoSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "countryId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "countryId",
-          "name"
-        ]
-      },
-      "LocationDtoSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "cityId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "cityId",
-          "name"
         ]
       },
       "CalendarDtoSchema": {

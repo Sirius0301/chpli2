@@ -55,7 +55,7 @@ chpli2/
 | 模块 | 位置 | 技术 | 职责 | 状态 |
 | --- | --- | --- | --- | --- |
 | Host | `apps/host` | React 18 + Rsbuild | 应用外壳：导航、语言切换、认证、Portal 集成、按需加载 6 个 Remote | ✅ 可用 |
-| Travel | `apps/travel` | React 18 + Rsbuild | 行程（Trip）与交通段（Transport）的完整增删改查 | ✅ 可用 |
+| Travel | `apps/travel` | React 18 + Rsbuild | 行程工作台：TripPlace 树、路线、计划/实际时间与日历投影（Option B I0 底座） | ✅ 可用 |
 | Calendar | `apps/calendar` | React 18 + Rsbuild | 备忘录化日历：月/周/日三视图、重复规则（含自定义按星期、按实例完成/删除）、标签筛选、农历、到期提醒 | ✅ 可用（当前形态已达标） |
 | Notes | `apps/notes` | React 18 + Rsbuild | Markdown 笔记（博客园风格编辑器）：自动保存+本地兜底、双链/反链、版本历史、附件、全文搜索、Mermaid 图表/思维导图、发布表单与阅读视图 | ✅ 可用（当前形态已达标） |
 | Bookmarks | `apps/bookmarks` | React 18 + Rsbuild | 书签：分类、封面、卡片/列表视图、点击统计、不活跃降级 | ✅ 可用 |
@@ -102,7 +102,7 @@ HTTP 请求 → main.ts（全局前缀 /api、CORS、Swagger、异常过滤器�
 
 | 目录 | 职责 |
 | --- | --- |
-| `src/travel/` | 行程/交通段/国家城市地点的 Controller（路由）、Service（业务规则）、DTO（入参校验） |
+| `src/travel/` | 行程/日/地点树/交通段的 Controller（路由）、Service（业务规则）、DTO（入参校验） |
 | `src/calendar/` | 日历事件的查询与同步逻辑 |
 | `src/shared/` | `PrismaService`（数据库连接）、`OutboxDispatcher`（事件分发）、统一异常过滤器 |
 | `prisma/` | `schema.prisma`（数据模型）+ `migrations/`（迁移文件，数据库结构的版本历史） |
@@ -140,52 +140,54 @@ NestJS 的核心概念对应关系：**Module ≈ 业务模块**，**Controller 
 Host (:3000)
 ├── 首页（欢迎语）
 ├── 点击"行程" → 懒加载 travel/App
-│     ├── 行程列表（TripList）──Open──▶ 行程详情（TripDetail）
-│     │                                     └── 交通段表单（TransportForm：新增/编辑）
-│     └──（由 Calendar 跳转时带 initialTripId 直达详情）
+│     ├── B 风格首页（TravelHome：服务器列表/筛选/统计/下一程）
+│     ├── 行程路线编辑壳（TripEditor：地点树 + 路线表 + 弹窗）
+│     └──（由 Calendar 跳转时带 initialTripId 直达行程）
 └── 点击"日历" → 懒加载 calendar/App
-      └── 事件列表 ──点击事件 ──chpli2-open-trip 事件──▶ Host 切到 Travel 详情
+      └── Memo 周/月/日视图 ──事件来源链接──▶ Host 切到 Travel 行程
 ```
 
 ### 3.2 REST API 路由表（全部挂在 `/api` 前缀下）
 
 | 方法 | 路径 | 所属模块 | 说明 |
 | --- | --- | --- | --- |
-| GET | `/travel/countries` | Travel | 国家列表（参考数据） |
-| GET | `/travel/countries/:id/cities` | Travel | 某国城市列表 |
-| GET | `/travel/cities/:id/locations` | Travel | 某城地点列表 |
-| POST | `/travel/trips` | Travel | 创建行程 `{title, type: PLAN\|MEMORY}` → 201 |
-| GET | `/travel/trips/:id` | Travel | 行程详情（含交通段数组） |
-| POST | `/travel/trips/:id/transports` | Travel | 创建交通段 → 201 |
-| PATCH | `/travel/transports/:id` | Travel | 修改交通段（触发事件更新日历） |
-| DELETE | `/travel/transports/:id` | Travel | 删除交通段（触发事件删日历事件）→ 204 |
+| GET | `/travel/trips` | Travel | 行程摘要列表（`TripSummaryDto[]`） |
+| POST | `/travel/trips` | Travel | 创建行程 `{title, startDate, endDate, status?}` → 201 |
+| GET | `/travel/trips/:id` | Travel | 行程详情（含 days / places / transports） |
+| PATCH | `/travel/trips/:id` | Travel | 修改标题/日期/状态/同行人/预算 |
+| DELETE | `/travel/trips/:id` | Travel | 删除行程及子数据并清理日历投影 → 204 |
+| POST | `/travel/trips/:id/places` | Travel | 创建 TripPlace（国家/城市/地点树） |
+| PATCH | `/travel/places/:id` | Travel | 更新地点（层级创建后固定） |
+| DELETE | `/travel/places/:id` | Travel | 删除未被交通或下级地点使用的地点 → 204 |
+| POST | `/travel/trips/:id/transports` | Travel | 创建同级交通段 → 201 |
+| PATCH | `/travel/transports/:id` | Travel | 修改交通段、计划/实际时间与端点时区 |
+| DELETE | `/travel/transports/:id` | Travel | 删除交通段并清理日历投影 → 204 |
 | GET | `/calendar/events?from=&to=` | Calendar | 事件列表（不含软删；from/to 可选） |
 | GET | `/api/docs-json` | - | OpenAPI（Swagger）JSON，接口文档的单一事实来源 |
 
-错误响应统一格式：`{ statusCode, message, errorCode }`。领域错误码：`ROUTE_SAME_ENDPOINT` / `ROUTE_LEVEL_MISMATCH` / `ROUTE_CITY_MISMATCH` / `TIME_ORDER_INVALID` / `TRIP_NOT_FOUND` / `TRANSPORT_NOT_FOUND` / `VALIDATION_ERROR`。
+错误响应统一格式：`{ statusCode, message, errorCode }`。领域错误码：`ROUTE_SAME_ENDPOINT` / `ROUTE_LEVEL_MISMATCH` / `ROUTE_CITY_MISMATCH` / `TIME_ORDER_INVALID` / `TRIP_NOT_FOUND` / `TRANSPORT_NOT_FOUND` / `TRIP_PLACE_NOT_FOUND` / `TRIP_PLACE_IN_USE` / `VALIDATION_ERROR`。
 
 ### 3.3 数据表关系（文字版 ER 图）
 
 ```
-travel_Country 1───N travel_City 1───N travel_Location
-travel_Trip 1───N travel_Transport          （Trip.type = PLAN | MEMORY）
-travel_Transport ──(outbox 事件)──▶ calendar_CalendarEvent（sync_key 唯一）
+Trip 1───N TripDay（每个 local date 一行）
+Trip 1───N TripPlace（COUNTRY→CITY→LOCATION 自引用树，按 Trip 隔离）
+Trip 1───N Transport ── origin/destination → TripPlace（同级，地点同城）
+Trip / Transport ──(outbox 事件)──▶ CalendarEvent（sync_key 唯一）
 
-OutboxEvent：id, type(TransportPlanned/Updated/Deleted), payload(JSON), occurredAt, processedAt
-CalendarEvent：id, title, startsAt, endsAt, timezone, sourceModule, sourceType, sourceId,
-               syncKey(唯一), deletedAt(软删)
-Transport：mode, originLevel/originId, destinationLevel/destinationId,
-           plannedDepartureAt/plannedArrivalAt（计划时间，可过去），
-           actualDepartureAt/actualArrivalAt（实际时间），syncToCalendar
+Transport：mode, code, originPlaceId, destinationPlaceId,
+            plannedDepartureAt/plannedArrivalAt（可过去）,
+            actualDepartureAt/actualArrivalAt，originTimezone/destinationTimezone,
+            syncToCalendar；计划时间经 outbox 投影
 ```
-
 领域规则（必须始终遵守）：
 
-1. Plan 与 Memory 不互斥，不随时间自动转换；计划时间可过去，到期不自动变更状态。
-2. 线路只允许同级：国家↔国家、城市↔城市、同城内地点↔地点；禁止跨层级、跨城地点连线。
-3. 只有 PLAN 行程且 syncToCalendar=true 才同步日历；MEMORY 永不同步。
-4. 时间一律存 UTC（`timestamptz`），前端按用户本地时区渲染；语言、日期格式、时区三者独立。
-5. 重要数据操作（删除等）必须经过用户二次确认。
+1. Trip.status 只能手动 `PLANNED / ONGOING / ENDED`；计划/回忆是视图，不自动转换、不改身份。
+2. 计划与实际时间分开保存；实际为空时，回忆视图读取回退计划并标记沿用。
+3. 线路只允许同级：国家↔国家、城市↔城市、同城内地点↔地点；禁止跨层级、跨城地点连线。
+4. 日历只投影 Transport 的计划时间，是否同步由每条 Transport 的 `syncToCalendar` 决定；ENDED 默认不同步。
+5. 时刻存 UTC；纯日期日 key 与展示时区分开；Transport 端点时区独立保存，语言/格式/时区三者独立。
+6. 用户数据默认私有；删除等重要操作二次确认。
 
 ---
 
@@ -194,23 +196,24 @@ Transport：mode, originLevel/originId, destinationLevel/destinationId,
 以用户在表单点"添加"为例，每一跳都可以在代码里找到对应位置：
 
 ```
-1. 用户填写表单（apps/travel/src/components/TransportForm.tsx）
-   └─ 前端先用 packages/shared 的 validateRoute / isPlannedTimeOrderValid 即时校验
-2. 点击 Add → api.createTransport()（apps/travel/src/api.ts）→ POST /api/travel/trips/:id/transports
-   └─ 提交中按钮禁用并显示 "Submitting…"（防重复提交）
-3. NestJS TravelController → TravelService（services/api/src/travel/）
-   └─ ValidationPipe 校验入参 → validateRoute 再次校验（后端是最终权威）
-   └─ prisma interactive transaction：
-        INSERT travel_Transport  +  INSERT OutboxEvent(TransportPlanned)
+1. 用户在 TransportModal（apps/travel/src/components/TransportModal.tsx）
+   选择同级 TripPlace、填写端点时区与计划/实际本地时间
+   └─ 前端用 validateRoute / isPlannedTimeOrderValid / zonedTimeToUtc 即时校验与换算
+2. 点击 Add → api.createTransport()（apps/travel/src/api.ts）→
+   POST /api/travel/trips/:id/transports
+   └─ 提交中按钮禁用（防重复提交）
+3. NestJS TravelController → TravelTransportsService（services/api/src/travel/）
+   └─ ValidationPipe 校验入参 → 后端再次校验同级/同城、时间顺序、时区与归属
+   └─ Prisma interactive transaction：
+        INSERT "Transport" + INSERT OutboxEvent(TransportPlanned/Deleted)
 4. OutboxDispatcher（src/shared/outbox-dispatcher.ts，200ms 轮询）取出事件
 5. CalendarSyncService（src/calendar/calendar-sync.service.ts）
-   └─ MEMORY 行程 → 跳过；PLAN → 按 syncKey upsert calendar_CalendarEvent
-6. 用户切到 Calendar 页 → GET /api/calendar/events → 渲染事件
-   └─ Travel 详情里 transport.calendarSync 徽标来自 Calendar 模块
-      导出的只读查询服务（模块间 API 调用）
+   └─ 按 syncKey upsert calendar_CalendarEvent；删除事件软删投影
+6. Calendar 模块通过 travel-events 只读查询展示事件；
+   Travel 路线表里的 calendarSync 徽标来自 CalendarSyncStatusService。
 ```
 
-**练习理解**：在 `services/api/src/travel/travel.service.ts` 里找到事务代码，在 `calendar-sync.service.ts` 里找到 upsert 代码，把这两段读懂，你就掌握了本工程 80% 的架构思想。
+**练习理解**：在 `services/api/src/travel/travel-transports.service.ts` 里找到事务代码，在 `calendar-sync.service.ts` 里找到 upsert 代码，把这两段读懂，你就掌握了本工程 80% 的架构思想。
 
 ---
 
@@ -242,7 +245,6 @@ git clone <仓库地址> chpli2 && cd chpli2
 pnpm install
 pnpm dev:db                                        # 启动 PostgreSQL 容器
 pnpm -C services/api db:migrate                    # 建表（首次）
-pnpm -C services/api db:seed                       # 写入参考数据（国家/城市/地点，幂等）
 pnpm dev                                           # 一键启动 4 个服务
 ```
 
@@ -252,13 +254,13 @@ pnpm dev                                           # 一键启动 4 个服务
 
 ## 6. 第一个实践：跑起来，再改一个小功能
 
-**任务：给行程类型徽标加颜色**（约 30 分钟，走通"改代码 → 看效果 → 跑测试"闭环）。
+**任务：调整行程状态徽标的视觉区分**（约 30 分钟，走通"改代码 → 看效果 → 跑测试"闭环）。
 
-1. 找到 `apps/travel/src/components/TripList.tsx`，找到渲染 `trip.type` 徽标的位置。
-2. 在 `apps/travel/src/styles.css` 里新增两个 class（如 `.badge--plan` 蓝色、`.badge--memory` 紫色）。
+1. 找到 `apps/travel/src/components/StatusBadge.tsx` 与 `apps/travel/src/styles.css` 的 `.travel-status--PLANNED/ONGOING/ENDED`。
+2. 用 token 调整三个状态的背景/文字/边框，不写死颜色值。
 3. 保存 → 浏览器自动热更新（HMR），观察效果。
-4. 跑测试确认没破坏行为：`pnpm test`。
-5. **拓展练习**：给 Memory 行程的详情页加一段"回忆型行程不同步日历"的提示文案（需要改 `TripDetail.tsx` + `i18n.ts` 三个语言文件 + 组件测试）。完成后你就完成了第一次真正的全栈功能迭代。
+4. 跑测试确认没破坏行为：`pnpm -C apps/travel test`。
+5. **拓展练习**：在 `TransportModal.tsx` 中为"该层级还没有地点"补一个行动提示，并在 `i18n.ts` 三语补齐文案与组件测试。完成后你就完成了第一次真正的全栈功能迭代。
 
 > 每个功能都要经历：**明确价值 → 改 shared 契约（如需）→ 改后端 + 测试 → 改前端 + 测试 → E2E 验证 → 更新文档**。这就是本工程的标准工作流。
 
@@ -406,9 +408,9 @@ token 改名要先加旧名别名、全仓迁移完再删（本次 `--chpli-acce
 3. **Remote 暴露的组件必须自包含副作用导入**：`apps/*/src/bootstrap.tsx` 里的 `import './i18n'` 在独立运行时有效，但 Host 加载的是暴露的 `./App` 模块——`App.tsx` 自己不 import i18n 就会渲染出原始 key。
 4. **Docker 拉取镜像超时**：国内网络拉 docker.io 官方镜像可能极慢，可改用本地已有镜像（本工程已用 `postgres:16-alpine`）或配置镜像加速器。
 5. **端口残留**：服务异常退出后端口可能仍被占用。`pnpm dev` 现在自带 `predev` 清场（见第 10.7 节）；手动清理用 `lsof -ti:3000,3001,3002,4000 | xargs kill`。注意 e2e 期间 Playwright 会独占同一批端口，此时启动 dev 必然撞车，等 e2e 跑完再开发。
-6. **测试选择器**：`getByRole({name})` 默认子串匹配，日历事件按钮的 accessible name 里可能包含 "Travel" 等词导致命中多个元素——导航按钮断言要加 `exact: true`。
+6. **测试选择器**：`getByRole({name})` 默认子串匹配；例如 Travel 的 h1 "Trips" 与 h2 "My trips" 会同时命中，标题/导航断言要加 `exact: true` 或 `level`。
 7. **`.next` 红线**：本工程禁止 Next.js 及任何产生 `.next` 目录的工具（旧版工程的历史约束，见 `AGENTS.md`）。
-8. **后端集成测试与 e2e 不得并行**：两者共用同一个 PostgreSQL（`chpli2`），集成测试的 `resetDatabase` 会清空 e2e 依赖的种子国家/事件，造成 e2e 随机失败（如「seed country China must exist」、视图取数为空）。跑 e2e 期间不要同时跑 `services/api` 的测试。
+8. **后端集成测试与 e2e 不得并行**：两者可能共用同一个数据库；集成测试的 `resetDatabase` 会清空所有表，造成 e2e 随机失败。e2e 本身用自包含用例和隔离库（`pnpm test:e2e:test`），跑 e2e 期间仍不要同时跑 `services/api` 的测试。
 9. **Playwright 视图切换是 tab 不是 button**：日历的月/周/日是 `tablist` 里的 tab（`getByRole('tab', { name: 'Week' })`），写 `getByRole('button')` 会一直等到超时。
 10. **`emitDecoratorMetadata: false` 下 Nest DI 必须显式 `@Inject`**：本工程 tsconfig 关闭 decorator metadata（esbuild 工具链不产出），构造函数参数、DTO 类型都无从推断——所有 provider 构造函数参数加 `@Inject(XxxService)`，请求体用 `@ValidatedBody(Dto)`（见 `src/shared/validate-dto.ts`），否则运行时 `undefined` 或校验静默失效。**Module 类的构造器注入同理**（2026-11 N3 定时发布踩过：NotesModule 裸写 `constructor(private notes: NotesService)`，tsx 运行时注入 undefined，首个清扫 tick 直接崩溃进程；集成测试却全绿——vitest 工具链发射 metadata，环境差异让缺陷只在 dev/生产暴露）。
 11. **`prisma migrate dev` 会挂起**：它是交互式的，在本工程环境（无 TTY）里创建迁移时会一直等待输入。新迁移的正确姿势：手写 `prisma/migrations/<timestamp>_<name>/migration.sql`，再 `pnpm exec prisma migrate deploy` 应用 + `prisma generate` 重生成 client（F4/M0 已多次验证）。

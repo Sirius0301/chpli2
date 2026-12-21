@@ -10,7 +10,6 @@ function makePayload(overrides: Partial<TransportEventPayload> = {}): TransportE
     transportId: 'transport-1',
     tripId: 'trip-1',
     userId: 'user-1',
-    tripType: 'PLAN',
     title: 'TRAIN: Berlin -> Munich',
     startsAt: '2026-12-01T08:30:00Z',
     endsAt: '2026-12-01T11:45:00Z',
@@ -59,12 +58,6 @@ describe('CalendarSyncService', () => {
       'TransportUpdated',
       'TransportDeleted',
     ]);
-  });
-
-  it('skips MEMORY trips without touching the calendar', async () => {
-    await service.handleUpsert(makePayload({ tripType: 'MEMORY' }));
-    expect(prisma.calendarEvent.upsert).not.toHaveBeenCalled();
-    expect(prisma.calendarEvent.updateMany).not.toHaveBeenCalled();
   });
 
   it('upserts by syncKey with planned times as event window', async () => {

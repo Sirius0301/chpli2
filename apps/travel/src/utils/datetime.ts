@@ -1,27 +1,88 @@
-/** Converts an ISO 8601 string to the value format of <input type="datetime-local">. */
-export function isoToDatetimeLocal(iso: string | null | undefined): string {
+import {
+  parseEventTime,
+  wallClockOf,
+  wallClockToInput,
+  zonedTimeToUtc,
+} from '@chpli2/shared';
+
+export function browserTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
+/** Converts a specific local wall-clock instant to an ISO UTC string. */
+export function wallInputToIso(value: string, timeZone: string | null | undefined): string | null {
+  if (!value) return null;
+  const parsed = parseEventTime(value);
+  if (!parsed || parsed.kind !== 'wall') return null;
+  const zone = timeZone || browserTimeZone();
+  try {
+    const instant = zonedTimeToUtc(parsed.wall, zone);
+    return instant ? instant.toISOString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Formats an ISO instant as the datetime-local wall clock for the given zone. */
+export function isoToWallInput(iso: string | null | undefined, timeZone: string | null | undefined): string {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
+  const zone = timeZone || browserTimeZone();
+  try {
+    return wallClockToInput(wallClockOf(date, zone));
+  } catch {
+    return '';
+  }
+}
+
+/** Localized display of an instant in a specific IANA timezone. */
+export function formatDateTimeInZone(
+  iso: string,
+  language: string,
+  timeZone: string | null | undefined,
+): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  try {
+    return date.toLocaleString(language, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      ...(timeZone ? { timeZone } : {}),
+    });
+  } catch {
+    return date.toLocaleString(language, { dateStyle: 'medium', timeStyle: 'short' });
+  }
+}
+
+export function localDateKey(date = new Date()): string {
   const pad = (value: number) => String(value).padStart(2, '0');
-  return (
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
-  );
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** Converts a <input type="datetime-local"> value to an ISO 8601 string (or null when empty). */
-export function datetimeLocalToIso(value: string): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toISOString();
+/** Formats a YYYY-MM-DD day key without applying the browser timezone. */
+export function formatDateKey(dateKey: string, language: string): string {
+  const [year, month, dayOfMonth] = dateKey.split('-').map(Number);
+  if (!year || !month || !dayOfMonth) return dateKey;
+  try {
+    return new Intl.DateTimeFormat(language, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(Date.UTC(year, month - 1, dayOfMonth)));
+  } catch {
+    return dateKey;
+  }
 }
 
-/** Localized, user-timezone display format for an ISO 8601 string. */
-export function formatDateTime(iso: string, language: string): string {
-  return new Date(iso).toLocaleString(language, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+/** Returns the YYYY-MM-DD key `days` after the given key. */
+export function addDaysToDateKey(dateKey: string, days: number): string {
+  const date = new Date(`${dateKey}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
 }

@@ -21,7 +21,7 @@ CHPLI 不仅存储信息，也帮助用户理解经历、做出有意识的选�
 | 模块 | 核心方向 |
 | --- | --- |
 | Calendar（日历备忘录） | Memo 备忘（纯日期、优先级、重复规则、按实例完成）、月/周/日视图；旧 Event 日程能力随 Memo 化逐步退役 |
-| Travel | 旅行计划与回忆、交通住宿、二维地图与线路 |
+| Travel | 行程工作台：TripPlace 树、同级交通、计划/实际时间与日历投影；Option B UI（I0 底座已交付） |
 | Bookmarks | 分类书签、点击统计、卡片与列表、不活跃降级 |
 | Notes | Markdown、附件、双链、反链、搜索与版本历史 |
 | Growth & Career | 成长路径、职业规划、里程碑、实践证据与回顾 |
@@ -38,19 +38,16 @@ CHPLI 不仅存储信息，也帮助用户理解经历、做出有意识的选�
 
 ## 当前状态
 
-Iteration 1 已完成：Travel 与 Calendar 最小闭环端到端可用。
-
-- **后端** `services/api`（NestJS 模块化单体 + Prisma/PostgreSQL）：Travel 模块（行程、交通段、国家/城市/地点）与 Calendar 模块（事件）通过 outbox 领域事件协作，按 `sync_key` 幂等同步；42 个单元/集成/契约测试通过。
-- **前端** `apps/host` + `apps/travel` + `apps/calendar`（React + TypeScript + Rsbuild Module Federation），中/英/德三语；13 个组件测试通过。
-- **E2E** `e2e/`（Playwright）：创建 PLAN 行程→交通段→日历同步（幂等）→修改→刷新持久化→确认删除，及 MEMORY 不同步、非法线路拦截、语言切换，共 4 个用例。
+- **Travel I0 新行程与路线底座（2026-12-21）**：旧 Travel 表和 API 已移除；新 `Trip`、`TripDay`、`TripPlace`、`Transport` 落地；B 首页与路线编辑壳上线；同日历同步改为按 Transport 的计划时间与端点时区投影；测试数据脚本已切换到新模型。详见 [ROADMAP.md](ROADMAP.md) 与 [Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)。
+- Calendar（Memo）、Notes、Bookmarks、Growth、LifeFolder 等模块的已交付切片见 [ROADMAP.md](ROADMAP.md)；冻结与解冻范围见 [AGENTS.md](AGENTS.md)。
 
 本地运行（数据库使用 Docker，首次自动初始化）：
 
 ```bash
 pnpm install
 pnpm dev:db             # 启动 PostgreSQL 容器（chpli2-postgres，端口 5432）
-pnpm -C services/api db:migrate && pnpm -C services/api db:seed   # 仅需首次
-pnpm dev                # 一键启动 API :4000 + Host :3000 + Travel :3001 + Calendar :3002
+pnpm -C services/api db:migrate                    # 仅需首次
+pnpm dev                # 一键启动 API :4000 + Host :3000 + 各 Remote
 ```
 
 浏览器打开 http://localhost:3000 即可体验完整闭环。其他命令：
@@ -65,7 +62,7 @@ pnpm build && pnpm typecheck
 
 ## 当前迭代范围（2026-12-19 更新）
 
-Memo（Calendar）、Notes、Travel 可按各自计划推进；Host、Bookmarks、Growth、LifeFolder 冻结，解冻需明确指令。Travel 于 2026-12-19 按用户指令解冻，UI 采用 Option B；当前处于迭代计划阶段。
+Memo（Calendar）、Notes、Travel 可按各自计划推进；Host、Bookmarks、Growth、LifeFolder 冻结，解冻需明确指令。Travel 于 2026-12-19 按用户指令解冻，UI 采用 Option B；I0 已于 2026-12-21 交付，后续按 Travel-Iteration-Plan 推进。
 
 ## 迭代约定
 

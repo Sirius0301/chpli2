@@ -8,7 +8,6 @@ import {
   migrateDeploy,
   registerTestUser,
   resetDatabase,
-  seed,
   waitFor,
 } from '../helpers';
 
@@ -100,7 +99,6 @@ describe('OpenAPI contract', () => {
     app = await createTestApp();
     await resetDatabase(app);
     await registerTestUser(app, 'contract-tester');
-    await seed(app);
 
     const res = await api(app).get('/api/docs-json');
     expect(res.status).toBe(200);
@@ -117,12 +115,10 @@ describe('OpenAPI contract', () => {
     for (const route of [
       '/api/travel/trips',
       '/api/travel/trips/{id}',
+      '/api/travel/trips/{id}/places',
+      '/api/travel/places/{id}',
       '/api/travel/trips/{id}/transports',
       '/api/travel/transports/{id}',
-      '/api/travel/countries',
-      '/api/travel/countries/{id}/cities',
-      '/api/travel/cities/{id}/locations',
-      '/api/travel/seed',
       '/api/calendar/calendars',
       '/api/calendar/calendars/{id}',
       '/api/calendar/events',
@@ -187,47 +183,69 @@ describe('OpenAPI contract', () => {
   });
 
   it('live responses conform to the declared schemas', async () => {
-    const countries = await api(app).get('/api/travel/countries');
-    validateAgainstSchema(countries.body, { type: 'array', items: schemas.CountryDto }, schemas, '$');
-
-    const germany = (countries.body as { id: string; code: string }[]).find(
-      (c) => c.code === 'DE',
-    )!;
-    const cities = await api(app).get(`/api/travel/countries/${germany.id}/cities`);
-    validateAgainstSchema(cities.body, { type: 'array', items: schemas.CityDto }, schemas, '$');
-
-    const berlin = (cities.body as { id: string; name: string }[]).find(
-      (c) => c.name === 'Berlin',
-    )!;
-    const munich = (cities.body as { id: string; name: string }[]).find(
-      (c) => c.name === 'Munich',
-    )!;
-    const locations = await api(app).get(`/api/travel/cities/${berlin.id}/locations`);
-    validateAgainstSchema(
-      locations.body,
-      { type: 'array', items: schemas.LocationDto },
-      schemas,
-      '$',
-    );
-
     const tripRes = await api(app)
       .post('/api/travel/trips')
-      .send({ title: 'Contract trip', type: 'PLAN' });
+      .send({ title: 'Contract trip', startDate: '2026-12-01', endDate: '2026-12-03' });
+    expect(tripRes.status).toBe(201);
     validateAgainstSchema(tripRes.body, schemas.TripDto, schemas, '$');
+
+    const countryRes = await api(app)
+      .post(`/api/travel/trips/${tripRes.body.id}/places`)
+      .send({ level: 'COUNTRY', name: 'Contractland', timezone: 'Europe/Berlin' });
+    expect(countryRes.status).toBe(201);
+    validateAgainstSchema(countryRes.body, schemas.TripPlaceDto, schemas, '$');
+
+    const berlinRes = await api(app)
+      .post(`/api/travel/trips/${tripRes.body.id}/places`)
+      .send({
+        level: 'CITY',
+        parentId: countryRes.body.id,
+        name: 'Berlin',
+        timezone: 'Europe/Berlin',
+      });
+    expect(berlinRes.status).toBe(201);
+    validateAgainstSchema(berlinRes.body, schemas.TripPlaceDto, schemas, '$');
+
+    const munichRes = await api(app)
+      .post(`/api/travel/trips/${tripRes.body.id}/places`)
+      .send({
+        level: 'CITY',
+        parentId: countryRes.body.id,
+        name: 'Munich',
+        timezone: 'Europe/Berlin',
+      });
+    expect(munichRes.status).toBe(201);
+    validateAgainstSchema(munichRes.body, schemas.TripPlaceDto, schemas, '$');
 
     const transportRes = await api(app)
       .post(`/api/travel/trips/${tripRes.body.id}/transports`)
       .send({
         mode: 'TRAIN',
-        origin: { level: 'CITY', id: berlin.id },
-        destination: { level: 'CITY', id: munich.id },
-        plannedDepartureAt: '2026-12-01T09:30:00Z',
-        plannedArrivalAt: '2026-12-01T11:45:00Z',
+        origin: { level: 'CITY', id: berlinRes.body.id },
+        destination: { level: 'CITY', id: munichRes.body.id },
+        plannedDepartureAt: '2026-12-01T09:30:00+01:00',
+        plannedArrivalAt: '2026-12-01T11:45:00+01:00',
       });
+    expect(transportRes.status).toBe(201);
     validateAgainstSchema(transportRes.body, schemas.TransportDto, schemas, '$');
 
     const tripGet = await api(app).get(`/api/travel/trips/${tripRes.body.id}`);
     validateAgainstSchema(tripGet.body, schemas.TripDto, schemas, '$');
+    validateAgainstSchema(
+      tripGet.body.days,
+      { type: 'array', items: schemas.TripDayDto },
+      schemas,
+      '$',
+    );
+
+    const tripList = await api(app).get('/api/travel/trips');
+    expect(tripList.status).toBe(200);
+    validateAgainstSchema(
+      tripList.body,
+      { type: 'array', items: schemas.TripSummaryDto },
+      schemas,
+      '$',
+    );
 
     await waitFor(
       async () => (await api(app).get('/api/calendar/travel-events')).body.length === 1,

@@ -1,6 +1,12 @@
-/** Trip identity type. PLAN and MEMORY are not mutually exclusive over time
- *  and are never switched automatically. */
-export type TripType = 'PLAN' | 'MEMORY';
+/** Trip lifecycle status. Manual only; Plan/Recall is a view mode, not an identity. */
+export type TripStatus = 'PLANNED' | 'ONGOING' | 'ENDED';
+
+export const TRIP_STATUSES: readonly TripStatus[] = ['PLANNED', 'ONGOING', 'ENDED'];
+
+/** Trip-place entry state, used by the wishlist/visited view. */
+export type TripPlaceStatus = 'WISHLIST' | 'VISITED';
+
+export const TRIP_PLACE_STATUSES: readonly TripPlaceStatus[] = ['WISHLIST', 'VISITED'];
 
 /** Hierarchy levels for travel routing. Routes may only connect same-level endpoints. */
 export type RouteLevel = 'COUNTRY' | 'CITY' | 'LOCATION';
