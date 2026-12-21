@@ -6,7 +6,7 @@
 
 ## 当前状态（2026-12-21）
 
-- **Travel I7 P1 离线地图切片（2026-12-21）**：打包 Natural Earth 离线陆地/国家边界 GeoJSON（约 1.2MB），地图 Tab 按当前图层节点范围投影并渲染离线矢量底图，不请求在线瓦片；保留三层、节点/路线、计数与规则卡；无坐标时仍用确定性兜底。真实在线底图、OCR、离线瓦片包下载、协作、模板与更多导入源仍待另立任务。验证：`pnpm verify:test` 514；Travel + user-journey 目标 e2e 17 通过。
+- **Travel I7 P1 离线地图切片（2026-12-21）**：打包 Natural Earth 110m 数据生成的等距圆柱低清瓦片（z0–4、256×128、171 张、约 1.1MB），地图 Tab 按当前行程视口裁剪显示，不请求在线瓦片；保留三层、节点/路线、计数与规则卡；无坐标时仍用确定性兜底。真实在线底图、OCR、更高清瓦片包、协作、模板与更多导入源仍待另立任务。验证：`pnpm verify:test` 514；Travel + user-journey 目标 e2e 17 通过。
 - **Travel I6 费用与收口（2026-12-21）**：新增 `Expense` CRUD 与 `EXPENSE_NOT_FOUND`，类别/金额/币种/日期校验、Trip 日期守卫；编辑器和导入导出接入费用；展示页新增笔记费用 Tab（预算、类别统计、费用列表）；首页统计补照片；Trip 表单补预算/币种；修复 Travel Remote 入口未引入 `styles.css` 导致 Host 挂载无样式的问题。390px 评估：Travel 模块与长 Tab 条不横向溢出，Host 壳层仍为桌面优先。验证：`pnpm verify:test` 514（API 262、travel 30）；目标的 Travel + user-journey e2e 17 通过（运行在已有本地 dev 服务上）；开发库已生成费用/预算样本。
 - **Travel I5 地图（2026-12-21）**：沿用 TripPlace 坐标与同级 Transport；展示页新增地图 Tab，支持国家 / 城市 / 市内三层、市内城市选择、节点/路线计数、节点与路线列表、同级规则提示和示意地图声明；无坐标时使用确定性兜底布局；样本数据补齐坐标。验证：`pnpm verify:test` 510（API 260、travel 28、其余按模块回归）；`trip-calendar` 4 + `trip-display` 1 + `trip-map` 1 + `trip-itinerary` 1 + `trip-photos` 1 + `trip-transfer` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）。
 - **Travel I4 导入导出（2026-12-21）**：新增 `ImportBatch` 与内容哈希幂等；支持 PDF（`pdftotext` 提取）/Markdown/文本/JSON 导入，文本按 Day/日期分段生成笔记，JSON 备份可还原地点、交通、条目与照片；导入先预览后确认，重复上传返回原批次；导出 JSON 备份、行程表 Markdown、回忆册 Markdown，支持包含照片、隐藏确认号与价格；展示页新增导入导出 Tab。验证：`pnpm verify:test` 509（API 260、travel 27、其余按模块回归）；`trip-calendar` 4 + `trip-display` 1 + `trip-itinerary` 1 + `trip-photos` 1 + `trip-transfer` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库已导入三份参考 PDF 样本。
@@ -98,7 +98,7 @@
 - **I4 已交付（2026-12-21）**：ImportBatch、PDF/文本/JSON 预览与导入、JSON 回读、行程表/回忆册导出与隐私选项。
 - **I5 已交付（2026-12-21）**：示意地图、国家/城市/市内图层、TripPlace 节点与同级路线。
 - **I6 已交付（2026-12-21）**：Expense/预算、笔记费用 Tab、首页照片统计、Travel Remote 样式入口修复与 390px 评估。
-- **I7 P1 离线地图切片（2026-12-21）**：Natural Earth 离线陆地/国家边界底图接入地图 Tab；其余 P1/P2 待另立任务。
+- **I7 P1 离线地图切片（2026-12-21）**：z0–4 低清离线瓦片接入地图 Tab；其余 P1/P2 待另立任务。
 - 旧 Plan/Memory 双形态与全局 Country/City/Location 参考数据已删除；旧 Travel 未实际使用，不迁移旧数据、不保留旧 API/数据兼容。
 
 ## 已决策事项

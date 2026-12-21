@@ -1,11 +1,11 @@
-# Offline basemap assets
+# Offline basemap tiles
 
-These files provide the offline vector basemap used by the Travel map tab. They
-are bundled with the app; no online tile server or network request is required.
+`offline-tiles/{z}/{x}/{y}.png` is a bundled low-resolution tile pyramid
+(zoom 0–4, 256×128 equirectangular tiles). The map tab crops the tiles to the
+current trip view and overlays Travel nodes/routes; no online tile server or
+network request is required.
 
-- `offline-land-50m.json` — Natural Earth 1:50m land polygons
-- `offline-countries-110m.json` — Natural Earth 1:110m country polygons
-
-Both are derived from Natural Earth public-domain datasets
-(https://www.naturalearthdata.com/), with coordinate precision rounded and
-properties trimmed for a smaller bundle.
+The tiles are generated from Natural Earth public-domain country geometry
+(https://www.naturalearthdata.com/) at 110m resolution. Only low zoom levels
+are bundled, so the map is intended for rough route orientation rather than
+street-level detail.

@@ -9,7 +9,7 @@ import {
   type MapGraph,
   type TravelMapLayer,
 } from '../utils/map';
-import OfflineBasemap from './OfflineBasemap';
+import OfflineTileBasemap from './OfflineTileBasemap';
 
 interface TravelMapProps {
   trip: TripDto;
@@ -107,7 +107,7 @@ function MapCanvas({ graph }: { graph: MapGraph }) {
         preserveAspectRatio="xMidYMid meet"
         aria-hidden
       >
-        <OfflineBasemap bounds={graph.bounds} />
+        <OfflineTileBasemap bounds={graph.bounds} />
         {graph.routes.map((route) => {
           const from = positions.get(route.fromId);
           const to = positions.get(route.toId);

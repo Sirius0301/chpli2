@@ -1982,17 +1982,6 @@
   height: 100%;
 }
 
-.travel-map__land path {
-  fill: color-mix(in srgb, var(--chpli-success) 14%, var(--chpli-surface));
-}
-
-.travel-map__borders path {
-  fill: none;
-  stroke: var(--chpli-border);
-  stroke-width: 0.8;
-  vector-effect: non-scaling-stroke;
-}
-
 .travel-map__route {
   stroke: var(--chpli-primary);
   stroke-width: 4;
