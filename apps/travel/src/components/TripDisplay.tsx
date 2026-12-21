@@ -10,10 +10,11 @@ import DisplayOverview from './DisplayOverview';
 import DisplaySchedule from './DisplaySchedule';
 import DisplayPhotos from './DisplayPhotos';
 import DisplayStayTransport from './DisplayStayTransport';
+import TravelMap from './TravelMap';
 import TripTransfer from './TripTransfer';
 import TripDisplayHeader from './TripDisplayHeader';
 
-type DisplayTab = 'overview' | 'schedule' | 'photos' | 'stays' | 'transfer';
+type DisplayTab = 'overview' | 'schedule' | 'map' | 'photos' | 'stays' | 'transfer';
 
 interface TripDisplayProps {
   tripId: string;
@@ -98,6 +99,7 @@ export default function TripDisplay({ tripId, onBack, onEdit }: TripDisplayProps
         items={[
           { value: 'overview', label: t('travel.display.overview') },
           { value: 'schedule', label: t('travel.schedule.tab') },
+          { value: 'map', label: t('travel.map.tab') },
           { value: 'stays', label: t('travel.display.staysTransports') },
           { value: 'photos', label: t('travel.photo.tab') },
           { value: 'transfer', label: t('travel.transfer.tab') },
@@ -128,6 +130,7 @@ export default function TripDisplay({ tripId, onBack, onEdit }: TripDisplayProps
           onSelectDay={setSelectedDate}
         />
       )}
+      {tab === 'map' && <TravelMap trip={trip} />}
       {tab === 'photos' && <DisplayPhotos trip={trip} />}
       {tab === 'stays' && <DisplayStayTransport trip={trip} mode={mode} />}
       {tab === 'transfer' && (

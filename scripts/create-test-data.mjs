@@ -315,8 +315,29 @@ const createSampleTrip = async (title, startDate, endDate, status, travelers = [
   await deleteTripsByTitle(title);
   return api('POST', `${travel}/trips`, { title, startDate, endDate, status, travelers });
 };
-const addPlace = async (tripId, body) =>
-  api('POST', `${travel}/trips/${tripId}/places`, body);
+const SAMPLE_COORDS = {
+  Germany: [51.1, 10.4],
+  Switzerland: [46.8, 8.2],
+  Berlin: [52.52, 13.405],
+  Munich: [48.135, 11.582],
+  Basel: [47.5596, 7.5886],
+  'Berlin Hauptbahnhof': [52.525, 13.369],
+  Alexanderplatz: [52.5219, 13.4132],
+  Japan: [36.2048, 138.2529],
+  Fukuoka: [33.5904, 130.4017],
+  Hakata: [33.5902, 130.4207],
+  Tenjin: [33.5898, 130.3989],
+  China: [35.8617, 104.1954],
+  上海: [31.2304, 121.4737],
+  苏州: [31.2989, 120.5853],
+};
+const addPlace = async (tripId, body) => {
+  const coords = SAMPLE_COORDS[body.name];
+  return api('POST', `${travel}/trips/${tripId}/places`, {
+    ...body,
+    ...(coords ? { latitude: coords[0], longitude: coords[1] } : {}),
+  });
+};
 const addTransport = async (tripId, body) =>
   api('POST', `${travel}/trips/${tripId}/transports`, body);
 const addActivity = async (tripId, body) =>
@@ -689,7 +710,7 @@ await importReference(kyushu.id, 'references/202505:26-31 日本福冈.pdf');
 await importReference(jiangnan.id, 'references/2025-七夕.pdf');
 ok('导入批次 3 个：参考 PDF 已解析、预览并确认导入（重复上传按内容哈希幂等）');
 ok('行程 3 个：2026 欧洲之旅（计划）、2025 福冈、2025 七夕（回忆）');
-ok('TripPlace 树：国家/城市/地点三级，交通段按同级规则创建');
+ok('TripPlace 树：国家/城市/地点三级、坐标已写入，交通段按同级规则创建');
 ok('计划行程写入日历（未同步的市内段除外）；回忆行程不产生日历事件');
 ok('活动/餐饮/笔记/住宿/照片样本：计划与实际字段分存，回忆视图可在实际为空时沿用计划');
 

@@ -6,12 +6,13 @@
 
 ## 当前状态（2026-12-21）
 
+- **Travel I5 地图（2026-12-21）**：沿用 TripPlace 坐标与同级 Transport；展示页新增地图 Tab，支持国家 / 城市 / 市内三层、市内城市选择、节点/路线计数、节点与路线列表、同级规则提示和示意地图声明；无坐标时使用确定性兜底布局；样本数据补齐坐标。验证：`pnpm verify:test` 510（API 260、travel 28、其余按模块回归）；`trip-calendar` 4 + `trip-display` 1 + `trip-map` 1 + `trip-itinerary` 1 + `trip-photos` 1 + `trip-transfer` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）。
 - **Travel I4 导入导出（2026-12-21）**：新增 `ImportBatch` 与内容哈希幂等；支持 PDF（`pdftotext` 提取）/Markdown/文本/JSON 导入，文本按 Day/日期分段生成笔记，JSON 备份可还原地点、交通、条目与照片；导入先预览后确认，重复上传返回原批次；导出 JSON 备份、行程表 Markdown、回忆册 Markdown，支持包含照片、隐藏确认号与价格；展示页新增导入导出 Tab。验证：`pnpm verify:test` 509（API 260、travel 27、其余按模块回归）；`trip-calendar` 4 + `trip-display` 1 + `trip-itinerary` 1 + `trip-photos` 1 + `trip-transfer` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库已导入三份参考 PDF 样本。
 - **Travel I3 照片（2026-12-21）**：新增 `Photo` 表与对象存储上传（MIME/大小校验、用户隔离、封面唯一、隐藏、上传批次），照片元数据与文件分离；Trip 详情聚合照片，首页最近照片接口；编辑器类型选择新增照片管理器（多选上传队列、取消当前、自动编辑最新、取消/删除确认），展示页新增照片相册，首页新增最近回忆轮播；删除 Trip 清理对象，日期缩小守卫覆盖照片日期。验证：`pnpm verify:test` 505（API 257、travel 26、其余按模块回归）；`trip-calendar` 4 + `trip-display` 1 + `trip-itinerary` 1 + `trip-photos` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库已应用 I3 迁移并生成含照片的样本数据。
 - **Travel I2 住宿与展示（2026-12-21）**：新增 `Stay` 表与 CRUD API、行程日期范围守卫和 `STAY_NOT_FOUND`；B 风格只读展示页上线（概览 / 日程 / 住宿交通），首页进入展示页、展示页“编辑”进入编辑页；展示页含住宿卡片、时间轴住宿条目、当天住宿和计划/回忆切换；编辑器类型选择新增住宿。验证：`pnpm verify:test` 498（API 255、travel 21、其余按模块回归）；`trip-calendar` 4 + `trip-display` 1 + `trip-itinerary` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库已应用 I2 迁移并生成含住宿的样本数据。
 - **Travel I1 时间轴与日常条目（2026-12-21）**：新增 `Activity`、`Meal`、`TripNote` 三张分类表与 CRUD API；`TripDto` 聚合活动/餐饮/笔记；行程日期缩小会拒绝排除已有条目；B 风格编辑页增加“日程/路线”切换、日期轨、计划/实际表、右侧属性栏、类型选择与三类编辑器；TripHeader 提供计划/回忆切换和实际为空时沿用计划的视图。验证：`pnpm verify:test` 491（API 252、travel 17、其余按模块回归）；`trip-calendar` 4 + `trip-itinerary` 1 + `user-journey` 6 通过（运行在已有本地 dev 服务上）；开发库已应用 I1 迁移并生成含活动/餐饮/笔记的样本数据。
 - **Travel I0 新行程与路线底座（2026-12-21）**：按已确认的无迁移方案删除旧 `Trip`/`Transport`/`Country`/`City`/`Location` 及 Travel 来源的日历/outbox 行，落地新 `Trip`、`TripDay`、`TripPlace`、`Transport`；API 改为 Trip/Place/Transport CRUD，支持同级与同城校验、端点时区、用户隔离与日历投影；Option B 首页（服务器列表/筛选/统计/下一程/概览/创建）与路线编辑壳（地点树/路线表/三套弹窗/删除确认）上线；旧 localStorage trip id、旧 geo API 与 `Trip.type` 全部移除。`scripts/create-test-data.mjs` 已生成三趟新模型样本；旧 geo seed 删除。验证：`pnpm verify:test` 480（shared 67、ui 34、API 248、host 23、calendar 35、notes 46、travel 10、bookmarks 5、growth 8、lifefolder 4）；`pnpm test:e2e:test` 92 通过；开发库迁移与新版规则测试数据已写入。
-- **Travel 解冻与无迁移重建决策（2026-12-19）**：用户确认保留并采用 **Option B · 行程工作台** UI 设计，明确解冻 Travel；旧 Travel 未实际使用，明确**不做旧数据迁移**，旧测试数据可删除。设计依据：[travel-mockups/README.md](.kimi-code/agents/docs/travel-mockups/README.md)（总览 `gallery-b.html`）；计划：[Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)（v2，已确认；I0–I4 已交付）。
+- **Travel 解冻与无迁移重建决策（2026-12-19）**：用户确认保留并采用 **Option B · 行程工作台** UI 设计，明确解冻 Travel；旧 Travel 未实际使用，明确**不做旧数据迁移**，旧测试数据可删除。设计依据：[travel-mockups/README.md](.kimi-code/agents/docs/travel-mockups/README.md)（总览 `gallery-b.html`）；计划：[Travel-Iteration-Plan.md](.kimi-code/agents/docs/Travel-Iteration-Plan.md)（v2，已确认；I0–I5 已交付）。
 - **Host 侧边栏导航（2026-12-19）**：按用户本轮指令解冻 Host（仅调整侧边栏顺序与点击重置导航，未修改其他冻结 app）；顺序调整为 首页 → 日历 → 行程 → 笔记 → 书签 → 成长 → 人生文件夹。每次点击模块项都会递增导航 nonce 并重新挂载对应 remote，点击当前 app 也会回到其主页（如 Notes 编辑器 → NotesHome、Travel 详情 → 行程列表、Growth 子页 → 目标页）。新增 Host 单测与 `host-nav` e2e（顺序、Notes 回主页）。测试：Host 23、`host-nav` e2e 2 项通过；全量 e2e 91 通过、1 项 `user-journey` 日历用例因周六无「次日列」而失败（与本次无关）。
 - **Notes 预览换行保留（2026-12-19）**：预览/分屏/阅读视图新增本地 `remark-hard-breaks` 插件，使 Markdown 文本中的单个换行显示为 `<br>`，`\n\n` 仍为独立段落，长文连续行与编辑器行结构一致；段落间距由 0.4em 调整为 1.5em，源文空行在预览中有可见间隔；代码块/行内代码不受影响。新增单元测试覆盖单换行与空行分段，Notes 测试 46、Notes 相关 e2e 37 通过。
 - **Notes 抽屉折叠（2026-12-19）**：左侧搜索与标签栏的抽屉按钮放在侧栏头部「新建笔记」旁边，仅保留图标（保留 `aria-label`，无可见文字/tooltip）；收起后仅保留顶部窄工具栏（含图标展开按钮与「新建笔记」），主区域随之扩展；窄屏默认收起，与 Calendar 筛选栏一致。编辑器标题/发布信息区新增向下抽屉按钮，收起后正文 canvas 占用释放出的高度。中/英/德文案齐全；新增 `notes-drawers` e2e 覆盖侧栏宽度变化、仅图标按钮、窄屏默认状态与正文高度增长。测试：Notes 45、`pnpm check:i18n`、Notes 相关 e2e 全部通过。
@@ -92,11 +93,13 @@
 - **I1 已交付（2026-12-21）**：Activity/Meal/TripNote 分类入口、计划/回忆切换与实际回退、B 日程表/日期轨/属性栏、类型选择弹层与条目删除。
 - **I2 已交付（2026-12-21）**：Stay 分类入口、B 只读展示页（概览 / 日程 / 住宿交通）、住宿卡片与当天住宿、首页→展示→编辑导航。
 - **I3 已交付（2026-12-21）**：照片多选上传队列、自动编辑最新、封面/隐藏、删除确认、展示页照片相册与首页最近回忆轮播。
-- **I4 已交付（2026-12-21）**：ImportBatch、PDF/文本/JSON 预览与导入、JSON 回读、行程表/回忆册导出与隐私选项；I5 继续地图。
+- **I4 已交付（2026-12-21）**：ImportBatch、PDF/文本/JSON 预览与导入、JSON 回读、行程表/回忆册导出与隐私选项。
+- **I5 已交付（2026-12-21）**：示意地图、国家/城市/市内图层、TripPlace 节点与同级路线；I6 继续费用与收口。
 - 旧 Plan/Memory 双形态与全局 Country/City/Location 参考数据已删除；旧 Travel 未实际使用，不迁移旧数据、不保留旧 API/数据兼容。
 
 ## 已决策事项
 
+- 2026-12-21 **Travel I5 地图**：示意地图与三层路线图已交付；验证 510 tests、目标 e2e 15。
 - 2026-12-21 **Travel I4 导入导出**：ImportBatch、PDF/Markdown/文本/JSON 导入、JSON 回读与三种导出格式已交付；验证 509 tests、目标 e2e 14。
 - 2026-12-21 **Travel I3 照片**：Photo、对象存储、上传队列、相册与首页最近回忆已交付；验证 505 tests、目标 e2e 13。
 - 2026-12-21 **Travel I2 住宿与展示**：Stay、只读展示页与首页→展示→编辑导航已交付；验证 498 tests、目标 e2e 12。
