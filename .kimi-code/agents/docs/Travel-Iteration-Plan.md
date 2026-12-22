@@ -1,6 +1,6 @@
 # Travel 迭代开发计划 v2（无迁移重建）
 
-> 2026-12-19 规划 · 2026-12-21 I0–I6 交付、I7 P1 离线地图切片、R1–R5 与 R7a · 状态：**I0–I6、离线地图、R1–R5 与 R7a 已实施；R6 高清离线瓦片包决定不做；其余任务见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)**。
+> 2026-12-19 规划 · 2026-12-21 I0–I6 交付、I7 P1 离线地图切片、R1–R5、R7a、R7b-1 · 状态：**I0–I6、离线地图、R1–R5、R7a、R7b-1 已实施；R6 高清离线瓦片包决定不做；其余任务见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)**。
 >
 > 用户决定：旧 Travel 未实际使用，**不做旧数据迁移**；旧测试数据可以删除；按新功能直接建新表、新测试数据。
 > UI 设计已确认：**Option B · 行程工作台**。设计依据：`.kimi-code/agents/docs/travel-mockups/README.md`、`gallery-b.html`。
@@ -103,6 +103,12 @@
 - **记录**：导入确认时写入本批次创建的实体 ID；旧批次无记录时不显示撤销。
 - **撤销**：新增 API 按依赖顺序删除本批次创建的条目，批次保留为 UNDONE；地点被用户后续引用时保留，不删除用户新增数据；源文件保留，contentHash 改写后允许同内容重新导入。
 - **验证**：API 266、Travel 32、目标 e2e 23、`pnpm verify:test` 520；无数据库迁移。
+
+### R7b-1 扫描 PDF OCR（2026-12-21）
+
+- PDF 有文字层时继续使用 `pdftotext`；无文字层时检查页数上限（10），用 `pdftoppm` 渲染、Tesseract OCR，再复用文本分段预览/确认。
+- 不新增 API/数据库字段；沿用 R2 的 Tesseract 语言包配置；无文字页跳过，全部无文字报错。
+- 验证：API 267、Travel 32、目标 e2e 24、`pnpm verify:test` 521。
 
 ## 1. 目标
 
@@ -220,6 +226,7 @@
 | **R5 在线底图（已交付 2026-12-21）** | 在线瓦片切换、Provider 配置与失败降级 | 在线/离线可切；外部失败回退；归属可见；e2e |
 | **R6 高清离线瓦片包（2026-12-21 决定不做）** | 高分辨率离线瓦片包 | 不做；保留低清离线与在线底图 |
 | **R7a 导入批次撤销（已交付 2026-12-21）** | 批次实体追踪、撤销 API、UI 二次确认 | 文本/JSON 导入可撤销；状态 UNDONE；重新导入可用 |
+| **R7b-1 扫描 PDF OCR（已交付 2026-12-21）** | 无文字层 PDF 走页面渲染 + Tesseract | 扫描 PDF 可预览/确认；文本 PDF 不回退 |
 
 **建议第一刀是 I0**：先把旧 Travel 彻底清空并用新模型重建 Trip/Place/Transport，再在这套稳定底座上加时间轴、照片、导入和地图。I0 可拆成 schema/API、B 首页、路线编辑三个可验证切片，但属于同一个迭代。
 

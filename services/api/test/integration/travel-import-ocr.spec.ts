@@ -13,6 +13,7 @@ import {
 } from '../helpers';
 
 const OCR_IMAGE = readFileSync(resolve(__dirname, '../fixtures/ocr-day1.png'));
+const OCR_PDF = readFileSync(resolve(__dirname, '../fixtures/ocr-scan.pdf'));
 
 describe('Travel image OCR import (integration)', () => {
   let app: INestApplication;
@@ -62,6 +63,20 @@ describe('Travel image OCR import (integration)', () => {
     const read = (await api(app).get(`/api/travel/trips/${trip.id}`)).body as TripDto;
     expect(read.notes.length).toBeGreaterThan(0);
     expect(read.notes.some((note) => note.title.includes('Museum'))).toBe(true);
+  });
+
+
+  it('falls back to OCR for a scanned PDF with no text layer', async () => {
+    const trip = await createTrip('Scanned PDF OCR');
+    const created = await api(app)
+      .post(`/api/travel/trips/${trip.id}/imports`)
+      .attach('file', OCR_PDF, 'scanned.pdf');
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const batch = created.body as ImportBatchDto;
+    expect(batch.sourceType).toBe('PDF');
+    expect(batch.preview.counts.notes).toBeGreaterThan(0);
+    expect(batch.preview.mapping).toContain('text_day_sections_to_notes');
+    expect(batch.preview.sourceTextPreview).toContain('Day 1');
   });
 
   it('rejects image files whose bytes are not an image', async () => {

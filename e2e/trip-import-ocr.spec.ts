@@ -42,3 +42,24 @@ test('OCRs an image import and turns it into a trip note', async ({ page }) => {
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
   await expect(page.getByText('Day 1 · Museum visit').first()).toBeVisible();
 });
+
+
+test('falls back to OCR for a scanned PDF import', async ({ page }) => {
+  const title = `E2E-Scanned-PDF-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  await createTrip(http(page), title);
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByRole('button', { name: `Open ${title}` }).click();
+  await page.getByRole('tab', { name: 'Import / export', exact: true }).click();
+  await page
+    .getByLabel('Import file')
+    .setInputFiles(path.resolve('..', 'services/api/test/fixtures/ocr-scan.pdf'));
+
+  await expect(page.getByText('ocr-scan.pdf').first()).toBeVisible();
+  await expect(page.getByText('Day/date sections → trip notes')).toBeVisible();
+  await page.getByRole('button', { name: 'Confirm import', exact: true }).click();
+  await expect(page.getByText('Imported', { exact: true }).first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
+  await expect(page.getByText('Day 1 · Museum visit').first()).toBeVisible();
+});

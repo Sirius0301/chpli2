@@ -48,6 +48,7 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 单规格文件 `trip-import-ocr.spec.ts`：
 
 1. **图片 OCR 导入** — 上传 PNG 行程截图，Tesseract 生成笔记预览，确认后在日程中可见图片里的 Day 内容。
+2. **扫描 PDF OCR** — 无文字层 PDF 通过页面渲染 + Tesseract 预览并导入。
 
 单规格文件 `trip-home-import.spec.ts`：
 
