@@ -177,6 +177,7 @@
 | 2026-11-30 | Memo 日视图 Notes 栏对齐 | Notes 栏与主区域同宽，默认右边比工具栏 Day 按钮多 16px，视觉未对齐 | 桌面 `.day-view` 增加右侧 16px 内边距，使 Notes 栏与 toolbar 内容右边缘一致；编辑面板打开时随主区域收缩；几何 e2e 覆盖默认对齐和面板打开位移 | Calendar 28；e2e 60；`pnpm verify:test` 467 | 视觉对齐、受控布局、可测试 |
 | 2026-11-30 | Memo due-card 跳转可见性 | due 卡片使用全局未过滤数据，日视图使用标签/优先级筛选数据；点击后编辑器打开但目标 Memo 不在列表 | `openDueInstance` 在目标不匹配当前筛选时清空筛选，并始终清空搜索；匹配时保留筛选；e2e 覆盖筛选与搜索排除 | Calendar 28；e2e 59；`pnpm verify:test` 467 | 数据一致性、状态边界、可测试 |
 | 2026-11-27 | 验证基础设施 | `resetDatabase()` 与开发库冲突；e2e 私有 class 无门禁；i18n 只靠人工 | 新增 `verify:test` / `test:e2e:test`（隔离库）；selector 基线与 `check:e2e-selectors`；`check:i18n`；GitHub Actions CI | `pnpm verify:test` 448；selector 246 不增加；i18n parity OK | 可测试性、反馈闭环 |
+| 2026-12-22 | Travel R7b-2 PDF/长图导出 | 只有 JSON/Markdown 导出；长图/PDF 若用浏览器渲染会引入重运行时；导出选项可能不一致 | 服务端生成自包含 SVG，`rsvg-convert` 输出 PDF/PNG；提取 `travel-export-svg.ts` 排版器；语言、照片、费用、价格选项接入；无 Headless Chromium | API 267、Travel 32、目标 e2e 25；`pnpm verify:test` 521；详见 ROADMAP | 轻量依赖、离线渲染、选项一致、CJK 字体与许可证边界 |
 | 2026-12-21 | Travel R7b-1 扫描 PDF OCR | 无文字层 PDF 只返回空文本，无法进入预览；OCR 只覆盖图片；PDF 页数可能放大外部 OCR 开销 | `pdfinfo` 检查页数上限（10）；`pdftoppm` 渲染页面后复用 Tesseract OCR；文字层优先，无文字页跳过；临时目录清理；复用现有文本分段/预览 | API 267、Travel 32、目标 e2e 24；`pnpm verify:test` 521；详见 ROADMAP | 外部工具依赖、页数上限、临时文件、错误诊断 |
 | 2026-12-21 | Travel R7a 导入批次撤销 | 导入确认后无撤销入口；删除导入条目缺少归属记录；直接删除可能破坏用户后续引用 | 确认时把本批创建实体 ID 写入 ImportBatch.result；undo API 按依赖顺序删除、忽略已缺失、地点冲突保留；旧批次无记录不显示撤销；状态 UNDONE + contentHash 改写允许重新导入；UI 二次确认 | API 266、Travel 32、目标 e2e 23；`pnpm verify:test` 520；详见 ROADMAP | 批次归属、幂等删除、用户数据保护、可重新导入 |
 | 2026-12-21 | Travel R5 在线底图 | 地图只有离线瓦片；真实底图需外部网络；节点投影与在线瓦片投影不一致 | 增加离线/在线切换，默认离线；Mercator 与等距圆柱双投影；在线瓦片按视口裁剪；provider URL/归属 env 配置；失败 onError 回退离线并提示 | Travel 32、目标 e2e 22；`pnpm verify:test` 518；详见 ROADMAP | 外部依赖降级、投影一致性、归属、无密钥 |
@@ -194,7 +195,7 @@
 | 2026-12-21 | Travel I0 无迁移重建 | 旧 Travel 依赖全局 Country/City/Location、localStorage trip id、Trip.type 与 calendars tripType；UI 列表/详情/表单耦合；服务层按对象混在一起 | 新 Trip/TripDay/TripPlace/Transport；API 拆 TravelTripsService / TravelPlacesService / TravelTransportsService + TravelMapper；UI 拆 TravelHome、HomeStats、HomeSide、HomeTripRow、TripEditor、TripHeader、PlacesPanel、RoutesPanel、TripFormModal、PlaceModal、TransportModal、StatusBadge；删除旧组件与 geo/seed；TransportModal 保留单个受控表单（348 行，I1 统一类型编辑器时评估再拆） | `pnpm verify:test` 480；`pnpm test:e2e:test` 92；详见 ROADMAP | SRP、模块边界、单一事实源、去兼容层 |
 | 2026-12-18 | UI 视觉升级（Design System + Host 首页） | 7 个导航按钮/6 个模块卡逐个手写重复；ui 组件散落 `#fff`、焦点环、遮罩、抽屉阴影硬编码；首页笔记卡片没有缩略图数据 | 新增 `Icon` 原子组件（内联 SVG + test）；Host 导航与模块卡改数据驱动渲染；ui 组件硬编码色收口为 `on-primary`/`focus-ring`/`overlay`/`shadow-lg` token；`NoteHomeCardDto` 增加 `coverImageId` 由正文首图派生并由 Host 经鉴权接口加载；其余 6 个 app 源码 CSS 硬编码色归零并移除 Notes 颜色兜底 | `pnpm verify:test` 473；`pnpm test:e2e:test` 全套 | 组件库优先、DRY、数据驱动、单一事实源、无硬编码 |
 
-验证口径（2026-12-21）：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（521 tests，未触碰开发库）；另运行 `pnpm check:e2e-selectors`、`pnpm check:i18n`、`pnpm typecheck`。Travel 相关目标 e2e 24 通过（`trip-calendar` 4、`trip-display` 1、`trip-map` 2、`trip-itinerary` 1、`trip-photos` 1、`trip-transfer` 1、`trip-expenses` 1、`trip-mobile` 1、`trip-home-import` 2、`trip-import-ocr` 2、`trip-import-undo` 1、`trip-templates` 1、`user-journey` 6，复用了正在运行的本地 dev 服务）；未重新跑全量 e2e，具体数字以命令输出为准。
+验证口径（2026-12-21）：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（521 tests，未触碰开发库）；另运行 `pnpm check:e2e-selectors`、`pnpm check:i18n`、`pnpm typecheck`。Travel 相关目标 e2e 25 通过（`trip-calendar` 4、`trip-display` 1、`trip-map` 2、`trip-itinerary` 1、`trip-photos` 1、`trip-transfer` 1、`trip-expenses` 1、`trip-mobile` 1、`trip-home-import` 2、`trip-import-ocr` 2、`trip-import-undo` 1、`trip-templates` 1、`trip-export-render` 1、`user-journey` 6，复用了正在运行的本地 dev 服务）；未重新跑全量 e2e，具体数字以命令输出为准。
 
 ---
 
@@ -209,6 +210,7 @@
 - **有意的例外**：`DetailPanel` 仍有约 350 行、12 个表单状态；它共享校验、dirty snapshot 和 imperative submit handle，拆分会增加跨组件状态传递。保留单组件并在下次引入表单 reducer 时再拆分，属于“评估后暂不拆”，不是遗漏。
 - **Travel I0 表单例外**：`TransportModal` 约 348 行，保留路线字段、端点选择、时区换算、校验与提交的单一受控状态；I1 引入通用类型编辑器表单模型时再拆，当前拆分会增加大量透传 props。
 - **Travel R7a 导入导出面板例外**：`TripTransfer` 约 300 行，集中批次列表/预览/确认/撤销与导出选项；两者共享错误状态与 trip 重载，后续再按导入/导出分区拆分。
+- **Travel R7b-2 导出渲染例外**：`TravelExportsService` 约 324 行、`travel-export-svg.ts` 约 291 行，前者负责数据/照片/格式，后者负责单一 SVG 版式；两者拆分后仍是两个独立职责，后续版式扩展再拆页眉/日条目/照片区块。
 - **Travel I4 导入服务例外**：`TravelImportsService` 约 391 行，涵盖批次生命周期与 JSON 全量恢复；解析已拆到 `travel-import-parser.ts`，后续再把恢复执行器拆成独立服务。
 - **Travel I1/I2/I3/I6 编辑页例外**：`TripEditor` 约 452 行，集中页面数据加载、视图模式、选中条目、四类弹窗/删除确认与路线/日程切换；子组件已拆分，后续再抽 modal controller hook，当前保留单一页面状态边界。
 

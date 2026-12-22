@@ -15,7 +15,7 @@ interface TripTransferProps {
 
 /** Import previews and export downloads for one trip. */
 export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [batches, setBatches] = useState<ImportBatchDto[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -109,6 +109,7 @@ export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
         hideConfirmations,
         hidePrices,
         includeExpenses,
+        language: i18n.language,
       });
       const url = URL.createObjectURL(result.blob);
       const link = document.createElement('a');
@@ -227,10 +228,13 @@ export default function TripTransfer({ trip, onChanged }: TripTransferProps) {
         <Tabs<TravelExportFormat>
           variant="pill"
           size="sm"
+          className="travel-transfer__formats"
           items={[
             { value: 'JSON', label: t('travel.transfer.format.JSON') },
             { value: 'ITINERARY', label: t('travel.transfer.format.ITINERARY') },
             { value: 'MEMORY', label: t('travel.transfer.format.MEMORY') },
+            { value: 'PDF', label: t('travel.transfer.format.PDF') },
+            { value: 'PNG', label: t('travel.transfer.format.PNG') },
           ]}
           value={format}
           onChange={setFormat}

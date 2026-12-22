@@ -2561,3 +2561,12 @@
   color: inherit;
   text-decoration: underline;
 }
+
+/* R7b-2: long format strip in the export tab */
+.travel-transfer .travel-transfer__formats {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}

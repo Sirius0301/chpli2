@@ -229,6 +229,7 @@ export const api = {
       hideConfirmations: boolean;
       hidePrices: boolean;
       includeExpenses: boolean;
+      language: string;
     },
   ): Promise<{ blob: Blob; fileName: string }> => {
     const query = new URLSearchParams({
@@ -237,6 +238,7 @@ export const api = {
       hideConfirmations: String(options.hideConfirmations),
       hidePrices: String(options.hidePrices),
       includeExpenses: String(options.includeExpenses),
+      language: options.language,
     });
     let response: Response;
     try {

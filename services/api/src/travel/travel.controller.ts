@@ -388,16 +388,20 @@ export class TravelController {
     @Query('hideConfirmations') hideConfirmations?: string,
     @Query('hidePrices') hidePrices?: string,
     @Query('includeExpenses') includeExpenses?: string,
+    @Query('language') language?: string,
   ): Promise<void> {
     const result = await this.exports.export(user.userId, tripId, {
       format: (format?.toUpperCase() ?? 'JSON') as
         | 'JSON'
         | 'ITINERARY'
-        | 'MEMORY',
+        | 'MEMORY'
+        | 'PDF'
+        | 'PNG',
       includePhotos: includePhotos !== 'false',
       hideConfirmations: hideConfirmations === 'true',
       hidePrices: hidePrices === 'true',
       includeExpenses: includeExpenses !== 'false',
+      language,
     });
     res.setHeader('Content-Type', result.mimeType);
     res.setHeader(

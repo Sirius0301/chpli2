@@ -1,6 +1,6 @@
 # Travel 迭代开发计划 v2（无迁移重建）
 
-> 2026-12-19 规划 · 2026-12-21 I0–I6 交付、I7 P1 离线地图切片、R1–R5、R7a、R7b-1 · 状态：**I0–I6、离线地图、R1–R5、R7a、R7b-1 已实施；R6 高清离线瓦片包决定不做；其余任务见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)**。
+> 2026-12-19 规划 · 2026-12-21/22 I0–I6 交付、I7 P1 离线地图切片、R1–R5、R7a、R7b-1/R7b-2 · 状态：**I0–I6、离线地图、R1–R5、R7a、R7b-1/R7b-2 已实施；R6 高清离线瓦片包决定不做；其余任务见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)**。
 >
 > 用户决定：旧 Travel 未实际使用，**不做旧数据迁移**；旧测试数据可以删除；按新功能直接建新表、新测试数据。
 > UI 设计已确认：**Option B · 行程工作台**。设计依据：`.kimi-code/agents/docs/travel-mockups/README.md`、`gallery-b.html`。
@@ -109,6 +109,13 @@
 - PDF 有文字层时继续使用 `pdftotext`；无文字层时检查页数上限（10），用 `pdftoppm` 渲染、Tesseract OCR，再复用文本分段预览/确认。
 - 不新增 API/数据库字段；沿用 R2 的 Tesseract 语言包配置；无文字页跳过，全部无文字报错。
 - 验证：API 267、Travel 32、目标 e2e 24、`pnpm verify:test` 521。
+
+### R7b-2 PDF/长图导出（2026-12-21）
+
+- **渲染**：服务端按行程数据生成自包含 SVG，再用本机 `rsvg-convert` 输出 PDF/PNG；不引入 Headless Chromium。
+- **内容与选项**：标题/日期/状态/同行人/预算、每天条目、费用和照片；语言跟随界面；`includePhotos`、`includeExpenses`、`hidePrices` 生效。
+- **依赖**：新增 `rsvg-convert` 与 CJK 字体；无 API schema 变化、无数据库迁移。
+- **验证**：API 267、Travel 32、目标 e2e 25、`pnpm verify:test` 521。
 
 ## 1. 目标
 
@@ -227,6 +234,7 @@
 | **R6 高清离线瓦片包（2026-12-21 决定不做）** | 高分辨率离线瓦片包 | 不做；保留低清离线与在线底图 |
 | **R7a 导入批次撤销（已交付 2026-12-21）** | 批次实体追踪、撤销 API、UI 二次确认 | 文本/JSON 导入可撤销；状态 UNDONE；重新导入可用 |
 | **R7b-1 扫描 PDF OCR（已交付 2026-12-21）** | 无文字层 PDF 走页面渲染 + Tesseract | 扫描 PDF 可预览/确认；文本 PDF 不回退 |
+| **R7b-2 PDF/长图导出（已交付 2026-12-21）** | SVG → `rsvg-convert` → PDF/PNG | 文件可下载；内容/签名/尺寸有测试；依赖与选项可配置 |
 
 **建议第一刀是 I0**：先把旧 Travel 彻底清空并用新模型重建 Trip/Place/Transport，再在这套稳定底座上加时间轴、照片、导入和地图。I0 可拆成 schema/API、B 首页、路线编辑三个可验证切片，但属于同一个迭代。
 

@@ -1,8 +1,10 @@
+import { execFileSync } from 'node:child_process';
 import { Inject, Injectable } from '@nestjs/common';
 import { wallClockOf } from '@chpli2/shared';
 import type { TripDto, TravelExportFormat } from '@chpli2/shared';
 import { ERROR_CODES } from '@chpli2/shared';
 import { DomainException } from '../shared/http-error';
+import { renderTripSvg, type ExportSvgPhoto } from './travel-export-svg';
 import { TravelPhotosService } from './travel-photos.service';
 import { TravelTripsService } from './travel-trips.service';
 
@@ -12,12 +14,13 @@ export interface TravelExportOptions {
   hideConfirmations: boolean;
   hidePrices: boolean;
   includeExpenses: boolean;
+  language?: string;
 }
 
 export interface TravelExportResult {
   fileName: string;
   mimeType: string;
-  body: string;
+  body: string | Buffer;
 }
 
 interface DayItem {
@@ -83,7 +86,62 @@ export class TravelExportsService {
         body: await this.markdown(userId, trip, options, 'memory'),
       };
     }
+    if (options.format === 'PDF' || options.format === 'PNG') {
+      const photos =
+        options.includePhotos
+          ? await Promise.all(
+              trip.photos
+                .filter((photo) => !photo.hidden)
+                .map(async (photo): Promise<ExportSvgPhoto> => {
+                  const file = await this.photos.buffer(userId, photo.id);
+                  return {
+                    id: photo.id,
+                    fileName: photo.fileName,
+                    caption: photo.caption,
+                    mimeType: photo.mimeType,
+                    dataBase64: file.buffer.toString('base64'),
+                  };
+                }),
+            )
+          : [];
+      const items = this.dayItems(trip);
+      const svg = renderTripSvg(
+        trip,
+        trip.days.map((day) => ({
+          date: day.date,
+          title: day.title,
+          items: items.get(day.date) ?? [],
+        })),
+        photos,
+        {
+          language: options.language,
+          includePhotos: options.includePhotos,
+          includeExpenses: options.includeExpenses,
+          hidePrices: options.hidePrices,
+        },
+      );
+      const body = this.renderBinary(svg, options.format);
+      return {
+        fileName: `${base}-itinerary.${options.format.toLowerCase()}`,
+        mimeType: options.format === 'PDF' ? 'application/pdf' : 'image/png',
+        body,
+      };
+    }
     throw new DomainException(ERROR_CODES.VALIDATION_ERROR, 'invalid export format');
+  }
+
+  private renderBinary(svg: string, format: 'PDF' | 'PNG'): Buffer {
+    try {
+      return execFileSync('rsvg-convert', ['-f', format.toLowerCase()], {
+        input: Buffer.from(svg, 'utf8'),
+        maxBuffer: 64 * 1024 * 1024,
+      });
+    } catch (error) {
+      throw new DomainException(
+        ERROR_CODES.VALIDATION_ERROR,
+        `PDF/PNG rendering failed: ${(error as Error).message}`,
+      );
+    }
   }
 
   private async jsonBackup(

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
 import type { ImportBatchDto, PhotoDto, TripDto, TripPlaceDto } from '@chpli2/shared';
@@ -240,6 +241,45 @@ describe('Travel import/export (integration)', () => {
     expect(memory.status).toBe(200);
     expect(memory.text).toContain('## Photos');
     expect(memory.text).toContain('data:image/png;base64,');
+
+    const pdf = await api(app).get(
+      `/api/travel/trips/${source.id}/export?format=PDF&language=en&includePhotos=true&includeExpenses=true`,
+    );
+    expect(pdf.status, JSON.stringify(pdf.body)).toBe(200);
+    expect(pdf.headers['content-type']).toContain('application/pdf');
+    expect(pdf.headers['content-disposition']).toContain('.pdf');
+    expect(Buffer.isBuffer(pdf.body)).toBe(true);
+    const pdfBuffer = pdf.body as Buffer;
+    expect(pdfBuffer.subarray(0, 5).toString()).toBe('%PDF-');
+    const pdfText = execFileSync('pdftotext', ['-', '-'], {
+      input: pdfBuffer,
+      maxBuffer: 20 * 1024 * 1024,
+    }).toString('utf8');
+    expect(pdfText).toContain('Export source');
+    expect(pdfText).toContain('Museum');
+    expect(pdfText).toContain('Museum ticket');
+    expect(pdfText).toContain('Photos');
+
+    const privatePdf = await api(app).get(
+      `/api/travel/trips/${source.id}/export?format=PDF&language=en&hidePrices=true`,
+    );
+    expect(privatePdf.status).toBe(200);
+    const privateText = execFileSync('pdftotext', ['-', '-'], {
+      input: privatePdf.body as Buffer,
+      maxBuffer: 20 * 1024 * 1024,
+    }).toString('utf8');
+    expect(privateText).not.toContain('Museum ticket');
+
+    const png = await api(app).get(
+      `/api/travel/trips/${source.id}/export?format=PNG&language=en&includePhotos=false`,
+    );
+    expect(png.status).toBe(200);
+    expect(png.headers['content-type']).toContain('image/png');
+    expect(png.headers['content-disposition']).toContain('.png');
+    const pngBuffer = png.body as Buffer;
+    expect(pngBuffer.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(pngBuffer.readUInt32BE(16)).toBe(960);
+    expect(pngBuffer.readUInt32BE(20)).toBeGreaterThan(300);
 
     const target = await createTrip('Export target');
     const imported = await api(app)
