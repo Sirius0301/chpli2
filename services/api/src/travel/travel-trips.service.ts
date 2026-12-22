@@ -163,6 +163,7 @@ export class TravelTripsService {
       dto.budgetCurrency === undefined
         ? existing.budgetCurrency
         : normalizeCurrency(dto.budgetCurrency);
+    const baseCurrencyChanged = (currency ?? null) !== (existing.budgetCurrency ?? null);
 
     if (dto.startDate !== undefined || dto.endDate !== undefined) {
       await this.assertItineraryFitsRange(id, start, end);
@@ -183,6 +184,19 @@ export class TravelTripsService {
       });
       if (dto.startDate !== undefined || dto.endDate !== undefined) {
         await this.syncDays(tx, id, startDate, endDate);
+      }
+      if (baseCurrencyChanged) {
+        await tx.expense.updateMany({
+          where: { tripId: id },
+          data: {
+            baseCurrency: null,
+            baseAmountMinor: null,
+            exchangeRate: null,
+            rateSource: null,
+            rateAt: null,
+          },
+        });
+        await tx.tripExchangeRate.deleteMany({ where: { tripId: id } });
       }
     });
 

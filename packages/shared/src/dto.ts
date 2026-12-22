@@ -1,6 +1,7 @@
 import type {
   CalendarType,
   ExpenseCategory,
+  ExchangeRateSource,
   ImportBatchStatus,
   ImportSourceType,
   MealType,
@@ -407,8 +408,30 @@ export interface ExpenseDto {
   currency: string;
   date: string;
   notes: string | null;
+  baseCurrency: string | null;
+  baseAmountMinor: number | null;
+  exchangeRate: number | null;
+  rateSource: ExchangeRateSource | null;
+  rateAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface TripExchangeRateDto {
+  currency: string;
+  baseCurrency: string | null;
+  rate: number | null;
+  source: ExchangeRateSource | null;
+  updatedAt: string | null;
+}
+
+export interface TripExchangeRatesDto {
+  baseCurrency: string | null;
+  rates: TripExchangeRateDto[];
+}
+
+export interface SetExchangeRateDto {
+  rate: number;
 }
 
 export interface CreateExpenseDto {

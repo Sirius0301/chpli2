@@ -112,7 +112,7 @@ export const HOLIDAY_REGION_CODES = [
 
 export type HolidayRegionCode = (typeof HOLIDAY_REGION_CODES)[number];
 
-export type ImportSourceType = 'TEXT' | 'MARKDOWN' | 'JSON' | 'PDF' | 'IMAGE';
+export type ImportSourceType = 'TEXT' | 'MARKDOWN' | 'JSON' | 'PDF' | 'IMAGE' | 'CSV' | 'EXCEL';
 export type ImportBatchStatus = 'PREVIEW' | 'IMPORTED' | 'FAILED' | 'UNDONE';
 export type TravelExportFormat = 'JSON' | 'ITINERARY' | 'MEMORY' | 'PDF' | 'PNG';
 
@@ -125,3 +125,5 @@ export const EXPENSE_CATEGORIES = [
   'OTHER',
 ] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+export const EXCHANGE_RATE_SOURCES = ['SAME_CURRENCY', 'ONLINE', 'MANUAL'] as const;
+export type ExchangeRateSource = (typeof EXCHANGE_RATE_SOURCES)[number];

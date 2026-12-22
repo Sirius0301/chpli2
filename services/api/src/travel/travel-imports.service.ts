@@ -10,6 +10,7 @@ import { sniffImageMime } from '../memo/images.service';
 import { extractPdfText } from './travel-pdf';
 import { extractImageText } from './travel-ocr';
 import { parseJsonImport, parseTextImport, type ParsedImport } from './travel-import-parser';
+import { parseSpreadsheetImport } from './travel-import-spreadsheet';
 import { TravelActivitiesService } from './travel-activities.service';
 import { TravelMealsService } from './travel-meals.service';
 import { TravelNotesService } from './travel-notes.service';
@@ -26,6 +27,9 @@ const SOURCE_BY_EXTENSION: Record<string, ImportSource> = {
   md: 'MARKDOWN',
   markdown: 'MARKDOWN',
   txt: 'TEXT',
+  csv: 'CSV',
+  xlsx: 'EXCEL',
+  xls: 'EXCEL',
   png: 'IMAGE',
   jpg: 'IMAGE',
   jpeg: 'IMAGE',
@@ -106,7 +110,7 @@ function detectSource(fileName: string): { sourceType: ImportSource; ext: string
   if (!sourceType) {
     throw unprocessableException(
       ERROR_CODES.VALIDATION_ERROR,
-      'only .pdf, .json, .md/.markdown, .txt and image imports are supported',
+      'only .pdf, .json, .md/.markdown, .txt, .csv, .xlsx/.xls and image imports are supported',
     );
   }
   return { sourceType, ext };
@@ -235,7 +239,9 @@ export class TravelImportsService {
       const created =
         parsed.kind === 'TEXT'
           ? await this.applyNotes(userId, trip, parsed.notes)
-          : await this.applyBackup(userId, trip, parsed);
+          : parsed.kind === 'JSON'
+            ? await this.applyBackup(userId, trip, parsed)
+            : await this.applySpreadsheet(userId, trip, parsed);
       const updated = await this.prisma.importBatch.update({
         where: { id: batchId },
         data: {
@@ -271,6 +277,19 @@ export class TravelImportsService {
         locationPlaceId: null,
       });
       created.notes.push(saved.id);
+    }
+    return created;
+  }
+
+  private async applySpreadsheet(
+    userId: string,
+    trip: TripDto,
+    parsed: Extract<ParsedImport, { kind: 'EXPENSES' }>,
+  ): Promise<CreatedImportIds> {
+    const created = emptyCreatedIds();
+    for (const expense of parsed.expenses) {
+      const saved = await this.expenses.create(userId, trip.id, expense);
+      created.expenses.push(saved.id);
     }
     return created;
   }
@@ -548,6 +567,9 @@ function parseBuffer(
   fileName: string,
 ): ParsedImport {
   if (sourceType === 'JSON') return parseJsonImport(buffer, trip);
+  if (sourceType === 'CSV' || sourceType === 'EXCEL') {
+    return parseSpreadsheetImport(buffer, trip);
+  }
   if (sourceType === 'IMAGE') {
     return parseTextImport(extractImageText(buffer), trip, fileName, 'image_ocr_to_notes');
   }

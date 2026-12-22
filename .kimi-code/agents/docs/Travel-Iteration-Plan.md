@@ -1,6 +1,6 @@
 # Travel 迭代开发计划 v2（无迁移重建）
 
-> 2026-12-19 规划 · 2026-12-21/22 I0–I6 交付、I7 P1 离线地图切片、R1–R5、R7a、R7b-1/R7b-2 · 状态：**I0–I6、离线地图、R1–R5、R7a、R7b-1/R7b-2 已实施；R6 高清离线瓦片包决定不做；其余任务见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)**。
+> 2026-12-19 规划 · 2026-12-21/22 I0–I6 交付、I7 P1 离线地图切片、R1–R5、R7a、R7b-1/R7b-2/R7b-3、R9 · 状态：**I0–I6、离线地图、R1–R5、R7a、R7b-1/R7b-2/R7b-3、R9 已实施；R6 高清离线瓦片包决定不做；其余任务见 [Travel-Remaining-Taskbook.md](Travel-Remaining-Taskbook.md)**。
 >
 > 用户决定：旧 Travel 未实际使用，**不做旧数据迁移**；旧测试数据可以删除；按新功能直接建新表、新测试数据。
 > UI 设计已确认：**Option B · 行程工作台**。设计依据：`.kimi-code/agents/docs/travel-mockups/README.md`、`gallery-b.html`。
@@ -116,6 +116,20 @@
 - **内容与选项**：标题/日期/状态/同行人/预算、每天条目、费用和照片；语言跟随界面；`includePhotos`、`includeExpenses`、`hidePrices` 生效。
 - **依赖**：新增 `rsvg-convert` 与 CJK 字体；无 API schema 变化、无数据库迁移。
 - **验证**：API 267、Travel 32、目标 e2e 25、`pnpm verify:test` 521。
+
+### R7b-3 CSV/Excel 费用导入（2026-12-22）
+
+- 新增 `xlsx` 运行时依赖；支持 `.csv/.xls/.xlsx` 第一张工作表，表头支持中英文字段别名。
+- 将每行映射为 `Expense`（title/amount/date 必填；category/currency/notes 可选），复用 ImportBatch 预览/确认/撤销；日期与金额校验、1000 行上限、错误带行号。
+- 用户明确仅做 CSV/Excel，其他更多导入来源不考虑。
+- 验证：API 269、Travel 32、目标 e2e 26、`pnpm verify:test` 523。
+
+### R9 多币种费用（2026-12-22）
+
+- 基准币种为 Trip 预算币种；默认在线当前汇率（`api.frankfurter.dev`，内存缓存 6 小时），Trip 级手动汇率优先；每笔费用保存原币金额与 `baseAmountMinor`/`exchangeRate`/`rateSource`/`rateAt` 快照，按 2 位小数舍入。
+- 新增 `TripExchangeRate` 表、Expense 快照字段与汇率 GET/PUT/DELETE 接口；展示页增加基准币种合计和“汇率”管理弹窗。
+- 在线不可用且无手动汇率时，新增外币费用返回错误；Trip 预算币种变更会清空快照和手动汇率。
+- 验证：API 271、Travel 33、目标 e2e 27、`pnpm verify:test` 526。
 
 ## 1. 目标
 
@@ -234,7 +248,9 @@
 | **R6 高清离线瓦片包（2026-12-21 决定不做）** | 高分辨率离线瓦片包 | 不做；保留低清离线与在线底图 |
 | **R7a 导入批次撤销（已交付 2026-12-21）** | 批次实体追踪、撤销 API、UI 二次确认 | 文本/JSON 导入可撤销；状态 UNDONE；重新导入可用 |
 | **R7b-1 扫描 PDF OCR（已交付 2026-12-21）** | 无文字层 PDF 走页面渲染 + Tesseract | 扫描 PDF 可预览/确认；文本 PDF 不回退 |
-| **R7b-2 PDF/长图导出（已交付 2026-12-21）** | SVG → `rsvg-convert` → PDF/PNG | 文件可下载；内容/签名/尺寸有测试；依赖与选项可配置 |
+| **R7b-2 PDF/长图导出（已交付 2026-12-22）** | SVG → `rsvg-convert` → PDF/PNG | 文件可下载；内容/签名/尺寸有测试；依赖与选项可配置 |
+| **R7b-3 CSV/Excel 费用导入（已交付 2026-12-22）** | xlsx + ImportBatch 预览/确认 | CSV/Excel 费用表可导入；校验与日期处理有测试 |
+| **R9 多币种费用（已交付 2026-12-22）** | 在线/手动汇率、费用换算快照、基准币种合计 | 在线缓存与手动优先；快照/舍入/清理有测试 |
 
 **建议第一刀是 I0**：先把旧 Travel 彻底清空并用新模型重建 Trip/Place/Transport，再在这套稳定底座上加时间轴、照片、导入和地图。I0 可拆成 schema/API、B 首页、路线编辑三个可验证切片，但属于同一个迭代。
 

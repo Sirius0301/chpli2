@@ -130,6 +130,11 @@ export function toExpenseDto(expense: Expense): ExpenseDto {
     currency: expense.currency,
     date: day(expense.date),
     notes: expense.notes,
+    baseCurrency: expense.baseCurrency,
+    baseAmountMinor: expense.baseAmountMinor,
+    exchangeRate: expense.exchangeRate === null ? null : Number(expense.exchangeRate),
+    rateSource: expense.rateSource as ExpenseDto['rateSource'],
+    rateAt: expense.rateAt?.toISOString() ?? null,
     createdAt: expense.createdAt.toISOString(),
     updatedAt: expense.updatedAt.toISOString(),
   };

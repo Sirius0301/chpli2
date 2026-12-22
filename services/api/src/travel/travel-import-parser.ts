@@ -13,6 +13,7 @@ import type {
 } from '@chpli2/shared';
 import { ERROR_CODES } from '@chpli2/shared';
 import { unprocessableException } from '../shared/http-error';
+import type { ParsedExpenseImport } from './travel-import-spreadsheet';
 
 const DAY_HEADING = /^\s*#*\s*(?:day|d)\s*(\d+)\b[\s:.,%!\-–—]*(.*)$/i;
 const DATE_HEADING =
@@ -56,7 +57,7 @@ export interface ParsedJsonImport {
   sourceTextPreview: string;
 }
 
-export type ParsedImport = ParsedTextImport | ParsedJsonImport;
+export type ParsedImport = ParsedTextImport | ParsedJsonImport | ParsedExpenseImport;
 
 const EMPTY_COUNTS = {
   places: 0,

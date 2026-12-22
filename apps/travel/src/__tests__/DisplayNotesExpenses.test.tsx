@@ -25,4 +25,29 @@ describe('DisplayNotesExpenses', () => {
     expect(screen.getAllByText('Lunch').length).toBeGreaterThan(0);
     expect(screen.getAllByText('€12.50').length).toBeGreaterThan(0);
   });
+
+  it('uses saved base-currency conversions in the total and shows the original amount', () => {
+    render(
+      <DisplayNotesExpenses
+        trip={makeTrip({
+          budgetMinor: 10000,
+          budgetCurrency: 'EUR',
+          expenses: [
+            makeExpense({
+              title: 'Hotel deposit',
+              currency: 'USD',
+              amountMinor: 10000,
+              baseCurrency: 'EUR',
+              baseAmountMinor: 9000,
+              exchangeRate: 0.9,
+              rateSource: 'MANUAL',
+            }),
+          ],
+        })}
+      />,
+    );
+    expect(screen.getByText('已使用 90%')).toBeTruthy();
+    expect(screen.getAllByText('€90.00').length).toBeGreaterThan(0);
+    expect(screen.getByText('≈ €90.00')).toBeTruthy();
+  });
 });

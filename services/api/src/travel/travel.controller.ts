@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   Res,
   UploadedFile,
@@ -47,6 +48,7 @@ import { TravelNotesService } from './travel-notes.service';
 import { TravelStaysService } from './travel-stays.service';
 import { TravelPhotosService } from './travel-photos.service';
 import { TravelExpensesService } from './travel-expenses.service';
+import { TravelExchangeRatesService } from './travel-exchange-rates.service';
 import { TravelImportsService } from './travel-imports.service';
 import { TravelExportsService } from './travel-exports.service';
 import { TravelPlacesService } from './travel-places.service';
@@ -93,6 +95,11 @@ import {
   ExpenseDtoSchema,
   UpdateExpenseBody,
 } from './travel-expense.dto';
+import {
+  SetExchangeRateBody,
+  TripExchangeRateDtoSchema,
+  TripExchangeRatesDtoSchema,
+} from './travel-exchange-rate.dto';
 
 @ApiTags('travel')
 @Controller('travel')
@@ -107,6 +114,7 @@ export class TravelController {
     @Inject(TravelStaysService) private readonly stays: TravelStaysService,
     @Inject(TravelPhotosService) private readonly photos: TravelPhotosService,
     @Inject(TravelExpensesService) private readonly expenses: TravelExpensesService,
+    @Inject(TravelExchangeRatesService) private readonly exchangeRates: TravelExchangeRatesService,
     @Inject(TravelImportsService) private readonly imports: TravelImportsService,
     @Inject(TravelExportsService) private readonly exports: TravelExportsService,
   ) {}
@@ -317,6 +325,42 @@ export class TravelController {
   @ApiNoContentResponse({ description: 'Expense deleted' })
   async deleteExpense(@CurrentUser() user: AuthPrincipal, @Param('id') id: string): Promise<void> {
     await this.expenses.delete(user.userId, id);
+  }
+
+  // ------------------------------------------------------------ exchange rates
+
+  @Get('trips/:id/exchange-rates')
+  @ApiOperation({ summary: 'List rates used by a trip expenses and their sources' })
+  @ApiOkResponse({ type: TripExchangeRatesDtoSchema })
+  listExchangeRates(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+  ) {
+    return this.exchangeRates.list(user.userId, tripId);
+  }
+
+  @Put('trips/:id/exchange-rates/:currency')
+  @ApiOperation({ summary: 'Set a manual exchange rate for a trip currency' })
+  @ApiOkResponse({ type: TripExchangeRateDtoSchema })
+  setExchangeRate(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+    @Param('currency') currency: string,
+    @ValidatedBody(SetExchangeRateBody) body: SetExchangeRateBody,
+  ) {
+    return this.exchangeRates.setManual(user.userId, tripId, currency, body);
+  }
+
+  @Delete('trips/:id/exchange-rates/:currency')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Remove a manual exchange rate override' })
+  @ApiNoContentResponse()
+  clearExchangeRate(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('id') tripId: string,
+    @Param('currency') currency: string,
+  ): Promise<void> {
+    return this.exchangeRates.clearManual(user.userId, tripId, currency);
   }
 
   // ------------------------------------------------------------ imports/exports

@@ -2570,3 +2570,103 @@
   max-width: 100%;
   overflow-x: auto;
 }
+
+/* R9: base-currency expense conversion and exchange-rate management */
+.travel-expense-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.travel-expense-list__amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.travel-expense-list__amount small {
+  color: var(--chpli-muted);
+  font-size: var(--chpli-font-sm);
+  font-weight: 600;
+}
+
+.travel-expense-missing,
+.travel-expense__rate-hint {
+  margin: 8px 0 0;
+  color: var(--chpli-warning-text);
+  font-size: var(--chpli-font-sm);
+}
+
+.travel-rates__base {
+  margin: 0 0 12px;
+  color: var(--chpli-text-secondary);
+  font-size: var(--chpli-font-sm);
+}
+
+.travel-rates__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.travel-rates__row {
+  padding: 10px 12px;
+  border: 1px solid var(--chpli-border);
+  border-radius: var(--chpli-radius);
+}
+
+.travel-rates__row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: var(--chpli-font-sm);
+}
+
+.travel-rates__row-head span {
+  color: var(--chpli-muted);
+}
+
+.travel-rates__row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.travel-rates__row-actions input {
+  flex: 1;
+  min-width: 0;
+}
+
+.travel-rates__add {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--chpli-border);
+}
+
+.travel-rates__add h3 {
+  margin: 0 0 10px;
+  font-size: var(--chpli-font-md);
+}
+
+.travel-rates__add-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .travel-rates__row-actions,
+  .travel-rates__add-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .travel-rates__add-grid {
+    display: flex;
+  }
+}

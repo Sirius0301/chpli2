@@ -86,7 +86,7 @@ export default function TripFormModal({ mode, trip, onClose, onSaved }: TripForm
       status,
       travelers: parsedTravelers,
       budgetMinor: budget.trim() ? Math.round(Number(budget) * 100) : null,
-      budgetCurrency: budget.trim() ? budgetCurrency.trim().toUpperCase() : null,
+      budgetCurrency: budgetCurrency.trim().toUpperCase() || null,
     };
     try {
       if (mode === 'create') {

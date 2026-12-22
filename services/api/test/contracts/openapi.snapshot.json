@@ -456,6 +456,63 @@
         ]
       }
     },
+    "/api/travel/trips/{id}/exchange-rates": {
+      "get": {
+        "operationId": "TravelController_listExchangeRates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripExchangeRatesDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List rates used by a trip expenses and their sources",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
+    "/api/travel/trips/{id}/exchange-rates/{currency}": {
+      "put": {
+        "operationId": "TravelController_setExchangeRate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripExchangeRateDtoSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a manual exchange rate for a trip currency",
+        "tags": [
+          "travel"
+        ]
+      },
+      "delete": {
+        "operationId": "TravelController_clearExchangeRate",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Remove a manual exchange rate override",
+        "tags": [
+          "travel"
+        ]
+      }
+    },
     "/api/travel/trips/{id}/imports": {
       "get": {
         "operationId": "TravelController_listImports",
@@ -3617,6 +3674,26 @@
             "type": "string",
             "nullable": true
           },
+          "baseCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "baseAmountMinor": {
+            "type": "integer",
+            "nullable": true
+          },
+          "exchangeRate": {
+            "type": "number",
+            "nullable": true
+          },
+          "rateSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "rateAt": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string"
           },
@@ -3633,6 +3710,11 @@
           "currency",
           "date",
           "notes",
+          "baseCurrency",
+          "baseAmountMinor",
+          "exchangeRate",
+          "rateSource",
+          "rateAt",
           "createdAt",
           "updatedAt"
         ]
@@ -3776,6 +3858,61 @@
           "stays",
           "photos",
           "expenses"
+        ]
+      },
+      "TripExchangeRateDtoSchema": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "baseCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "SAME_CURRENCY",
+              "ONLINE",
+              "MANUAL"
+            ],
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "currency",
+          "baseCurrency",
+          "rate",
+          "source",
+          "updatedAt"
+        ]
+      },
+      "TripExchangeRatesDtoSchema": {
+        "type": "object",
+        "properties": {
+          "baseCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "rates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripExchangeRateDtoSchema"
+            }
+          }
+        },
+        "required": [
+          "baseCurrency",
+          "rates"
         ]
       },
       "ImportPreviewCountsSchema": {

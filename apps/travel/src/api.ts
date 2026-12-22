@@ -21,6 +21,8 @@ import type {
   TripPlaceDto,
   TripSummaryDto,
   TravelExportFormat,
+  TripExchangeRateDto,
+  TripExchangeRatesDto,
   UpdateActivityDto,
   UpdateExpenseDto,
   UpdateMealDto,
@@ -199,6 +201,17 @@ export const api = {
     }),
   deleteExpense: (id: string) =>
     request<void>(`/travel/expenses/${id}`, { method: 'DELETE' }),
+  listExchangeRates: (tripId: string) =>
+    request<TripExchangeRatesDto>(`/travel/trips/${tripId}/exchange-rates`),
+  setExchangeRate: (tripId: string, currency: string, rate: number) =>
+    request<TripExchangeRateDto>(`/travel/trips/${tripId}/exchange-rates/${currency}`, {
+      method: 'PUT',
+      body: JSON.stringify({ rate }),
+    }),
+  clearExchangeRate: (tripId: string, currency: string) =>
+    request<void>(`/travel/trips/${tripId}/exchange-rates/${currency}`, {
+      method: 'DELETE',
+    }),
 
   listImports: (tripId: string) =>
     request<ImportBatchDto[]>(`/travel/trips/${tripId}/imports`),

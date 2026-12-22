@@ -122,6 +122,11 @@ export default function ExpenseForm({
       <Field label={t('travel.expense.notes')}>
         <Textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={2} />
       </Field>
+      {trip.budgetCurrency && currency.trim().toUpperCase() !== trip.budgetCurrency && (
+        <p className="travel-expense__rate-hint">
+          {t('travel.expense.rateHint', { currency: trip.budgetCurrency })}
+        </p>
+      )}
       <div className="travel-expense__actions">
         <Button type="submit" variant="primary" disabled={saving}>
           {t(saving ? 'travel.saving' : 'travel.save')}

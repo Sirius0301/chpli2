@@ -96,6 +96,11 @@ export class ExpenseDtoSchema implements ExpenseDto {
   @ApiProperty({ type: 'string' }) currency!: string;
   @ApiProperty({ type: 'string' }) date!: string;
   @ApiProperty({ type: 'string', nullable: true }) notes!: string | null;
+  @ApiProperty({ type: 'string', nullable: true }) baseCurrency!: string | null;
+  @ApiProperty({ type: 'integer', nullable: true }) baseAmountMinor!: number | null;
+  @ApiProperty({ type: 'number', nullable: true }) exchangeRate!: number | null;
+  @ApiProperty({ type: 'string', nullable: true }) rateSource!: ExpenseDto['rateSource'];
+  @ApiProperty({ type: 'string', nullable: true }) rateAt!: string | null;
   @ApiProperty({ type: 'string' }) createdAt!: string;
   @ApiProperty({ type: 'string' }) updatedAt!: string;
 }

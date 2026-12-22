@@ -69,6 +69,14 @@ CHPLI2 的端到端测试（Playwright + Chromium），覆盖 Travel ↔ Calenda
 1. **地图图层** — 默认城市图层显示城市节点与城市间同级路线；切到国家图层显示国家节点且无同级路线；市内图层按城市显示地点与路线；离线低清瓦片节点/路线不变；可切换在线底图并显示归属。
 2. **在线底图降级** — 拦截在线瓦片失败时自动回到离线底图并显示提示。
 
+单规格文件 `trip-exchange-rates.spec.ts`：
+
+1. **多币种费用** — 设置 Trip 级手动汇率，展示基准币种合计，修改汇率后已保存快照不变。
+
+单规格文件 `trip-import-spreadsheet.spec.ts`：
+
+1. **CSV/Excel 费用导入** — 上传 CSV 与 XLSX 费用表，预览、确认并在笔记费用页看到金额与分类。
+
 单规格文件 `trip-export-render.spec.ts`：
 
 1. **PDF/长图导出** — 选择 PDF/长图 PNG 并下载，校验 `%PDF` 与 PNG 文件签名。

@@ -32,28 +32,29 @@ model User {
 }
 
 model Trip {
-  id             String        @id @default(cuid())
-  userId         String
-  user           User          @relation(fields: [userId], references: [id])
-  title          String
-  startDate      DateTime      @db.Date
-  endDate        DateTime      @db.Date
-  status         String        @default("PLANNED")
-  travelers      String[]      @default([])
-  budgetMinor    Int?
-  budgetCurrency String?       @db.VarChar(3)
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  days           TripDay[]
-  places         TripPlace[]
-  transports     Transport[]
-  activities     Activity[]
-  meals          Meal[]
-  notes          TripNote[]
-  stays          Stay[]
-  photos         Photo[]
-  expenses       Expense[]
-  importBatches  ImportBatch[]
+  id                String             @id @default(cuid())
+  userId            String
+  user              User               @relation(fields: [userId], references: [id])
+  title             String
+  startDate         DateTime           @db.Date
+  endDate           DateTime           @db.Date
+  status            String             @default("PLANNED")
+  travelers         String[]           @default([])
+  budgetMinor       Int?
+  budgetCurrency    String?            @db.VarChar(3)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  days              TripDay[]
+  places            TripPlace[]
+  transports        Transport[]
+  activities        Activity[]
+  meals             Meal[]
+  notes             TripNote[]
+  stays             Stay[]
+  photos            Photo[]
+  expenses          Expense[]
+  importBatches     ImportBatch[]
+  tripExchangeRates TripExchangeRate[]
 
   @@index([userId])
   @@index([userId, status])
@@ -265,6 +266,20 @@ model Photo {
   @@index([uploadBatchId])
 }
 
+model TripExchangeRate {
+  id           String   @id @default(cuid())
+  tripId       String
+  trip         Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  baseCurrency String   @db.VarChar(3)
+  currency     String   @db.VarChar(3)
+  rate         Decimal  @db.Decimal(18, 8)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([tripId, baseCurrency, currency])
+  @@index([tripId, baseCurrency])
+}
+
 model ImportBatch {
   id            String    @id @default(cuid())
   userId        String
@@ -292,17 +307,22 @@ model ImportBatch {
 }
 
 model Expense {
-  id          String   @id @default(cuid())
-  tripId      String
-  trip        Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  title       String
-  category    String
-  amountMinor Int
-  currency    String   @db.VarChar(3)
-  date        DateTime @db.Date
-  notes       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String    @id @default(cuid())
+  tripId          String
+  trip            Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  title           String
+  category        String
+  amountMinor     Int
+  currency        String    @db.VarChar(3)
+  date            DateTime  @db.Date
+  notes           String?
+  baseCurrency    String?   @db.VarChar(3)
+  baseAmountMinor Int?
+  exchangeRate    Decimal?  @db.Decimal(18, 8)
+  rateSource      String?
+  rateAt          DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([tripId, date])
   @@index([tripId, category])

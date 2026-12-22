@@ -1,8 +1,14 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@chpli2/ui';
 import type { TripDto } from '@chpli2/shared';
 import { formatDateKey } from '../utils/datetime';
-import { primaryExpenseSummary, summarizeExpenses } from '../utils/expenses';
+import {
+  primaryExpenseSummary,
+  summarizeBaseExpenses,
+  summarizeExpenses,
+} from '../utils/expenses';
+import ExchangeRatesModal from './ExchangeRatesModal';
 import { formatMoney } from '../utils/money';
 
 interface DisplayNotesExpensesProps {
@@ -12,6 +18,7 @@ interface DisplayNotesExpensesProps {
 /** Read-only Notes + Expenses tab with budget and category summaries. */
 export default function DisplayNotesExpenses({ trip }: DisplayNotesExpensesProps) {
   const { t, i18n } = useTranslation();
+  const [ratesOpen, setRatesOpen] = useState(false);
   const notes = useMemo(
     () =>
       [...trip.notes].sort((left, right) =>
@@ -20,7 +27,17 @@ export default function DisplayNotesExpenses({ trip }: DisplayNotesExpensesProps
     [trip.notes],
   );
   const summaries = useMemo(() => summarizeExpenses(trip.expenses), [trip.expenses]);
-  const primary = primaryExpenseSummary(trip, summaries);
+  const baseSummary = useMemo(
+    () =>
+      trip.budgetCurrency
+        ? summarizeBaseExpenses(trip.expenses, trip.budgetCurrency)
+        : null,
+    [trip.budgetCurrency, trip.expenses],
+  );
+  const primary =
+    baseSummary && baseSummary.count > 0
+      ? baseSummary
+      : primaryExpenseSummary(trip, summaries);
   const budgetMatches =
     primary !== null &&
     trip.budgetMinor !== null &&
@@ -77,9 +94,14 @@ export default function DisplayNotesExpenses({ trip }: DisplayNotesExpensesProps
       <section className="travel-card" aria-label={t('travel.notesExpenses.expenses')}>
         <div className="travel-card__head">
           <h2 className="travel-card__title">{t('travel.notesExpenses.expenses')}</h2>
-          <span className="travel-photo-count">
-            {t('travel.notesExpenses.expenseCount', { count: trip.expenses.length })}
-          </span>
+          <div className="travel-expense-head-actions">
+            <span className="travel-photo-count">
+              {t('travel.notesExpenses.expenseCount', { count: trip.expenses.length })}
+            </span>
+            <Button size="sm" onClick={() => setRatesOpen(true)}>
+              {t('travel.rates.open')}
+            </Button>
+          </div>
         </div>
         {!primary ? (
           <p className="travel-empty travel-empty--compact">{t('travel.notesExpenses.noExpenses')}</p>
@@ -109,6 +131,11 @@ export default function DisplayNotesExpenses({ trip }: DisplayNotesExpensesProps
             )}
             {budgetMatches && percent !== null && percent > 100 && (
               <p className="travel-expense-over">{t('travel.notesExpenses.overBudget')}</p>
+            )}
+            {baseSummary && baseSummary.missing > 0 && (
+              <p className="travel-expense-missing">
+                {t('travel.notesExpenses.missingRates', { count: baseSummary.missing })}
+              </p>
             )}
             {categories.length > 0 && (
               <div className="travel-expense-categories">
@@ -145,13 +172,26 @@ export default function DisplayNotesExpenses({ trip }: DisplayNotesExpensesProps
                       {expense.date} · {t(`travel.expense.category.${expense.category}`)}
                     </small>
                   </span>
-                  <b>{formatMoney(expense.amountMinor, expense.currency, i18n.language)}</b>
+                  <span className="travel-expense-list__amount">
+                    <b>{formatMoney(expense.amountMinor, expense.currency, i18n.language)}</b>
+                    {expense.baseCurrency !== null &&
+                      expense.baseCurrency === trip.budgetCurrency &&
+                      expense.baseAmountMinor !== null &&
+                      expense.currency !== trip.budgetCurrency && (
+                        <small>
+                          ≈ {formatMoney(expense.baseAmountMinor, expense.baseCurrency, i18n.language)}
+                        </small>
+                      )}
+                  </span>
                 </li>
               ))}
             </ul>
           </>
         )}
       </section>
+      {ratesOpen && (
+        <ExchangeRatesModal trip={trip} onClose={() => setRatesOpen(false)} />
+      )}
     </div>
   );
 }

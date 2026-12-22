@@ -1,6 +1,8 @@
 import type { ExpenseCategory, ExpenseDto, TripDto } from '@chpli2/shared';
 import { EXPENSE_CATEGORIES } from '@chpli2/shared';
 
+export interface BaseExpenseSummary extends CurrencyExpenseSummary { missing: number; }
+
 export interface CurrencyExpenseSummary {
   currency: string;
   totalMinor: number;
@@ -40,4 +42,37 @@ export function primaryExpenseSummary(
     if (budget) return budget;
   }
   return summaries[0] ?? null;
+}
+
+
+/** Converts saved snapshots into the trip base currency; old base-currency rows are included. */
+export function summarizeBaseExpenses(
+  expenses: ExpenseDto[],
+  baseCurrency: string,
+): BaseExpenseSummary {
+  const summary: BaseExpenseSummary = {
+    currency: baseCurrency,
+    totalMinor: 0,
+    count: 0,
+    missing: 0,
+    categories: Object.fromEntries(
+      EXPENSE_CATEGORIES.map((category) => [category, 0]),
+    ) as BaseExpenseSummary['categories'],
+  };
+  for (const expense of expenses) {
+    const converted =
+      expense.baseCurrency === baseCurrency && expense.baseAmountMinor !== null
+        ? expense.baseAmountMinor
+        : expense.currency === baseCurrency
+          ? expense.amountMinor
+          : null;
+    if (converted === null) {
+      summary.missing += 1;
+      continue;
+    }
+    summary.totalMinor += converted;
+    summary.count += 1;
+    summary.categories[expense.category] += converted;
+  }
+  return summary;
 }
