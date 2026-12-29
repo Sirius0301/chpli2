@@ -3,7 +3,7 @@ import './styles.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Loading, Workspace, useStoredWidth } from '@chpli2/ui';
-import type { NoteDto, NoteImageDto, NotePriority, NotePublishStatus, NoteSummaryDto, NoteVersionDto, TagCountDto, TrashNoteDto } from '@chpli2/shared';
+import type { NoteBacklinkDto, NoteDto, NoteImageDto, NotePriority, NotePublishStatus, NoteSummaryDto, NoteVersionDto, TagCountDto, TrashNoteDto } from '@chpli2/shared';
 import { MEMO_PRIORITIES } from '@chpli2/shared';
 import {
   ApiError,
@@ -150,7 +150,7 @@ export default function NotesApp() {
   const [filters, setFiltersState] = useState<NoteFiltersState>(() => readStoredFilters());
   const [searchInput, setSearchInput] = useState('');
   const [query, setQuery] = useState('');
-  const [backlinks, setBacklinks] = useState<NoteSummaryDto[]>([]);
+  const [backlinks, setBacklinks] = useState<NoteBacklinkDto[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** Deep-link request: open this note id straight into the reading view. */
   const [readingFor, setReadingFor] = useState<string | null>(null);

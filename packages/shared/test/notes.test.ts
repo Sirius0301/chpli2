@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { firstNoteImageId, noteExcerpt } from '../src/notes.js';
+import {
+  countNoteWikiLinks,
+  firstNoteImageId,
+  noteExcerpt,
+  noteLinkSnippet,
+  noteWikiLinkIds,
+} from '../src/notes.js';
 
 describe('noteExcerpt (N3 home cards)', () => {
   it('strips markdown syntax and collapses whitespace', () => {
@@ -34,5 +40,38 @@ describe('firstNoteImageId', () => {
 
   it('returns null when the body has no note image', () => {
     expect(firstNoteImageId('plain markdown')).toBeNull();
+  });
+});
+
+
+describe('wiki link context helpers (N-05)', () => {
+  const A = '11111111-2222-3333-4444-555555555555';
+  const B = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+
+  it('lists unique link ids in first-appearance order (lower-cased)', () => {
+    expect(noteWikiLinkIds(`[[${A}]] then [[${B}]] then [[${A.toUpperCase()}]]`)).toEqual([A, B]);
+  });
+
+  it('counts literal link occurrences', () => {
+    expect(countNoteWikiLinks(`[[${A}]] and [[${A}]]`, A)).toBe(2);
+    expect(countNoteWikiLinks('no links here', A)).toBe(0);
+  });
+
+  it('builds a plain-text snippet with resolved titles around the link', () => {
+    const titles = new Map([
+      [A, 'Alpha'],
+      [B, 'Beta'],
+    ]);
+    const body = `# Head\n\nSome **bold** context before [[${A}]] and after [[${B}]] plus more text.`;
+    const snippet = noteLinkSnippet(body, A, titles, 200);
+    expect(snippet).toContain('[[Alpha]]');
+    expect(snippet).toContain('[[Beta]]');
+    expect(snippet).not.toContain('**');
+    expect(snippet).not.toContain('#');
+  });
+
+  it('marks unknown links as broken and returns empty when the link is absent', () => {
+    expect(noteLinkSnippet(`see [[${A}]]`, A, new Map())).toContain('[[broken]]');
+    expect(noteLinkSnippet('nothing here', A, new Map())).toBe('');
   });
 });

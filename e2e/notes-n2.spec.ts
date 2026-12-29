@@ -77,12 +77,22 @@ test('wiki link navigation and backlinks panel (A77/A78)', async ({ page }) => {
   await link.click();
   await expect(page.getByPlaceholder('Enter a title', { exact: true })).toHaveValue('Alpha hub');
 
-  // The target shows the backlink; clicking it returns to the referrer.
+  // The target shows the backlink context (N-05); clicking it returns to the referrer.
   await page.getByRole('button', { name: /Backlinks/ }).click();
   const panel = page.getByTestId('backlinks-panel');
   await expect(panel).toContainText('Beta pointer');
-  await panel.getByRole('button', { name: 'Beta pointer' }).click();
+  await expect(panel).toContainText('References');
+  await expect(panel).toContainText('[[Alpha hub]]');
+  await panel.getByRole('button', { name: /Beta pointer/ }).click();
   await expect(page.getByPlaceholder('Enter a title', { exact: true })).toHaveValue('Beta pointer');
+
+  // The referrer lists its outlinks with the same context and can follow them (N-05).
+  await page.getByRole('button', { name: /Outlinks/ }).click();
+  const outPanel = page.getByTestId('outlinks-panel');
+  await expect(outPanel).toContainText('Alpha hub');
+  await expect(outPanel).toContainText('References');
+  await outPanel.getByRole('button', { name: /Alpha hub/ }).click();
+  await expect(page.getByPlaceholder('Enter a title', { exact: true })).toHaveValue('Alpha hub');
 });
 
 test('version history: edits create versions; restore rolls back as a new revision (A79)', async ({ page }) => {

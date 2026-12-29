@@ -36,6 +36,7 @@ import type {
   NotePriority,
   NotePublishStatus,
   NoteSummaryDto,
+  NoteBacklinkDto,
   NoteVersionDto,
   TagCountDto,
   TrashNoteDto,
@@ -59,6 +60,7 @@ import {
   NoteHomeCardDtoSchema,
   NotePageDtoSchema,
   NoteSummaryDtoSchema,
+  NoteBacklinkDtoSchema,
   NoteVersionDtoSchema,
   RenameTaxonomyBody,
   TagCountDtoSchema,
@@ -347,11 +349,11 @@ export class NotesController {
 
   @Get(':id/backlinks')
   @ApiOperation({ summary: 'Notes linking to this note via [[id]] (N2 D2)' })
-  @ApiOkResponse({ type: [NoteSummaryDtoSchema] })
+  @ApiOkResponse({ type: [NoteBacklinkDtoSchema] })
   backlinks(
     @CurrentUser() user: AuthPrincipal,
     @Param('id') id: string,
-  ): Promise<NoteSummaryDto[]> {
+  ): Promise<NoteBacklinkDto[]> {
     return this.notesService.backlinks(user.userId, id);
   }
 

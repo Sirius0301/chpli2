@@ -159,7 +159,7 @@ describe('Notes app N2', () => {
   it('lists backlinks of the selected note (A78)', async () => {
     stubFetch({
       notes: [noteDto({ id: A, title: '主页' })],
-      backlinks: [{ id: B, title: '引用者' }],
+      backlinks: [{ id: B, title: '引用者', snippet: '…见 [[主页]] 上下文…', occurrences: 1 }],
     });
     render(<App />);
     await waitFor(() => expect(noteCard('主页')).toBeTruthy());
@@ -167,6 +167,7 @@ describe('Notes app N2', () => {
     fireEvent.click(screen.getByRole('button', { name: /反链/ }));
     const panel = await screen.findByTestId('backlinks-panel');
     expect(panel.textContent).toContain('引用者');
+    expect(panel.textContent).toContain('上下文');
   });
 
   it('restores a version through the history panel with a second click (A79)', async () => {

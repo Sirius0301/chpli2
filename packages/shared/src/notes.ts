@@ -104,6 +104,25 @@ export interface NoteSummaryDto {
   title: string;
 }
 
+/** Backlink with the context where it links to the current note (N-05). */
+export interface NoteBacklinkDto extends NoteSummaryDto {
+  /** Plain-text excerpt around the first link occurrence. */
+  snippet: string;
+  /** Number of `[[id]]` occurrences in the source note. */
+  occurrences: number;
+}
+
+/** Outlink from the current note to a target (N-05). */
+export interface NoteOutlinkDto {
+  id: string;
+  /** Target title, or null when the target is missing/deleted. */
+  title: string | null;
+  /** Plain-text excerpt around the first link occurrence. */
+  snippet: string;
+  /** Number of `[[id]]` occurrences in the current note. */
+  occurrences: number;
+}
+
 /** A soft-deleted note in the recycle-bin view (N-01). */
 /** One paginated slice of the NotesHome feed (server-side infinite scroll). */
 export interface NotePageDto {
@@ -150,9 +169,13 @@ export function firstNoteImageId(markdown: string): string | null {
   return match?.[1] ?? null;
 }
 
-/** Plain-text excerpt: strip common markdown syntax, collapse, cap length. */
-export function noteExcerpt(markdown: string, max = 100): string {
-  const text = markdown
+/** Wiki-link token syntax shared by the server and the Notes editor (N2/N-05). */
+export const NOTE_WIKI_LINK_RE =
+  /\[\[([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\]\]/g;
+
+/** Strip common markdown syntax and collapse whitespace. */
+export function notePlainText(markdown: string): string {
+  return markdown
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
@@ -160,5 +183,66 @@ export function noteExcerpt(markdown: string, max = 100): string {
     .replace(/\$\$?[\s\S]*?\$\$?/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** Plain-text excerpt: strip common markdown syntax, collapse, cap length. */
+export function noteExcerpt(markdown: string, max = 100): string {
+  const text = notePlainText(markdown);
   return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
+/** Unique wiki-link target ids in first-appearance order (lower-cased). */
+export function noteWikiLinkIds(markdown: string): string[] {
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  for (const match of markdown.matchAll(NOTE_WIKI_LINK_RE)) {
+    const id = (match[1] ?? '').toLowerCase();
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      ids.push(id);
+    }
+  }
+  return ids;
+}
+
+/** Number of literal `[[id]]` occurrences (case-insensitive id). */
+export function countNoteWikiLinks(markdown: string, noteId: string): number {
+  const token = `[[${noteId.toLowerCase()}]]`;
+  const haystack = markdown.toLowerCase();
+  let count = 0;
+  let at = 0;
+  while ((at = haystack.indexOf(token, at)) >= 0) {
+    count += 1;
+    at += token.length;
+  }
+  return count;
+}
+
+/** Maximum plain-text snippet length returned around a wiki link (N-05). */
+export const NOTE_LINK_SNIPPET_MAX = 120;
+
+/**
+ * Plain-text snippet around the first `[[noteId]]` occurrence (N-05).
+ * Wiki tokens inside the window are rendered as `[[title]]` when the target
+ * title is known, otherwise `[[broken]]`. Returns '' when the link is absent.
+ */
+export function noteLinkSnippet(
+  markdown: string,
+  noteId: string,
+  titles: ReadonlyMap<string, string>,
+  max = NOTE_LINK_SNIPPET_MAX,
+): string {
+  const token = `[[${noteId.toLowerCase()}]]`;
+  const at = markdown.toLowerCase().indexOf(token);
+  if (at < 0) return '';
+  const half = Math.max(20, Math.floor(max / 2));
+  const start = Math.max(0, at - half);
+  const end = Math.min(markdown.length, at + token.length + half);
+  const raw = markdown.slice(start, end).replace(NOTE_WIKI_LINK_RE, (_match, id: string) => {
+    const title = titles.get(id.toLowerCase());
+    if (!title) return '[[broken]]';
+    return `[[${title.length > 40 ? `${title.slice(0, 40)}…` : title}]]`;
+  });
+  const text = notePlainText(raw);
+  return `${start > 0 ? '…' : ''}${text}${end < markdown.length ? '…' : ''}`;
 }

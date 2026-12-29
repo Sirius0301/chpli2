@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type KeyboardEvent,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Select, SidePanel, Tabs, type TabItem } from '@chpli2/ui';
-import type { NoteDto, NoteSummaryDto, NoteVersionDto } from '@chpli2/shared';
+import type { NoteBacklinkDto, NoteDto, NoteSummaryDto, NoteVersionDto } from '@chpli2/shared';
 import { MEMO_IMAGE_MAX_BYTES } from '@chpli2/shared';
 import type { NoteDraft, SaveState } from '../App';
 import { ApiError, noteImageUrl, uploadNoteImage } from '../api';
@@ -27,6 +35,7 @@ import {
   unorderedListTransform,
 } from '../editor-utils';
 import { htmlToMarkdown, markdownToEditingHtml, richModeLossWarnings } from '../rich-text';
+import { buildOutlinks } from '../wiki';
 import MarkdownPreview from './MarkdownPreview';
 import NoteImages from './NoteImages';
 import NoteReading from './NoteReading';
@@ -45,6 +54,7 @@ import {
   IconLink,
   IconListOl,
   IconListUl,
+  IconOutlinks,
   IconQuote,
   IconSave,
   IconSplit,
@@ -63,7 +73,7 @@ interface NoteEditorProps {
   confirmingDelete: boolean;
   /** Unfiltered user notes for wiki resolution and the insert picker. */
   allNotes: NoteSummaryDto[];
-  backlinks: NoteSummaryDto[];
+  backlinks: NoteBacklinkDto[];
   /** Existing categories across the user's notes (publish-form dropdown). */
   categories: string[];
   onDraftChange: (draft: NoteDraft) => void;
@@ -86,7 +96,7 @@ interface NoteEditorProps {
 }
 
 type Tab = 'edit' | 'preview';
-type Panel = 'none' | 'backlinks' | 'versions' | 'images';
+type Panel = 'none' | 'outlinks' | 'backlinks' | 'versions' | 'images';
 
 interface EditorPrefs {
   math: boolean;
@@ -510,6 +520,7 @@ export default function NoteEditor({
   );
 
   const linkableNotes = allNotes.filter((n) => n.id !== note.id);
+  const outlinks = useMemo(() => buildOutlinks(draft.body, allNotes), [draft.body, allNotes]);
 
   return (
     <div className={fullscreen ? 'note-editor note-editor--fullscreen' : 'note-editor'} data-note-id={note.id}>
@@ -611,6 +622,12 @@ export default function NoteEditor({
             </>
           )}
           <span className="note-editor__tools-divider" aria-hidden />
+          {toolButton(
+            t('notes.tool.outlinks'),
+            () => setPanel(panel === 'outlinks' ? 'none' : 'outlinks'),
+            <IconOutlinks />,
+            panel === 'outlinks',
+          )}
           {toolButton(
             t('notes.tool.backlinks'),
             () => setPanel(panel === 'backlinks' ? 'none' : 'backlinks'),
@@ -850,6 +867,45 @@ export default function NoteEditor({
           className="note-editor__drawer"
         >
           {panel === 'images' && <NoteImages noteId={note.id} />}
+          {panel === 'outlinks' && (
+            <div className="note-editor__panel" data-testid="outlinks-panel">
+              {outlinks.length === 0 ? (
+                <p className="note-editor__panel-empty">{t('notes.outlinksEmpty')}</p>
+              ) : (
+                outlinks.map((link) =>
+                  link.title ? (
+                    <button
+                      key={link.id}
+                      type="button"
+                      className="note-editor__panel-item"
+                      onClick={() => onOpenNote(link.id)}
+                    >
+                      <span className="note-editor__panel-item-title">{link.title}</span>
+                      {link.snippet && (
+                        <span className="note-editor__panel-item-snippet">{link.snippet}</span>
+                      )}
+                      {link.occurrences > 1 && (
+                        <span className="note-editor__panel-item-count">
+                          {t('notes.linkOccurrences', { count: link.occurrences })}
+                        </span>
+                      )}
+                    </button>
+                  ) : (
+                    <div
+                      key={link.id}
+                      className="note-editor__panel-item note-editor__panel-item--broken"
+                      title={link.id}
+                    >
+                      <span className="note-editor__panel-item-title">{t('notes.outlinksBroken')}</span>
+                      {link.snippet && (
+                        <span className="note-editor__panel-item-snippet">{link.snippet}</span>
+                      )}
+                    </div>
+                  ),
+                )
+              )}
+            </div>
+          )}
           {panel === 'backlinks' && (
             <div className="note-editor__panel" data-testid="backlinks-panel">
               {backlinks.length === 0 ? (
@@ -862,7 +918,15 @@ export default function NoteEditor({
                     className="note-editor__panel-item"
                     onClick={() => onOpenNote(b.id)}
                   >
-                    {b.title}
+                    <span className="note-editor__panel-item-title">{b.title}</span>
+                    {b.snippet && (
+                      <span className="note-editor__panel-item-snippet">{b.snippet}</span>
+                    )}
+                    {b.occurrences > 1 && (
+                      <span className="note-editor__panel-item-count">
+                        {t('notes.linkOccurrences', { count: b.occurrences })}
+                      </span>
+                    )}
                   </button>
                 ))
               )}

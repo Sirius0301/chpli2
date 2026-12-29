@@ -170,3 +170,12 @@ export const IconBook = ({ className }: IconProps) => (
     <path d="M13.5 2.5H8a2 2 0 0 0-2 2v9a2 2 0 0 1 2-2h5.5z" />
   </svg>
 );
+
+
+export const IconOutlinks = ({ className }: IconProps) => (
+  <svg {...base(className)}>
+    <path d="M6.5 3H3.5v9.5H13V9.5" />
+    <path d="M9 2.5h4.5V7" />
+    <path d="M13.5 2.5 7.5 8.5" />
+  </svg>
+);

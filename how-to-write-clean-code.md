@@ -199,6 +199,8 @@
 
 | 2026-12-29 | e2e 选择器迁移 + 800px 日历工具栏 | 223 处私有 class 定位绑定实现且临近截止日；800px 宿主侧栏下日历工具栏标题被压成竖排、详情面板入口不可达 | 全部 e2e spec 改为 role/label/text/`data-testid` 或 `data-*` 业务键；为 Calendar、Notes、Host、LifeFolder 与共享 `SidePanel` 补稳定测试钩子；工具栏换行断点 720→900；基线清零 | `pnpm verify:test` 526；`pnpm check:e2e-selectors` 0；`pnpm test:e2e:test` 109 | 可测试性、响应式、可访问性、DRY |
 
+| 2026-12-29 | Notes N-05 出链/反链上下文 | 反链只有标题、无法判断链接所在段落；出链不可见；Markdown 纯文本剥离逻辑只服务摘要 | 共享纯函数 `notePlainText`/`noteWikiLinkIds`/`countNoteWikiLinks`/`noteLinkSnippet` 复用 Markdown 剥离并生成上下文；反链 DTO 增加 `snippet`/`occurrences`；编辑器新增“出链”面板（解析正文、标题解析/失效标注、片段与计数），反链抽屉复用片段渲染；中英德文案；OpenAPI 快照更新 | `pnpm verify:test` 530；`notes-n2` e2e 4 项；`check:i18n` OK；`check:e2e-selectors` 0 | 单一事实源、DRY、模块边界、可测试性 |
+
 验证口径（2026-12-21）：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（526 tests，未触碰开发库）；另运行 `pnpm check:e2e-selectors`、`pnpm check:i18n`、`pnpm typecheck`。Travel 相关目标 e2e 27 通过（`trip-calendar` 4、`trip-display` 1、`trip-map` 2、`trip-itinerary` 1、`trip-photos` 1、`trip-transfer` 1、`trip-expenses` 1、`trip-mobile` 1、`trip-home-import` 2、`trip-import-ocr` 2、`trip-import-undo` 1、`trip-import-spreadsheet` 1、`trip-exchange-rates` 1、`trip-templates` 1、`trip-export-render` 1、`user-journey` 6，复用了正在运行的本地 dev 服务）；未重新跑全量 e2e，具体数字以命令输出为准。
 
 ---

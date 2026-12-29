@@ -6,6 +6,8 @@
 
 ## 当前状态（2026-12-29）
 
+- **Notes N-05 出链/反链上下文（2026-12-29）**：反链 API 返回 `snippet` 与 `occurrences`（共享纯函数 `notePlainText`/`noteWikiLinkIds`/`countNoteWikiLinks`/`noteLinkSnippet`）；Notes 编辑器新增“出链”面板，从当前正文解析 `[[id]]`、解析标题（失效链接标注）并展示上下文片段；反链抽屉同样展示片段与多处引用计数；中英德文案；OpenAPI 快照已更新。验证：`pnpm verify:test` 530（shared 71、ui 34、API 271、bookmarks 5、calendar 35、growth 8、host 23、lifefolder 4、notes 46、travel 33）；`notes-n2` e2e 4 项通过。
+
 - **e2e 选择器全量迁移与 800px 日历工具栏修复（2026-12-29）**：223 处存量私有 class 定位全部迁移为 role/label/text/`data-testid` 或 `data-*` 业务键，`e2e/legacy-class-selectors.json` 基线清零（守卫 0）；为 Calendar、Notes、Host、LifeFolder 与共享 `SidePanel` 补充稳定测试钩子（含 `data-priority`/`data-completed`/`data-today` 状态属性）；修复 800px 下宿主侧栏挤压日历工具栏导致标题竖排、详情面板入口不可达的真实响应式缺陷（工具栏换行断点 720→900）。验证：`pnpm verify:test` 526 全绿、`pnpm test:e2e:test` 109 全绿、`check:e2e-selectors` OK(0)。
 
 - **文档基线修复与 TripEditor 首帧空日程修复（2026-12-29）**：恢复被 Travel 任务书覆盖的根 `README.md` 并更新到 R9；修正 Travel 任务书“多币种不换算”的过期基线、ROADMAP 日期、`.env.example`/`apps/host/.env.example` 中未实现的 `LIFE_ASSIST_*` 说明；按用户指令解冻 Host（R10）与 LifeFolder（L2）。全量复核时 `TripEditor` 单测偶发失败：`selectedDate` 仅由 effect 在 trip 加载后设置，首帧以空日期渲染日程；改为渲染期派生 `activeDate`（state 无效时回退 `initialDay`），Travel 单测连续 5 次 33 通过。验证：`pnpm verify:test` 526（shared 67、ui 34、API 271、bookmarks 5、calendar 35、growth 8、host 23、lifefolder 4、notes 46、travel 33）；`check:e2e-selectors` 223 未增加、`check:i18n` OK。

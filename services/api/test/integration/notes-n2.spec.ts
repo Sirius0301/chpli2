@@ -90,14 +90,37 @@ describe('full-text search (N2 D3)', () => {
 describe('wiki backlinks (N2 D1/D2)', () => {
   it('resolves backlinks by literal [[id]] token and hides deleted notes (E84)', async () => {
     const target = await createNote({ id: crypto.randomUUID(), title: 'Target' });
-    const refA = await createNote({ id: crypto.randomUUID(), title: 'Ref A', body: `see [[${target.id}]]` });
-    await createNote({ id: crypto.randomUUID(), title: 'Ref B', body: `also [[${target.id}]] and text` });
+    const refA = await createNote({
+      id: crypto.randomUUID(),
+      title: 'Ref A',
+      body: `see [[${target.id}]] for context`,
+    });
+    await createNote({
+      id: crypto.randomUUID(),
+      title: 'Ref B',
+      body: `also [[${target.id}]] and [[${target.id}]] again`,
+    });
 
-    let links = (await api(app).get(`/api/notes/${target.id}/backlinks`)).body as { id: string; title: string }[];
+    let links = (await api(app).get(`/api/notes/${target.id}/backlinks`)).body as {
+      id: string;
+      title: string;
+      snippet: string;
+      occurrences: number;
+    }[];
     expect(links.map((l) => l.title).sort()).toEqual(['Ref A', 'Ref B']);
+    const refA1 = links.find((l) => l.title === 'Ref A')!;
+    expect(refA1.snippet).toContain('see');
+    expect(refA1.snippet).toContain('[[Target]]');
+    expect(refA1.occurrences).toBe(1);
+    expect(links.find((l) => l.title === 'Ref B')!.occurrences).toBe(2);
 
     await api(app).delete(`/api/notes/${refA.id}`);
-    links = (await api(app).get(`/api/notes/${target.id}/backlinks`)).body as { id: string; title: string }[];
+    links = (await api(app).get(`/api/notes/${target.id}/backlinks`)).body as {
+      id: string;
+      title: string;
+      snippet: string;
+      occurrences: number;
+    }[];
     expect(links.map((l) => l.title)).toEqual(['Ref B']); // soft-deleted referrer gone
   });
 });

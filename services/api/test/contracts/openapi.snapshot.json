@@ -1788,7 +1788,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/NoteSummaryDtoSchema"
+                    "$ref": "#/components/schemas/NoteBacklinkDtoSchema"
                   }
                 }
               }
@@ -4819,7 +4819,7 @@
           "total"
         ]
       },
-      "NoteSummaryDtoSchema": {
+      "NoteBacklinkDtoSchema": {
         "type": "object",
         "properties": {
           "id": {
@@ -4828,11 +4828,21 @@
           },
           "title": {
             "type": "string"
+          },
+          "snippet": {
+            "type": "string",
+            "description": "Plain-text context around the link (N-05)"
+          },
+          "occurrences": {
+            "type": "integer",
+            "description": "Number of [[id]] occurrences in the source note"
           }
         },
         "required": [
           "id",
-          "title"
+          "title",
+          "snippet",
+          "occurrences"
         ]
       },
       "NoteVersionDtoSchema": {

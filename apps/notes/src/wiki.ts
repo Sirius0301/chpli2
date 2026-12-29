@@ -1,4 +1,10 @@
-import type { NoteSummaryDto } from '@chpli2/shared';
+import type { NoteSummaryDto, NoteOutlinkDto } from '@chpli2/shared';
+import {
+  NOTE_WIKI_LINK_RE,
+  countNoteWikiLinks,
+  noteLinkSnippet,
+  noteWikiLinkIds,
+} from '@chpli2/shared';
 
 /**
  * Wiki-link preprocessing (N2 D1): `[[<uuid>]]` tokens are rewritten to
@@ -8,7 +14,8 @@ import type { NoteSummaryDto } from '@chpli2/shared';
  * storage is always the stable ID.
  */
 
-export const WIKI_LINK_RE = /\[\[([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\]\]/g;
+/** Re-exported for existing callers; the pattern lives in shared (N-05). */
+export const WIKI_LINK_RE = NOTE_WIKI_LINK_RE;
 
 /** `#n/<id>` href prefix marking an in-app wiki link. */
 export const WIKI_HREF_PREFIX = '#n/';
@@ -39,4 +46,16 @@ export function preprocessWikiLinks(body: string, notes: NoteSummaryDto[]): Wiki
     return `[${title.replace(/([\[\]])/g, '\\$1')}](${WIKI_HREF_PREFIX}${id})`;
   });
   return { markdown, brokenIds };
+}
+
+
+/** Parse the current body's `[[id]]` links with titles and context (N-05). */
+export function buildOutlinks(body: string, notes: NoteSummaryDto[]): NoteOutlinkDto[] {
+  const titles = new Map(notes.map((n) => [n.id.toLowerCase(), n.title]));
+  return noteWikiLinkIds(body).map((id) => ({
+    id,
+    title: titles.get(id) ?? null,
+    snippet: noteLinkSnippet(body, id, titles),
+    occurrences: countNoteWikiLinks(body, id),
+  }));
 }

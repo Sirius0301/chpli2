@@ -7,7 +7,7 @@ import type {
   NoteHomeCardDto,
   NotePriority,
   NotePublishStatus,
-  NoteSummaryDto,
+  NoteBacklinkDto,
   NoteVersionDto,
   TrashNoteDto,
   TagCountDto,
@@ -26,6 +26,9 @@ import {
   NOTE_TITLE_MAX_LENGTH,
   NOTE_VERSIONS_KEEP,
   noteExcerpt,
+  noteLinkSnippet,
+  noteWikiLinkIds,
+  countNoteWikiLinks,
   firstNoteImageId,
 } from '@chpli2/shared';
 import { PrismaService } from '../shared/prisma.service';
@@ -169,8 +172,8 @@ export class NotesService {
     return result.count;
   }
 
-  /** Notes whose body links to the given note (N2 D2), latest first. */
-  async backlinks(userId: string, noteId: string): Promise<NoteSummaryDto[]> {
+  /** Notes whose body links to the given note (N2 D2), latest first, with context (N-05). */
+  async backlinks(userId: string, noteId: string): Promise<NoteBacklinkDto[]> {
     await this.requireNote(userId, noteId);
     const rows = await this.prisma.note.findMany({
       where: {
@@ -179,10 +182,31 @@ export class NotesService {
         id: { not: noteId },
         body: { contains: wikiLinkToken(noteId) },
       },
-      select: { id: true, title: true },
+      select: { id: true, title: true, body: true },
       orderBy: [{ updatedAt: 'desc' }],
     });
-    return rows;
+    if (rows.length === 0) return [];
+    const linkedIds = new Set<string>();
+    for (const row of rows) {
+      for (const id of noteWikiLinkIds(row.body)) linkedIds.add(id);
+    }
+    const titles = await this.linkTitles(userId, [...linkedIds]);
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      snippet: noteLinkSnippet(row.body, noteId, titles),
+      occurrences: countNoteWikiLinks(row.body, noteId),
+    }));
+  }
+
+  /** Titles of the user's visible notes for the given ids (N-05 link context). */
+  private async linkTitles(userId: string, ids: string[]): Promise<Map<string, string>> {
+    if (ids.length === 0) return new Map();
+    const rows = await this.prisma.note.findMany({
+      where: { userId, deletedAt: null, id: { in: ids } },
+      select: { id: true, title: true },
+    });
+    return new Map(rows.map((row) => [row.id.toLowerCase(), row.title]));
   }
 
   /** Tag aggregate across all of the user's notes (Memo M2 D5 pattern). */

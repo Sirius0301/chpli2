@@ -1,12 +1,12 @@
 import type {
   ApiErrorBody,
   CreateNoteDto,
+  NoteBacklinkDto,
   NoteDto,
   NoteImageDto,
   NotePageDto,
   NotePriority,
   NotePublishStatus,
-  NoteSummaryDto,
   NoteVersionDto,
   TagCountDto,
   TrashNoteDto,
@@ -165,7 +165,7 @@ export function emptyTrash(): Promise<void> {
 
 // -- N2: backlinks, versions, images -------------------------------------------
 
-export function listBacklinks(noteId: string): Promise<NoteSummaryDto[]> {
+export function listBacklinks(noteId: string): Promise<NoteBacklinkDto[]> {
   return request(`/api/notes/${noteId}/backlinks`);
 }
 

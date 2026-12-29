@@ -242,6 +242,20 @@ export class NoteSummaryDtoSchema {
   title!: string;
 }
 
+export class NoteBacklinkDtoSchema {
+  @ApiProperty({ type: 'string', format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ type: 'string' })
+  title!: string;
+
+  @ApiProperty({ type: 'string', description: 'Plain-text context around the link (N-05)' })
+  snippet!: string;
+
+  @ApiProperty({ type: 'integer', description: 'Number of [[id]] occurrences in the source note' })
+  occurrences!: number;
+}
+
 export class TrashNoteDtoSchema {
   @ApiProperty({ type: 'string', format: 'uuid' })
   id!: string;

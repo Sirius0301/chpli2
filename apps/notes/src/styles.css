@@ -721,6 +721,35 @@
   background: var(--chpli-hover);
 }
 
+.note-editor__panel-item-title {
+  display: block;
+  font-weight: 600;
+}
+
+.note-editor__panel-item-snippet {
+  display: block;
+  margin-top: 4px;
+  color: var(--chpli-muted);
+  font-size: var(--chpli-font-sm);
+  line-height: 1.5;
+}
+
+.note-editor__panel-item-count {
+  display: block;
+  margin-top: 2px;
+  color: var(--chpli-muted);
+  font-size: var(--chpli-font-sm);
+}
+
+.note-editor__panel-item--broken {
+  cursor: default;
+  color: var(--chpli-muted);
+}
+
+.note-editor__panel-item--broken:hover {
+  background: none;
+}
+
 .note-editor__version {
   display: flex;
   flex-wrap: wrap;
