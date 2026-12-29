@@ -237,7 +237,7 @@ export default function PublishForm({
       )}
 
       <div className="publish-form__actions">
-        <span className={`publish-form__status publish-form__status--${draft.publishStatus}`}>
+        <span className={`publish-form__status publish-form__status--${draft.publishStatus}`} data-testid="publish-status">
           {statusLabel()}
         </span>
         <Button size="sm" disabled={busy} onClick={() => onPublishAction('draft')}>

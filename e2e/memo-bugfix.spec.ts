@@ -40,36 +40,36 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 test('home shows the hero on one line, core values and module cards', async ({ page }) => {
   await page.goto('/');
-  const title = page.locator('.home__hero-title');
+  const title = page.getByTestId('home-hero-title');
   await expect(title.getByRole('heading', { name: 'Welcome to CHPLI' })).toBeVisible();
-  await expect(title.locator('.home__logo')).toBeVisible();
+  await expect(title.getByTestId('home-logo')).toBeVisible();
   // Logo and heading share one row.
-  const logoBox = await title.locator('.home__logo').boundingBox();
+  const logoBox = await title.getByTestId('home-logo').boundingBox();
   const headingBox = await title.getByRole('heading').boundingBox();
   expect(Math.abs(logoBox!.y - headingBox!.y)).toBeLessThan(logoBox!.height);
 
-  await expect(page.locator('.home__value-card')).toHaveCount(5);
-  await expect(page.locator('.home__module-card')).toHaveCount(6);
+  await expect(page.getByTestId('home-value-card')).toHaveCount(5);
+  await expect(page.getByTestId('home-module-card')).toHaveCount(6);
 
   // Module cards navigate into the remote.
-  await page.locator('.home__module-card', { hasText: 'Calendar' }).click();
+  await page.getByTestId('home-module-card').filter({ hasText: 'Calendar' }).click();
   await expect(page.getByRole('tab', { name: 'Week', exact: true })).toBeVisible();
 });
 
 test('month cell click creates; empty cells show the gray hint', async ({ page }) => {
   await openCalendar(page);
   await page.getByRole('tab', { name: 'Month', exact: true }).click();
-  await expect(page.locator('.month-view__cell')).toHaveCount(42);
-  await expect(page.locator('.month-view__hint').first()).toBeVisible();
+  await expect(page.getByTestId('month-cell')).toHaveCount(42);
+  await expect(page.getByTestId('month-hint').first()).toBeVisible();
 
   const todayKey = dayKey(new Date());
-  await page.locator(`.month-view__cell[data-day="${todayKey}"]`).click();
-  const panel = page.locator('.detail-panel');
+  await page.locator(`[data-testid="month-cell"][data-day="${todayKey}"]`).click();
+  const panel = page.getByTestId('side-panel-panel');
   await expect(panel).toBeVisible();
   await panel.getByLabel('Title').fill('BF month cell memo');
   await panel.getByRole('button', { name: 'Save' }).click();
   await expect(panel).toHaveCount(0);
-  await expect(page.locator('.memo-chip', { hasText: 'BF month cell memo' })).toHaveCount(1);
+  await expect(page.getByTestId('memo-chip').filter({ hasText: 'BF month cell memo' })).toHaveCount(1);
 });
 
 test('unsaved edit guard asks before switching memos (save & open + toast)', async ({ page }) => {
@@ -77,13 +77,13 @@ test('unsaved edit guard asks before switching memos (save & open + toast)', asy
   await seedMemo(page, 'BF second');
   await openCalendar(page);
 
-  await page.locator('.memo-chip__title', { hasText: 'BF first' }).click();
-  const panel = page.locator('.detail-panel');
+  await page.getByTestId('memo-chip').filter({ hasText: 'BF first' }).getByRole('button', { name: 'BF first' }).click();
+  const panel = page.getByTestId('side-panel-panel');
   await expect(panel).toBeVisible();
   await panel.getByLabel('Title').fill('BF first edited');
 
   // Switching with unsaved edits asks first.
-  await page.locator('.memo-chip__title', { hasText: 'BF second' }).click();
+  await page.getByTestId('memo-chip').filter({ hasText: 'BF second' }).getByRole('button', { name: 'BF second' }).click();
   const dialog = page.getByRole('alertdialog');
   await expect(dialog).toBeVisible();
 
@@ -93,13 +93,13 @@ test('unsaved edit guard asks before switching memos (save & open + toast)', asy
   await expect(panel.getByLabel('Title')).toHaveValue('BF first edited');
 
   // Save & open persists, toasts and opens the other memo.
-  await page.locator('.memo-chip__title', { hasText: 'BF second' }).click();
+  await page.getByTestId('memo-chip').filter({ hasText: 'BF second' }).getByRole('button', { name: 'BF second' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Save & open' }).click();
-  await expect(page.locator('.cal-toast')).toContainText('Memo saved');
+  await expect(page.getByTestId('calendar-toast')).toContainText('Memo saved');
   await expect(panel.getByLabel('Title')).toHaveValue('BF second');
 
   // Without edits, switching is direct (no dialog).
-  await page.locator('.memo-chip__title', { hasText: 'BF first edited' }).click();
+  await page.getByTestId('memo-chip').filter({ hasText: 'BF first edited' }).getByRole('button', { name: 'BF first edited' }).click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(panel.getByLabel('Title')).toHaveValue('BF first edited');
 });
@@ -109,7 +109,7 @@ test('sidebar tag rename/delete and header totals', async ({ page }) => {
   await seedMemo(page, 'BF tagged two', { tags: ['alpha'] });
   await openCalendar(page);
 
-  const sidebar = page.locator('.memo-sidebar');
+  const sidebar = page.getByTestId('memo-sidebar');
   await expect(sidebar.getByTestId('tag-total')).toHaveText('2');
   // Both memos are due today -> due total shows 2.
   await expect(sidebar.getByTestId('due-total')).toHaveText('2');
@@ -157,22 +157,22 @@ test('repeating memo deletion offers this-day vs all-occurrences choice', async 
 
   await openCalendar(page);
   await page.getByRole('tab', { name: 'Month', exact: true }).click();
-  const chips = page.locator('.memo-chip', { hasText: 'BF repeating' });
+  const chips = page.getByTestId('memo-chip').filter({ hasText: 'BF repeating' });
   await expect.poll(() => chips.count()).toBeGreaterThanOrEqual(4);
   const total = await chips.count();
 
   // Delete only the first occurrence's day.
   const firstDate = await chips.first().getAttribute('data-date');
-  await chips.first().locator('.memo-chip__title').click();
-  const panel = page.locator('.detail-panel');
+  await chips.first().getByRole('button', { name: 'BF repeating' }).click();
+  const panel = page.getByTestId('side-panel-panel');
   await panel.getByRole('button', { name: 'Delete', exact: true }).click();
   await panel.getByRole('button', { name: 'Delete this day only' }).click();
   await expect(panel).toHaveCount(0);
   await expect(chips).toHaveCount(total - 1);
-  await expect(page.locator(`.memo-chip[data-date="${firstDate}"]`)).toHaveCount(0);
+  await expect(page.locator(`[data-testid="memo-chip"][data-date="${firstDate}"]`)).toHaveCount(0);
 
   // Delete the whole series from another occurrence.
-  await chips.first().locator('.memo-chip__title').click();
+  await chips.first().getByRole('button', { name: 'BF repeating' }).click();
   await panel.getByRole('button', { name: 'Delete', exact: true }).click();
   await panel.getByRole('button', { name: 'Delete all occurrences' }).click();
   await expect(panel).toHaveCount(0);

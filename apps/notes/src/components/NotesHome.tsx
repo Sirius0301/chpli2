@@ -116,10 +116,10 @@ export default function NotesHome({
   }, [rest, prefs.sort, i18n.language]);
 
   if (total === 0) {
-    return <p className="notes-home__empty">{t('notes.home.empty')}</p>;
+    return <p className="notes-home__empty" data-testid="notes-home-empty">{t('notes.home.empty')}</p>;
   }
   if (notes.length === 0) {
-    return <p className="notes-home__empty">{t('notes.home.noMatch')}</p>;
+    return <p className="notes-home__empty" data-testid="notes-home-empty">{t('notes.home.noMatch')}</p>;
   }
 
   const meta = (note: NoteDto, includeMatchedTags = true) => {
@@ -136,7 +136,7 @@ export default function NotesHome({
           </span>
         ))}
         {note.publishStatus !== 'draft' && (
-          <span className={`notes-list__status notes-list__status--${note.publishStatus}`}>
+          <span className={`notes-list__status notes-list__status--${note.publishStatus}`} data-testid="note-status">
             {t(`notes.filter.status.${note.publishStatus}`)}
           </span>
         )}
@@ -157,7 +157,7 @@ export default function NotesHome({
   };
 
   const card = (note: NoteDto) => (
-    <button type="button" key={note.id} className="notes-home__card" onClick={() => onOpen(note)}>
+    <button type="button" key={note.id} className="notes-home__card" data-testid="note-card" onClick={() => onOpen(note)}>
       <OverflowTooltip text={note.title} className="notes-home__card-title">
         <SearchHighlight text={note.title} query={searchQuery} />
       </OverflowTooltip>
@@ -178,7 +178,7 @@ export default function NotesHome({
   );
 
   const row = (note: NoteDto) => (
-    <button type="button" key={note.id} className="notes-home__row-item" onClick={() => onOpen(note)}>
+    <button type="button" key={note.id} className="notes-home__row-item" data-testid="note-row" onClick={() => onOpen(note)}>
       <span className="notes-home__row-main">
         <span className="notes-home__row-title">
           <OverflowTooltip text={note.title} className="notes-home__card-title">
@@ -208,12 +208,12 @@ export default function NotesHome({
   return (
     <div className="notes-home" data-testid="notes-home">
       {pinned.length > 0 && (
-        <section className="notes-home__section">
+        <section className="notes-home__section" data-testid="notes-home-section">
           <h3 className="notes-home__heading">{t('notes.home.pinned')}</h3>
           <div className="notes-home__row">{pinned.map(card)}</div>
         </section>
       )}
-      <section className="notes-home__section">
+      <section className="notes-home__section" data-testid="notes-home-section">
         <div className="notes-home__toolbar">
           <h3 className="notes-home__heading">
             {t('notes.home.all')}

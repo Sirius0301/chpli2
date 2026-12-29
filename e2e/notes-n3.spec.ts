@@ -84,7 +84,7 @@ test('split view: divider, sync-scroll toggle and preview pane', async ({ page }
   const divider = page.getByRole('separator', { name: 'Split view' });
   await expect(divider).toBeVisible();
   // Both panes visible: source textarea and rendered preview.
-  await expect(page.locator('.note-editor__preview h1')).toHaveText('Split heading');
+  await expect(page.getByTestId('preview').getByRole('heading')).toHaveText('Split heading');
   await expect(page.getByLabel('Sync scroll')).toBeVisible();
 
   // Exiting split returns to single-column edit mode.
@@ -97,13 +97,13 @@ test('TeX toggle renders math in preview', async ({ page }) => {
   await page.getByPlaceholder('Write in Markdown…').fill('$$E = mc^2$$');
   await page.getByRole('checkbox', { name: 'Math' }).check();
   await page.getByRole('tab', { name: 'Preview', exact: true }).click();
-  await expect(page.locator('.note-editor__preview .katex')).toBeVisible();
+  await expect(page.getByTestId('preview').locator('math').first()).toBeVisible();
 });
 
 test('toolbar image upload inserts the note-image markdown syntax', async ({ page }) => {
   await openNewNote(page, 'N3 image');
   page.once('dialog', () => undefined);
-  await page.locator('.note-editor__file').setInputFiles({
+  await page.getByTestId('note-file-input').setInputFiles({
     name: 'shot.png',
     mimeType: 'image/png',
     buffer: Buffer.from(PNG_BASE64, 'base64'),
@@ -113,7 +113,7 @@ test('toolbar image upload inserts the note-image markdown syntax', async ({ pag
 
   // The preview resolves the note-image ref to an actual <img>.
   await page.getByRole('tab', { name: 'Preview', exact: true }).click();
-  await expect(page.locator('.note-editor__preview img')).toBeVisible();
+  await expect(page.getByTestId('preview').getByRole('img').first()).toBeVisible();
 });
 
 test('localStorage draft backup restores unsaved content after a failed autosave', async ({ page }) => {
@@ -150,7 +150,7 @@ test('localStorage draft backup restores unsaved content after a failed autosave
   // Reload: the stranded draft is restored from localStorage, still dirty.
   await page.reload();
   await page.getByRole('button', { name: 'Notes', exact: true }).click();
-  await page.locator('.notes-home__card', { hasText: 'N3 backup' }).click();
+  await page.getByTestId('note-card').filter({ hasText: 'N3 backup' }).click();
   await expect(page.getByPlaceholder('Write in Markdown…')).toHaveValue(
     'offline content that never reaches the server',
   );
@@ -171,11 +171,11 @@ test('publish form: metadata, publish and schedule lifecycle', async ({ page }) 
   await page.getByLabel('Show on home').check();
   await page.getByRole('checkbox', { name: 'Password access' }).check();
   await page.getByPlaceholder('Leave empty for open access', { exact: true }).fill('sesame');
-  await expect(page.locator('.publish-form__status')).toHaveText('Draft');
+  await expect(page.getByTestId('publish-status')).toHaveText('Draft');
 
   // Publish now.
   await page.getByRole('button', { name: 'Publish' }).click();
-  await expect(page.locator('.publish-form__status')).toHaveText('Published');
+  await expect(page.getByTestId('publish-status')).toHaveText('Published');
 
   const onServer = async () => {
     const res = await http(page).get('/api/notes');
@@ -211,7 +211,7 @@ test('publish form: metadata, publish and schedule lifecycle', async ({ page }) 
 
   // Back to draft.
   await page.getByRole('button', { name: 'Save draft' }).click();
-  await expect(page.locator('.publish-form__status')).toHaveText('Draft');
+  await expect(page.getByTestId('publish-status')).toHaveText('Draft');
   expect((await onServer())!.publishStatus).toBe('draft');
 });
 
@@ -222,27 +222,27 @@ test('reading view renders the note with publish meta; list shows badges', async
   await page.getByText('Advanced').click();
   await page.getByLabel('Pinned').check();
   await page.getByRole('button', { name: 'Publish' }).click();
-  await expect(page.locator('.publish-form__status')).toHaveText('Published');
+  await expect(page.getByTestId('publish-status')).toHaveText('Published');
 
   // List: pinned marker + published badge（先关闭编辑器回到 NotesHome 网格）。
   await page.getByRole('button', { name: 'Close' }).click();
-  const item = page.locator('.notes-home__card', { hasText: 'N3 reading' });
-  await expect(item.locator('.notes-list__status')).toHaveText('Published');
+  const item = page.getByTestId('note-card').filter({ hasText: 'N3 reading' });
+  await expect(item.getByTestId('note-status')).toHaveText('Published');
   // 置顶视觉：笔记出现在置顶栏（pin 图标随侧栏列表组件一并移除）。
   await expect(
-    page.locator('.notes-home__section', { hasText: 'Pinned' }).locator('.notes-home__card', { hasText: 'N3 reading' }),
+    page.getByTestId('notes-home-section').filter({ hasText: 'Pinned' }).getByTestId('note-card').filter({ hasText: 'N3 reading' }),
   ).toBeVisible();
 
   // Reading view: title, category chip, published chip, rendered body.
   // 网格断言后需重新打开笔记（刚才已关闭编辑器）才能使用工具栏。
-  await page.locator('.notes-home__card', { hasText: 'N3 reading' }).click();
+  await page.getByTestId('note-card').filter({ hasText: 'N3 reading' }).click();
   await page.getByRole('button', { name: 'Reading view' }).click();
   const reading = page.getByRole('dialog', { name: 'Reading view' });
-  await expect(reading.locator('.note-reading__title')).toHaveText('N3 reading');
+  await expect(reading.getByTestId('note-reading-title')).toHaveText('N3 reading');
   await expect(reading).toContainText('随笔');
   await expect(reading).toContainText('Published');
-  await expect(reading.locator('.markdown-body h1')).toHaveText('阅读标题');
-  await expect(reading.locator('.markdown-body strong')).toHaveText('内容');
+  await expect(reading.getByRole('heading', { name: '阅读标题' })).toBeVisible();
+  await expect(reading.getByText('内容', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(reading).toHaveCount(0);
 });
@@ -285,7 +285,7 @@ test('sidebar filters: by category and by publish status (N3)', async ({ page })
   await openNewNote(page, 'Filter A');
   await page.getByPlaceholder('Pick or type a category', { exact: true }).fill('技术');
   await page.getByRole('button', { name: 'Publish' }).click();
-  await expect(page.locator('.publish-form__status')).toHaveText('Published');
+  await expect(page.getByTestId('publish-status')).toHaveText('Published');
 
   await page.getByRole('button', { name: 'New note' }).click();
   // 等待创建往返完成、编辑器载入默认值后再填写（侧栏列表已移除）。
@@ -299,8 +299,8 @@ test('sidebar filters: by category and by publish status (N3)', async ({ page })
   await expect(page.getByTestId('notes-home')).toBeVisible();
 
   // Category filter: only 生活 notes remain (list-scoped: wiki select also renders titles).
-  const itemA = () => page.locator('.notes-home__card', { hasText: 'Filter A' });
-  const itemB = () => page.locator('.notes-home__card', { hasText: 'Filter B' });
+  const itemA = () => page.getByTestId('note-card').filter({ hasText: 'Filter A' });
+  const itemB = () => page.getByTestId('note-card').filter({ hasText: 'Filter B' });
   await page.getByRole('checkbox', { name: /^生活/ }).check();
   await expect(itemB()).toBeVisible();
   await expect(itemA()).toHaveCount(0);
@@ -312,7 +312,7 @@ test('sidebar filters: by category and by publish status (N3)', async ({ page })
   // Published + 生活 matches nothing -> 无匹配提示；clear filters restores.
   await page.getByRole('checkbox', { name: 'Draft', exact: true }).uncheck();
   await page.getByRole('checkbox', { name: 'Published', exact: true }).check();
-  await expect(page.locator('.notes-home__empty')).toHaveText('No notes match the active filters');
+  await expect(page.getByTestId('notes-home-empty')).toHaveText('No notes match the active filters');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(itemA()).toBeVisible();
   await expect(itemB()).toBeVisible();
@@ -331,20 +331,20 @@ test('home page shows published showOnHome notes as cards; click opens reading v
   await page.getByText('Advanced').click();
   await page.getByLabel('Show on home').check();
   await page.getByRole('button', { name: 'Publish' }).click();
-  await expect(page.locator('.publish-form__status')).toHaveText('Published');
+  await expect(page.getByTestId('publish-status')).toHaveText('Published');
 
   await page.goto('/');
   const section = page.getByTestId('home-notes');
   await expect(section).toBeVisible();
-  const card = section.locator('.home__note-card', { hasText: 'Home card note' });
+  const card = section.getByTestId('home-note-card').filter({ hasText: 'Home card note' });
   await expect(card).toBeVisible();
   await expect(card).toContainText('正文摘要内容应该出现');
 
   await card.click();
   // Deep link lands in the notes module with the reading view open.
   await expect(page.getByRole('dialog', { name: 'Reading view' })).toBeVisible();
-  await expect(page.locator('.note-reading__title')).toHaveText('Home card note');
-  await expect(page.locator('.note-reading__body').locator('h1')).toHaveText('首页卡片');
+  await expect(page.getByTestId('note-reading-title')).toHaveText('Home card note');
+  await expect(page.getByTestId('note-reading-body').getByRole('heading')).toHaveText('首页卡片');
 });
 
 test('NotesHome: pinned bar visibility and load more', async ({ page }) => {
@@ -357,16 +357,16 @@ test('NotesHome: pinned bar visibility and load more', async ({ page }) => {
   await page.getByRole('button', { name: 'Close' }).click();
   const home = page.getByTestId('notes-home');
   await expect(home).toBeVisible();
-  const pinnedSection = home.locator('.notes-home__section', { hasText: 'Pinned' });
-  await expect(pinnedSection.locator('.notes-home__card', { hasText: 'Pinned note' })).toBeVisible();
+  const pinnedSection = home.getByTestId('notes-home-section').filter({ hasText: 'Pinned' });
+  await expect(pinnedSection.getByTestId('note-card').filter({ hasText: 'Pinned note' })).toBeVisible();
 
   // Unpin -> the pinned bar disappears entirely.
-  await pinnedSection.locator('.notes-home__card', { hasText: 'Pinned note' }).click();
+  await pinnedSection.getByTestId('note-card').filter({ hasText: 'Pinned note' }).click();
   await page.getByText('Advanced').click();
   await page.getByRole('checkbox', { name: 'Pinned', exact: true }).uncheck();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(home).toBeVisible();
-  await expect(home.locator('.notes-home__heading', { hasText: 'Pinned' })).toHaveCount(0);
+  await expect(home.getByRole('heading', { name: 'Pinned' })).toHaveCount(0);
 });
 
 test('NotesHome: load more pages through a large list', async ({ page }) => {
@@ -381,7 +381,7 @@ test('NotesHome: load more pages through a large list', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Notes', exact: true }).click();
   const home = page.getByTestId('notes-home');
-  const cards = home.locator('.notes-home__grid .notes-home__card');
+  const cards = home.getByTestId('notes-home-list').getByTestId('note-card');
   await expect.poll(async () => cards.count(), { timeout: 20_000 }).toBeGreaterThanOrEqual(20);
   const loadMore = home.getByRole('button', { name: 'Load more' });
   if (await loadMore.count()) await loadMore.click();
@@ -418,23 +418,23 @@ test('NotesHome toolbar: count badge, card/list views and three sorts', async ({
 
   // 默认按日期：最新创建的在最前
   const grid = page.getByTestId('notes-home-list');
-  await expect(grid.locator('.notes-home__card').first()).toContainText('Gamma alfa');
+  await expect(grid.getByTestId('note-card').first()).toContainText('Gamma alfa');
 
   // 按名称升序
   await page.getByLabel('Sort').selectOption('name');
-  await expect(grid.locator('.notes-home__card').first()).toContainText('Alpha zebra');
+  await expect(grid.getByTestId('note-card').first()).toContainText('Alpha zebra');
 
   // 按分类：有分类的在前（再按更新时间倒序），无分类的垫底
   await page.getByLabel('Sort').selectOption('category');
-  await expect(grid.locator('.notes-home__card').first()).toContainText('Gamma alfa');
-  await expect(grid.locator('.notes-home__card').last()).toContainText('Alpha zebra');
+  await expect(grid.getByTestId('note-card').first()).toContainText('Gamma alfa');
+  await expect(grid.getByTestId('note-card').last()).toContainText('Alpha zebra');
 
   // 列表视图
   await page.getByRole('tab', { name: 'List', exact: true }).click();
-  await expect(grid.locator('.notes-home__row-item')).toHaveCount(all.filter((n) => !n.pinned).length);
+  await expect(grid.getByTestId('note-row')).toHaveCount(all.filter((n) => !n.pinned).length);
 
   // 视图偏好持久化
   await page.reload();
   await page.getByRole('button', { name: 'Notes', exact: true }).click();
-  await expect(page.getByTestId('notes-home-list').locator('.notes-home__row-item').first()).toBeVisible();
+  await expect(page.getByTestId('notes-home-list').getByTestId('note-row').first()).toBeVisible();
 });

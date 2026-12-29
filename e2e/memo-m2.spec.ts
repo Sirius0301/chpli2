@@ -35,7 +35,7 @@ async function seedMemos(page: Page, today: Date): Promise<void> {
   }
 }
 
-const chip = (page: Page, title: string) => page.locator('.memo-chip', { hasText: title });
+const chip = (page: Page, title: string) => page.getByTestId('memo-chip').filter({ hasText: title });
 
 test.beforeEach(async ({ page }, testInfo) => {
   await page.addInitScript(() => localStorage.setItem('chpli2-language', 'en'));
@@ -53,8 +53,8 @@ test('tag candidates with counts and two-level filtering (A48-A51)', async ({ pa
   await openCalendar(page);
 
   // Sidebar candidates carry counts and ignore the active filters (D5).
-  await expect(page.locator('.memo-sidebar')).toContainText('work');
-  await expect(page.locator('.memo-sidebar')).toContainText('home');
+  await expect(page.getByTestId('memo-sidebar')).toContainText('work');
+  await expect(page.getByTestId('memo-sidebar')).toContainText('home');
 
   // Tag filter: single tag, then AND with a second tag.
   await page.getByRole('checkbox', { name: /^work/ }).check();
@@ -94,35 +94,35 @@ test('priority filter uses OR across levels (A50)', async ({ page }) => {
 test('lunar layer in zh-CN month view, hidden in English (A52/E57)', async ({ page }) => {
   await openCalendar(page);
   await page.getByRole('tab', { name: 'Month', exact: true }).click();
-  await expect(page.locator('.month-view__cell')).toHaveCount(42);
+  await expect(page.getByTestId('month-cell')).toHaveCount(42);
   // English locale: no lunar layer.
-  await expect(page.locator('.month-view__lunar')).toHaveCount(0);
+  await expect(page.getByTestId('month-lunar')).toHaveCount(0);
 
   // Switch the whole shell to 中文; the remote follows.
   await page.getByLabel('Language').selectOption('zh-CN');
   await expect(page.getByRole('tab', { name: '月', exact: true })).toBeVisible();
-  await expect(page.locator('.month-view__lunar').first()).toBeVisible();
+  await expect(page.getByTestId('month-lunar').first()).toBeVisible();
   // Every Gregorian month contains at least one 节气 in the 6x7 grid.
-  await expect(page.locator('.month-view__jieqi').first()).toBeVisible();
+  await expect(page.getByTestId('month-jieqi').first()).toBeVisible();
 
   // Back to English: the lunar layer disappears (E57).
   await page.getByLabel('语言').selectOption('en');
-  await expect(page.locator('.month-view__lunar')).toHaveCount(0);
+  await expect(page.getByTestId('month-lunar')).toHaveCount(0);
 });
 
 test('tags can be added and edited through the detail panel (A48)', async ({ page }) => {
   await openCalendar(page);
   const today = new Date();
-  const body = page.locator(`.day-col[data-day="${dayKey(today)}"] .day-col__body`);
+  const body = page.locator(`[data-testid="day-column"][data-day="${dayKey(today)}"]`).getByTestId('day-column-body');
   await body.click();
-  const panel = page.locator('.detail-panel');
+  const panel = page.getByTestId('side-panel-panel');
   await panel.getByLabel('Title').fill('M2-tagged-ui');
   await panel.getByPlaceholder('Press Enter to add').fill('ui-tag');
   await panel.getByPlaceholder('Press Enter to add').press('Enter');
-  await expect(panel.locator('.tag-editor').getByText('ui-tag')).toBeVisible();
+  await expect(panel.getByText('ui-tag', { exact: true })).toBeVisible();
   await panel.getByRole('button', { name: 'Save' }).click();
 
   await expect(chip(page, 'M2-tagged-ui')).toHaveCount(1);
   // The new tag becomes a sidebar candidate (via the aggregate endpoint).
-  await expect(page.locator('.memo-sidebar')).toContainText('ui-tag');
+  await expect(page.getByTestId('memo-sidebar')).toContainText('ui-tag');
 });

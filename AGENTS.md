@@ -20,7 +20,7 @@
 5. **Clean Code**：命名表达意图；受控、纯展示、无副作用；超过 **250 行**、JSX 嵌套 **>3 层**或同一状态/事件逻辑出现 **2 次**时评估拆分；例外写入 Clean Code 台账。纯格式化/改名不计入台账。
 6. **时间、i18n、迁移**：时刻、纯日期 day key、展示时区三者分开；至少中/英/德；数据库变更必须手写迁移、兼容既有数据，不 reset 开发库。
 7. **验证**：三包以上受影响用 `pnpm verify:test`（独立 `chpli2_test`）；只动单包至少该包 typecheck + 测试；e2e 用 `pnpm test:e2e:test`；未运行不得声称通过。
-8. **测试选择器**：e2e 优先 role/label/text/testid；禁止新增私有 CSS class 定位；旧选择器由 `e2e/legacy-class-selectors.json` 守护，只能单向减少（截止 2027-01-31）。
+8. **测试选择器**：e2e 优先 role/label/text/testid；禁止私有 CSS class 定位；存量已于 2026-12-29 全部迁移清零，`e2e/legacy-class-selectors.json` 基线保持 0。
 9. **文档与台账**：完成切片同步 `ROADMAP.md`；Clean Code 结构性优化按“一个切片/PR 一条”登记到 `how-to-write-clean-code.md`；长期说明（README/Tutorial）不写死测试数量，以命令输出为准；ROADMAP 历史条目可保留当次输出。
 10. **安全**：密钥、会话、日志、本地环境文件不得提交；未经用户明确要求，不自动 commit/push/publish，不执行破坏性操作。
 

@@ -127,10 +127,11 @@ export default function LifeFolderApp() {
         <ul className="lf-cats">
           {categories.map((category) => (
             <li key={category.id}>
-              <div className={category.id === selectedCategoryId ? 'lf-cat lf-cat--active' : 'lf-cat'}>
+              <div className={category.id === selectedCategoryId ? 'lf-cat lf-cat--active' : 'lf-cat'} data-testid="lf-category-row">
                 <button
                   type="button"
                   className="lf-cat__name"
+                  data-testid="lf-category-name"
                   onClick={() => setSelectedCategoryId(category.id)}
                 >
                   {category.name}
@@ -152,10 +153,11 @@ export default function LifeFolderApp() {
                 <ul className="lf-cats lf-cats--children">
                   {category.children.map((child) => (
                     <li key={child.id}>
-                      <div className={child.id === selectedCategoryId ? 'lf-cat lf-cat--active' : 'lf-cat'}>
+                      <div className={child.id === selectedCategoryId ? 'lf-cat lf-cat--active' : 'lf-cat'} data-testid="lf-category-row">
                         <button
                           type="button"
                           className="lf-cat__name"
+                          data-testid="lf-category-name"
                           onClick={() => setSelectedCategoryId(child.id)}
                         >
                           {child.name}
@@ -261,7 +263,7 @@ export default function LifeFolderApp() {
         </div>
 
         {visibleDocuments.length === 0 ? (
-          <p className="lf-docs__empty">{t('lf.doc.empty')}</p>
+          <p className="lf-docs__empty" data-testid="lf-docs-empty">{t('lf.doc.empty')}</p>
         ) : (
           <ul className="lf-docs">
             {visibleDocuments.map((doc) => (

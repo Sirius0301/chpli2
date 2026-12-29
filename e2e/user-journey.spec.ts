@@ -8,6 +8,11 @@ import { signIn } from './auth';
 const API = 'http://localhost:4000';
 let authToken = '';
 
+const pad = (value: number) => String(value).padStart(2, '0');
+function dayKey(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 test.beforeAll(async () => {
   // 模拟真实用户注册（API register 即产品内的注册端点）
   const res = await fetch(`${API}/api/auth/register`, {
@@ -41,22 +46,32 @@ async function openModule(page: import('@playwright/test').Page, name: string) {
 test('日历：创建普通备忘 + 自定义重复备忘，三视图与到期侧栏验证', async ({ page }) => {
   await openModule(page, '日历');
   await expect(page.getByRole('tab', { name: '周', exact: true })).toBeVisible();
+  const todayKey = dayKey(new Date());
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowKey = dayKey(tomorrow);
 
   // 今天：普通备忘，高优先级
-  await page.locator('.day-col--today .day-col__body').click();
-  const panel = page.locator('.detail-panel');
+  await page
+    .locator(`[data-testid="day-column"][data-day="${todayKey}"]`)
+    .getByTestId('day-column-body')
+    .click();
+  const panel = page.getByTestId('side-panel-panel');
   await expect(panel).toBeVisible();
   await panel.getByLabel('标题').fill('给妈妈买生日礼物');
   await panel.getByLabel('优先级').selectOption('high');
   await panel.getByRole('button', { name: '保存' }).click();
   await expect(panel).toHaveCount(0);
-  const gift = page.locator('.day-col--today .memo-chip', { hasText: '给妈妈买生日礼物' });
+  const gift = page
+    .locator(`[data-testid="day-column"][data-day="${todayKey}"]`)
+    .getByTestId('memo-chip')
+    .filter({ hasText: '给妈妈买生日礼物' });
   await expect(gift).toBeVisible();
-  await expect(gift).toHaveClass(/memo-chip--high/);
+  await expect(gift).toHaveAttribute('data-priority', 'high');
 
   // 明天：自定义重复（周一/三/五）。明天的星期不在所选集合 → 回归场景：开始日必须可见
-  const tomorrowCol = page.locator('.day-col--today + .day-col');
-  await tomorrowCol.locator('.day-col__body').click();
+  const tomorrowCol = page.locator(`[data-testid="day-column"][data-day="${tomorrowKey}"]`);
+  await tomorrowCol.getByTestId('day-column-body').click();
   await panel.getByLabel('标题').fill('每周一/三/五 健身课');
   await panel.getByLabel('重复').selectOption('custom');
   const days = panel.getByRole('group', { name: '重复于（星期）' });
@@ -65,27 +80,30 @@ test('日历：创建普通备忘 + 自定义重复备忘，三视图与到期�
   await days.getByText('五', { exact: true }).click();
   await panel.getByRole('button', { name: '保存' }).click();
   await expect(panel).toHaveCount(0);
-  const gym = tomorrowCol.locator('.memo-chip', { hasText: '健身课' });
+  const gym = tomorrowCol.getByTestId('memo-chip').filter({ hasText: '健身课' });
   await expect(gym).toBeVisible();
-  await expect(gym.locator('.memo-chip__repeat')).toBeVisible();
+  await expect(gym.getByTestId('memo-chip-repeat')).toBeVisible();
 
   // 勾选完成 → 划线；即将到期侧栏同步减少。
   // 到期卡片异步加载：等健身课条目出现即已稳定，再取基数做相对断言
   //（实例数随星期几变化，不能硬编码）。
-  await expect(page.locator('.memo-due', { hasText: '健身课' }).first()).toBeVisible();
+  await expect(page.getByTestId('due-card').getByTestId('due-item').filter({ hasText: '健身课' }).first()).toBeVisible();
   const dueBefore = Number(await page.getByTestId('due-total').innerText());
   await gift.getByRole('checkbox').click();
-  await expect(gift).toHaveClass(/memo-chip--done/);
+  await expect(gift).toHaveAttribute('data-completed', 'true');
   await expect
     .poll(async () => Number(await page.getByTestId('due-total').innerText()))
     .toBe(dueBefore - 1);
 
   // 日视图 / 月视图同样可见
   await page.getByRole('tab', { name: '日', exact: true }).click();
-  await expect(page.locator('.day-col .memo-chip', { hasText: '给妈妈买生日礼物' })).toBeVisible();
+  await expect(page.getByTestId('memo-chip').filter({ hasText: '给妈妈买生日礼物' })).toBeVisible();
   await page.getByRole('tab', { name: '月', exact: true }).click();
   await expect(
-    page.locator('.month-view__cell--today .memo-chip', { hasText: '给妈妈买生日礼物' }),
+    page
+      .locator(`[data-testid="month-cell"][data-day="${todayKey}"]`)
+      .getByTestId('memo-chip')
+      .filter({ hasText: '给妈妈买生日礼物' }),
   ).toBeVisible();
 });
 
@@ -97,25 +115,28 @@ test('笔记：创建 markdown 笔记并验证预览渲染', async ({ page }) =>
   const body = '# 五一旅行计划\n\n- 京都\n- 大阪\n\n**预算 8000 元**\n\n```\nssh demo\n```';
   await page.getByPlaceholder('以 Markdown 记录…', { exact: true }).fill(body);
   await page.getByRole('tab', { name: '预览', exact: true }).click();
-  await expect(page.locator('.note-editor h1', { hasText: '五一旅行计划' })).toBeVisible();
-  await expect(page.locator('.note-editor strong', { hasText: '预算 8000 元' })).toBeVisible();
-  await expect(page.locator('.note-editor li', { hasText: '京都' })).toBeVisible();
+  const preview = page.getByTestId('preview');
+  await expect(preview.getByRole('heading', { name: '五一旅行计划' })).toBeVisible();
+  await expect(preview.getByText('预算 8000 元')).toBeVisible();
+  await expect(preview.getByRole('listitem').filter({ hasText: '京都' })).toBeVisible();
   // 列表中出现该笔记
   // 侧栏列表已移除：关闭编辑器后笔记出现在右侧 NotesHome 网格中
   await page.getByRole('button', { name: '关闭' }).click();
-  await expect(page.getByTestId('notes-home').locator('.notes-home__card', { hasText: '五一旅行计划' })).toBeVisible();
+  await expect(
+    page.getByTestId('notes-home').getByTestId('note-card').filter({ hasText: '五一旅行计划' }),
+  ).toBeVisible();
 });
 
 // ---------- 3. 书签：新建书签并验证列表 ----------
 test('书签：添加书签并验证展示', async ({ page }) => {
   await openModule(page, '书签');
   await page.getByRole('button', { name: '新建书签' }).click();
-  const editor = page.locator('.bm-editor');
+  const editor = page.getByRole('complementary', { name: '新建书签' });
   await editor.getByPlaceholder('名称', { exact: true }).fill('Vite 官方文档');
   await editor.getByPlaceholder('https://…', { exact: true }).fill('https://vite.dev');
   await editor.getByRole('button', { name: '保存' }).click();
   // 产品行为：保存后编辑器保持打开（编辑模式），直接验证列表卡片
-  const item = page.locator('.bm-card, .bm-row', { hasText: 'Vite 官方文档' });
+  const item = page.locator('[data-bookmark-id]').filter({ hasText: 'Vite 官方文档' });
   await expect(item).toBeVisible();
   await expect(item).toContainText('vite.dev');
 });
@@ -124,19 +145,19 @@ test('书签：添加书签并验证展示', async ({ page }) => {
 test('成长：创建目标与技能并验证展示', async ({ page }) => {
   await openModule(page, '成长');
   await page.getByRole('button', { name: '新建目标' }).click();
-  const editor = page.locator('.goal-editor');
+  const editor = page.getByRole('complementary', { name: '新建目标' });
   await editor.getByPlaceholder('目标名称', { exact: true }).fill('2027 跑完半程马拉松');
   await editor.getByRole('button', { name: '保存' }).click();
   await expect(editor).toHaveCount(0);
-  await expect(page.locator('.goal-list', { hasText: '半程马拉松' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /半程马拉松/ })).toBeVisible();
 
   // 技能页
   await page.getByRole('tab', { name: '技能', exact: true }).click();
   await page.getByRole('button', { name: '新建技能' }).click();
-  const sk = page.locator('.goal-editor'); // SkillEditor 复用 goal-editor 样式
+  const sk = page.getByRole('complementary', { name: '新建技能' });
   await sk.getByPlaceholder('技能名称', { exact: true }).fill('跑步');
   await sk.getByRole('button', { name: '保存' }).click();
-  await expect(page.locator('.skill-list', { hasText: '跑步' })).toBeVisible();
+  await expect(page.locator('[data-skill-id]').filter({ hasText: '跑步' })).toBeVisible();
 });
 
 // ---------- 5. 行程：通过新建弹窗创建并进入路线编辑器 ----------
@@ -165,5 +186,5 @@ test('人生文件夹：上传一份文件并验证列表', async ({ page }) => 
   });
   await dialog.locator('button').filter({ hasText: '上传文件' }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.locator('.lf-doc', { hasText: '护照扫描件' })).toBeVisible();
+  await expect(page.locator('[data-doc-id]').filter({ hasText: '护照扫描件' })).toBeVisible();
 });

@@ -51,7 +51,7 @@ export default function NoteFilters({
     filters.publishStatuses.length > 0;
 
   return (
-    <div className="notes-filters">
+    <div className="notes-filters" data-testid="notes-filters">
       <section className="notes-filter-section notes-filter-section--tags" data-testid="notes-filter-tags">
         <h3 className="notes-filters__heading">
           {t('notes.filter.tags')}

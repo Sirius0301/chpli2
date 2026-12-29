@@ -30,7 +30,7 @@ test('create, view, persist and click a bookmark (A82/A94)', async ({ page, cont
   await openBookmarks(page);
 
   await page.getByRole('button', { name: 'New bookmark' }).click();
-  const editor = page.locator('.bm-editor');
+  const editor = page.getByRole('complementary', { name: 'New bookmark' });
   await editor.getByPlaceholder('Name', { exact: true }).fill('E2E Example');
   await editor.getByPlaceholder('https://…', { exact: true }).fill('https://example.com/docs');
   await editor.getByPlaceholder('Description (optional)').fill('A documentation site');
@@ -39,7 +39,7 @@ test('create, view, persist and click a bookmark (A82/A94)', async ({ page, cont
   await editor.getByRole('button', { name: 'Save' }).click();
 
   // Card view renders title/domain/description/categories.
-  const card = page.locator('.bm-card', { hasText: 'E2E Example' });
+  const card = page.locator('[data-bookmark-id]').filter({ hasText: 'E2E Example' });
   await expect(card).toBeVisible();
   await expect(card).toContainText('example.com');
   await expect(card).toContainText('docs');
@@ -47,21 +47,27 @@ test('create, view, persist and click a bookmark (A82/A94)', async ({ page, cont
 
   // List view toggle.
   await page.getByRole('tab', { name: 'List', exact: true }).click();
-  await expect(page.locator('.bm-row', { hasText: 'E2E Example' })).toBeVisible();
+  await expect(page.locator('[data-bookmark-id]').filter({ hasText: 'E2E Example' })).toBeVisible();
 
   // Reload keeps everything (A19).
   await page.reload();
   await page.getByRole('button', { name: 'Bookmarks', exact: true }).click();
-  await expect(page.locator('.bm-card, .bm-row', { hasText: 'E2E Example' })).toBeVisible();
+  await expect(page.locator('[data-bookmark-id]').filter({ hasText: 'E2E Example' })).toBeVisible();
 
   // Clicking opens the URL in a new tab and records the click (A94).
   const [newPage] = await Promise.all([
     context.waitForEvent('page'),
-    page.locator('.bm-item__title', { hasText: 'E2E Example' }).click(),
+    page
+      .locator('[data-bookmark-id]')
+      .filter({ hasText: 'E2E Example' })
+      .getByRole('button', { name: 'E2E Example' })
+      .click(),
   ]);
   expect(newPage.url()).toContain('example.com');
   await newPage.close();
-  await expect(page.locator('.bm-item__meta', { hasText: '1 click' }).first()).toBeVisible();
+  await expect(
+    page.locator('[data-bookmark-id]').filter({ hasText: 'E2E Example' }).getByText(/1 click/),
+  ).toBeVisible();
 });
 
 test('cover upload and replace (A83)', async ({ page }) => {
@@ -69,26 +75,27 @@ test('cover upload and replace (A83)', async ({ page }) => {
 
   // Create a bookmark first (cover upload lives in the edit panel).
   await page.getByRole('button', { name: 'New bookmark' }).click();
-  const editor = page.locator('.bm-editor');
+  const editor = page.getByRole('complementary', { name: 'New bookmark' });
   await editor.getByPlaceholder('Name', { exact: true }).fill('E2E Covered');
   await editor.getByPlaceholder('https://…', { exact: true }).fill('https://covered.example');
   await editor.getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('.bm-card, .bm-row', { hasText: 'E2E Covered' })).toBeVisible();
+  await expect(page.locator('[data-bookmark-id]').filter({ hasText: 'E2E Covered' })).toBeVisible();
 
-  await page.locator('.bm-item__edit').first().click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).first().click();
+  const editEditor = page.getByRole('complementary', { name: 'Edit' });
   const buffer = Buffer.from(PNG_BASE64, 'base64');
-  await page.locator('.bm-editor__cover-input').setInputFiles({
+  await editEditor.locator('input[type="file"]').setInputFiles({
     name: 'cover.png',
     mimeType: 'image/png',
     buffer,
   });
-  await expect(page.locator('.bm-editor__cover-preview')).toBeVisible();
+  await expect(editEditor.locator('img')).toBeVisible();
 
   // Reopen after reload: the cover is still served from object storage.
   await page.reload();
   await page.getByRole('button', { name: 'Bookmarks', exact: true }).click();
-  await page.locator('.bm-item__edit').first().click();
-  await expect(page.locator('.bm-editor__cover-preview')).toBeVisible();
+  await page.getByRole('button', { name: 'Edit', exact: true }).first().click();
+  await expect(page.getByRole('complementary', { name: 'Edit' }).locator('img')).toBeVisible();
 });
 
 test('30-day inactive bookmarks drop into the gray compact list (A96)', async ({ page }) => {
@@ -135,10 +142,10 @@ test('30-day inactive bookmarks drop into the gray compact list (A96)', async ({
   await expect(list).toContainText('E2E Stale');
   await expect(list).toContainText('old');
   await expect(list).toContainText('stale.example');
-  await expect(list.locator('.bm-item__meta')).toHaveCount(0); // compact: no click stats
+  await expect(list.getByText(/clicks?/)).toHaveCount(0); // compact: no click stats
 
   // Clicking it revives the bookmark into the active section (D5 loop).
   await list.getByRole('button', { name: 'E2E Stale' }).click();
-  await expect(page.locator('.bm-card, .bm-row', { hasText: 'E2E Stale' })).toBeVisible();
+  await expect(page.locator('[data-bookmark-id]').filter({ hasText: 'E2E Stale' })).toBeVisible();
   await expect(page.getByTestId('inactive-section')).toHaveCount(0);
 });

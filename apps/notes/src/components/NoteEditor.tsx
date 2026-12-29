@@ -635,6 +635,7 @@ export default function NoteEditor({
             multiple
             accept="image/*"
             className="note-editor__file"
+            data-testid="note-file-input"
             aria-label={t('notes.tool.uploadImage')}
             onChange={(event) => {
               if (event.target.files) void handleFiles(event.target.files);

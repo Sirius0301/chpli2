@@ -85,6 +85,7 @@ export function SidePanel({
       {!contained && (
         <div
           className={cx(styles.backdrop, backdropClassName)}
+          data-testid="side-panel-backdrop"
           onClick={onClose}
           aria-hidden
         />

@@ -292,8 +292,8 @@ export default function App() {
             {view === 'home' && (
               <section className="home">
                 <div className="home__hero">
-                  <div className="home__hero-title">
-                    <img className="home__logo" src="/web-app-manifest-192x192.png" alt="CHPLI" />
+                  <div className="home__hero-title" data-testid="home-hero-title">
+                    <img className="home__logo" data-testid="home-logo" src="/web-app-manifest-192x192.png" alt="CHPLI" />
                     <h1>{t('home.welcome')}</h1>
                   </div>
                   <p className="home__hero-hint">{t('home.hint')}</p>
@@ -303,7 +303,7 @@ export default function App() {
                       {(
                         ['confidence', 'honesty', 'politeness', 'learning', 'iteration'] as const
                       ).map((key, index) => (
-                        <div className="home__value-card" key={key}>
+                        <div className="home__value-card" data-testid="home-value-card" key={key}>
                           <span
                             className={`home__value-letter home__value-letter--${('CHPLI'[index] ?? '').toLowerCase()}`}
                             aria-hidden
@@ -327,6 +327,7 @@ export default function App() {
                       <button
                         type="button"
                         className="home__module-card"
+                        data-testid="home-module-card"
                         key={module}
                         onClick={() => selectView(module)}
                       >

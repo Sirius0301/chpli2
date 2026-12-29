@@ -107,7 +107,7 @@ test('memo and notes rails/panels can be resized and remember the width', async 
   expect(persisted!.width).toBeGreaterThan(sideBefore!.width + 40);
 
   // Right panel.
-  await page.getByTestId('today-column-body').click();
+  await page.locator('[data-testid="day-column"][data-today="true"]').getByTestId('day-column-body').click();
   const panel = page.getByTestId('side-panel-panel');
   await expect(panel).toBeVisible();
   const panelBefore = await panel.boundingBox();
@@ -156,7 +156,7 @@ test('day notes rail aligns with the Day tab until the detail panel opens', asyn
   const notesBox = await notes.boundingBox();
   expect(Math.abs(tabBox!.x + tabBox!.width - (notesBox!.x + notesBox!.width))).toBeLessThanOrEqual(1);
 
-  await page.getByTestId('today-column-body').click();
+  await page.locator('[data-testid="day-column"][data-today="true"]').getByTestId('day-column-body').click();
   await expect(page.getByTestId('side-panel-panel')).toBeVisible();
   const shifted = await notes.boundingBox();
   expect(shifted!.x + shifted!.width).toBeLessThan(notesBox!.x + notesBox!.width - 20);

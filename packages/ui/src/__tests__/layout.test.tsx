@@ -46,6 +46,8 @@ describe('SidePanel', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('side-panel-backdrop'));
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it('closes on Escape', () => {

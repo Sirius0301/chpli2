@@ -27,37 +27,38 @@ test('goal, milestones and derived progress (A97/A98)', async ({ page }) => {
 
   // Create a goal.
   await page.getByRole('button', { name: 'New goal' }).click();
-  const editor = page.locator('.goal-editor');
+  const editor = page.getByRole('complementary', { name: 'New goal' });
   await editor.getByPlaceholder('Goal title').fill('E2E Staff Engineer');
   await editor.getByLabel('Target date').fill('2027-06-30');
   await editor.getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('.goal-detail')).toBeVisible();
+  await expect(page.locator('[data-goal-id]')).toBeVisible();
 
   // Add two milestones; progress stays 0.
-  const addRow = page.locator('.goal-milestone__add');
-  await addRow.getByPlaceholder('Milestone title').fill('Finish RFC');
-  await addRow.getByRole('button', { name: 'Add milestone' }).click();
+  const milestoneInput = page.getByPlaceholder('Milestone title');
+  const addMilestone = page.getByRole('button', { name: 'Add milestone' });
+  await milestoneInput.fill('Finish RFC');
+  await addMilestone.click();
   await expect(page.getByRole('checkbox', { name: 'Finish RFC' })).toBeVisible();
-  await addRow.getByPlaceholder('Milestone title').fill('Mentor two engineers');
-  await addRow.getByRole('button', { name: 'Add milestone' }).click();
+  await milestoneInput.fill('Mentor two engineers');
+  await addMilestone.click();
   await expect(page.getByRole('checkbox', { name: 'Mentor two engineers' })).toBeVisible();
   await expect(page.getByTestId('progress-bar')).toHaveCSS('width', '0px');
 
   // Toggle the first milestone -> 50% (derived, visible in both views).
   await page.getByRole('checkbox', { name: 'Finish RFC' }).check();
   await expect(page.getByTestId('progress-bar')).not.toHaveCSS('width', '0px');
-  await expect(page.locator('.goal-detail')).toContainText('Progress 50%');
+  await expect(page.locator('[data-goal-id]')).toContainText('Progress 50%');
 
   // All done does not auto-achieve (D3); status flips manually.
   await page.getByRole('checkbox', { name: 'Mentor two engineers' }).check();
-  await expect(page.locator('.goal-detail')).toContainText('Progress 100%');
-  await page.locator('.goal-detail__status select').selectOption('achieved');
-  await expect(page.locator('.goal-detail')).toContainText('Achieved');
+  await expect(page.locator('[data-goal-id]')).toContainText('Progress 100%');
+  await page.getByRole('combobox', { name: 'Status' }).selectOption('achieved');
+  await expect(page.locator('[data-goal-id]')).toContainText('Achieved');
 
   // Reload: everything persists (A19).
   await page.reload();
   await page.getByRole('button', { name: 'Growth', exact: true }).click();
-  await expect(page.locator('.goal-detail')).toContainText('Progress 100%');
+  await expect(page.locator('[data-goal-id]')).toContainText('Progress 100%');
   await expect(page.getByRole('checkbox', { name: 'Finish RFC' })).toBeChecked();
 });
 
@@ -81,7 +82,7 @@ test('linking a note and opening it across modules (A99/A100)', async ({ page })
   // Link the note through the UI picker.
   await page.getByRole('button', { name: /E2E Linked goal/ }).click();
   await page.getByLabel('Link a note…').selectOption({ label: 'E2E Career plan' });
-  const linkRow = page.locator('.goal-link');
+  const linkRow = page.locator('[data-link-id]');
   await expect(linkRow).toContainText('E2E Career plan');
   await expect(linkRow).toContainText('Note');
 
@@ -89,7 +90,7 @@ test('linking a note and opening it across modules (A99/A100)', async ({ page })
   await http(page).put(`/api/goals/${(await goal.json()).id}/links`, {
     data: { module: 'notes', refId: noteId },
   });
-  await expect(page.locator('.goal-link')).toHaveCount(1);
+  await expect(page.locator('[data-link-id]')).toHaveCount(1);
 
   // Open the link: Host switches to Notes and the note gets selected (D6).
   await linkRow.getByRole('button', { name: 'Open' }).click();

@@ -84,6 +84,7 @@ export default function HomeNotes() {
             type="button"
             key={card.id}
             className="home__note-card"
+            data-testid="home-note-card"
             onClick={() => openNote(card.id)}
           >
             <NoteThumb imageId={card.coverImageId} />

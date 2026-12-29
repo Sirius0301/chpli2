@@ -75,6 +75,7 @@ export default function MonthView({
                 .filter(Boolean)
                 .join(' ')}
               data-day={key}
+              data-testid="month-cell"
               role="button"
               tabIndex={0}
               onClick={() => onDayClick(day)}
@@ -97,15 +98,15 @@ export default function MonthView({
                   {day.getDate()}
                 </button>
                 {lunar && (
-                  <span className="month-view__lunar">{lunarDayLabel(lunar)}</span>
+                  <span className="month-view__lunar" data-testid="month-lunar">{lunarDayLabel(lunar)}</span>
                 )}
                 {dueBadges?.has(key) && (
-                  <span className="month-view__due-badge" title={t('memo.dueBadge')}>
+                  <span className="month-view__due-badge" data-testid="month-due-badge" title={t('memo.dueBadge')}>
                     {t('memo.due.today')}
                   </span>
                 )}
               </div>
-              {lunar?.jieQi && <span className="month-view__jieqi">{lunar.jieQi}</span>}
+              {lunar?.jieQi && <span className="month-view__jieqi" data-testid="month-jieqi">{lunar.jieQi}</span>}
               <div className="month-view__chips">
                 {visible.map((instance) => (
                   <MemoChip
@@ -129,7 +130,7 @@ export default function MonthView({
                 )}
               </div>
               {dayInstances.length === 0 && (
-                <span className="month-view__hint">{t('memo.clickToCreate')}</span>
+                <span className="month-view__hint" data-testid="month-hint">{t('memo.clickToCreate')}</span>
               )}
             </div>
           );

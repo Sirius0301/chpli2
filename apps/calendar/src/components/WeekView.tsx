@@ -20,7 +20,7 @@ function DayColumn({ day, instances, dueToday, onDayClick, onOpen, onToggle }: D
   const { t, i18n } = useTranslation();
   const today = sameDay(day, new Date());
   return (
-    <div className={today ? 'day-col day-col--today' : 'day-col'} data-day={dayKey(day)}>
+    <div className={today ? 'day-col day-col--today' : 'day-col'} data-day={dayKey(day)} data-testid="day-column" data-today={today ? 'true' : undefined}>
       <button type="button" className="day-col__header" onClick={() => onDayClick(day)}>
         <span className="day-col__weekday">
           {t(`memo.weekdays.${['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][day.getDay()]}`)}
@@ -28,11 +28,11 @@ function DayColumn({ day, instances, dueToday, onDayClick, onOpen, onToggle }: D
         <span className="day-col__date">
           {day.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' })}
         </span>
-        {dueToday && <span className="day-col__due-dot" title={t('memo.dueBadge')} />}
+        {dueToday && <span className="day-col__due-dot" data-testid="day-due-dot" title={t('memo.dueBadge')} />}
       </button>
       <div
         className="day-col__body"
-        data-testid={today ? 'today-column-body' : undefined}
+        data-testid="day-column-body"
         role="button"
         tabIndex={0}
         onClick={() => onDayClick(day)}

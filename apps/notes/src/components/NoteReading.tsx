@@ -82,7 +82,7 @@ export default function NoteReading({
     >
       <div className="note-reading__head">
         <div className="note-reading__meta">
-          <h1 className="note-reading__title">{draft.title}</h1>
+          <h1 className="note-reading__title" data-testid="note-reading-title">{draft.title}</h1>
           <div className="note-reading__sub">
             {draft.category && <span className="note-reading__chip">{draft.category}</span>}
             {draft.publishStatus === 'published' && (
@@ -120,7 +120,7 @@ export default function NoteReading({
           ×
         </Button>
       </div>
-      <div className="note-reading__body">
+      <div className="note-reading__body" data-testid="note-reading-body">
         <MarkdownPreview body={draft.body} allNotes={allNotes} math={math} onOpenNote={onOpenNote} />
       </div>
     </div>,

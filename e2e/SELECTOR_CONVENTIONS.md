@@ -32,7 +32,8 @@ calendar-toolbar-title
 ## 迁移策略
 
 - `e2e/legacy-class-selectors.json` 记录每个 spec 的存量私有 class 定位数；`pnpm check:e2e-selectors` 在数量增加时失败。
-- **迁移截止：2027-01-31**。每次触碰一个 spec 至少把一处 class 定位换成 role/label/testid；只能单向减少基线。
+- **迁移截止：2027-01-31（已于 2026-12-29 提前清零）**。存量 0，基线为空；任何新增 `locator('.x')` 都会让守卫失败。
+- 2026-12-29 起，需要定位的容器/状态优先补 `data-testid` 或 `data-*` 业务键（如 `data-day`、`data-priority`、`data-bookmark-id`），不要再用私有 class。
 - 紧急情况下新增 class 定位必须在 PR/交付说明写明原因、负责人和移除计划；不得直接 `--update` 抬高基线。
 - 更新基线只允许在存量减少后执行：`node scripts/check-e2e-selectors.mjs --update`。
 

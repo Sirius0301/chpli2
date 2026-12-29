@@ -22,7 +22,7 @@ function dayKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-const chip = (page: Page, title: string) => page.locator('.memo-chip', { hasText: title });
+const chip = (page: Page, title: string) => page.getByTestId('memo-chip').filter({ hasText: title });
 
 async function createDueTodayMemo(page: Page, title: string, token: string): Promise<void> {
   const today = new Date();
@@ -89,20 +89,20 @@ test('due card, badges and completing the instance clears them (A59/A60/E69)', a
 
   // Sidebar due card lists the instance as due today.
   const card = page.getByTestId('due-card');
-  const entry = card.locator('.memo-due__item', { hasText: 'M4-due-today' });
+  const entry = card.getByTestId('due-item').filter({ hasText: 'M4-due-today' });
   await expect(entry).toBeVisible();
   await expect(entry).toContainText('Today');
 
   // Week view: red dot on today's column header only.
-  await expect(page.locator('.day-col__due-dot')).toHaveCount(1);
+  await expect(page.getByTestId('day-due-dot')).toHaveCount(1);
 
   // Month view: 今 badge on today's cell only.
   await page.getByRole('tab', { name: 'Month', exact: true }).click();
-  const badge = page.locator('.month-view__due-badge');
+  const badge = page.getByTestId('month-due-badge');
   await expect(badge).toHaveCount(1);
   const badgeDay = await badge
     .first()
-    .evaluate((el) => el.closest('.month-view__cell')?.getAttribute('data-day'));
+    .evaluate((el) => el.closest('[data-day]')?.getAttribute('data-day'));
   expect(badgeDay).toBe(dayKey(new Date()));
 
   // Clicking the due card entry opens the instance editor and jumps to day view.
@@ -111,14 +111,14 @@ test('due card, badges and completing the instance clears them (A59/A60/E69)', a
     'aria-selected',
     'true',
   );
-  await expect(page.locator('.detail-panel')).toBeVisible();
+  await expect(page.getByTestId('side-panel-panel')).toBeVisible();
   await expect(chip(page, 'M4-due-today')).toBeVisible();
 
   // Complete the instance: card empties, badge and dot disappear (E69).
   await page.keyboard.press('Escape');
   await chip(page, 'M4-due-today').getByRole('checkbox').click();
   await expect(card).toContainText('Nothing due');
-  await expect(page.locator('.month-view__due-badge')).toHaveCount(0);
+  await expect(page.getByTestId('month-due-badge')).toHaveCount(0);
 });
 
 test('browser notification fires once per due instance per session (A61/E68, simulated)', async ({
@@ -159,7 +159,7 @@ test('browser notification fires once per due instance per session (A61/E68, sim
 });
 
 function chipStable(page: Page) {
-  return page.getByTestId('due-card').locator('.memo-due__item', { hasText: 'M4-notify-me' });
+  return page.getByTestId('due-card').getByTestId('due-item').filter({ hasText: 'M4-notify-me' });
 }
 
 test('clicking a notification opens the exact memo instance (M-03)', async ({ browser }) => {
@@ -235,9 +235,9 @@ test('degrades silently without notification permission (E65/E66)', async ({ pag
 
   // Headless Chromium reports permission 'denied': no enable button, no crash.
   const card = page.getByTestId('due-card');
-  await expect(card.locator('.memo-due__item', { hasText: 'M4-no-permission' })).toBeVisible();
+  await expect(card.getByTestId('due-item').filter({ hasText: 'M4-no-permission' })).toBeVisible();
   await expect(card.getByRole('button', { name: 'Enable browser notifications' })).toHaveCount(0);
-  await expect(page.locator('.day-col__due-dot')).toHaveCount(1);
+  await expect(page.getByTestId('day-due-dot')).toHaveCount(1);
 });
 
 test('due-card click reveals the memo even when filters/search exclude it', async ({ page }) => {

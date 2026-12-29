@@ -101,7 +101,7 @@ export default function NoteImages({ noteId }: NoteImagesProps) {
       {images !== null && images.length > 0 && (
         <div className="note-images__grid">
           {images.map((image) => (
-            <div key={image.id} className="note-images__item" data-image-id={image.id}>
+            <div key={image.id} className="note-images__item" data-image-id={image.id} data-testid="note-image-item">
               {thumbs.get(image.id) ? (
                 <img src={thumbs.get(image.id)} alt={image.fileName} />
               ) : (
@@ -114,6 +114,7 @@ export default function NoteImages({ noteId }: NoteImagesProps) {
                     ? 'note-images__remove note-images__remove--confirm'
                     : 'note-images__remove'
                 }
+                data-testid="note-image-remove"
                 onClick={() => void handleDelete(image.id)}
               >
                 {confirming === image.id ? t('notes.imageDeleteConfirm') : '×'}
@@ -128,6 +129,7 @@ export default function NoteImages({ noteId }: NoteImagesProps) {
         multiple
         accept={MEMO_IMAGE_MIME_TYPES.join(',')}
         className="note-images__input"
+        data-testid="note-image-input"
         onChange={(event) => void handleFiles(event.target.files)}
         aria-label={t('notes.addImages')}
       />

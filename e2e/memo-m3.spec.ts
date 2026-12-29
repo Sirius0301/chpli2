@@ -25,17 +25,17 @@ function dayKey(date: Date): string {
 
 async function createMemoViaUi(page: Page, title: string): Promise<void> {
   const today = new Date();
-  const body = page.locator(`.day-col[data-day="${dayKey(today)}"] .day-col__body`);
+  const body = page.locator(`[data-testid="day-column"][data-day="${dayKey(today)}"]`).getByTestId('day-column-body');
   await body.click();
-  const panel = page.locator('.detail-panel');
+  const panel = page.getByTestId('side-panel-panel');
   await panel.getByLabel('Title').fill(title);
   await panel.getByRole('button', { name: 'Save' }).click();
   await expect(panel).toHaveCount(0);
 }
 
 async function openEditor(page: Page, title: string) {
-  await page.locator('.memo-chip__title', { hasText: title }).click();
-  const panel = page.locator('.detail-panel');
+  await page.getByTestId('memo-chip').filter({ hasText: title }).getByRole('button', { name: title }).click();
+  const panel = page.getByTestId('side-panel-panel');
   await expect(panel).toBeVisible();
   return panel;
 }
@@ -56,28 +56,28 @@ test('upload an image through the panel, persists across reload, delete with con
   let panel = await openEditor(page, 'M3-photo');
 
   const buffer = Buffer.from(PNG_BASE64, 'base64');
-  await panel.locator('.memo-images__input').setInputFiles({
+  await panel.getByTestId('memo-image-input').setInputFiles({
     name: 'red-dot.png',
     mimeType: 'image/png',
     buffer,
   });
-  await expect(panel.locator('.memo-images__item')).toHaveCount(1);
+  await expect(panel.getByTestId('memo-image-item')).toHaveCount(1);
 
   // Reload and reopen: the image metadata and object both persist (A19).
   await page.reload();
   await page.getByRole('button', { name: 'Calendar', exact: true }).click();
   panel = await openEditor(page, 'M3-photo');
-  await expect(panel.locator('.memo-images__item')).toHaveCount(1);
+  await expect(panel.getByTestId('memo-image-item')).toHaveCount(1);
 
   // Deleting needs the explicit second click (confirmation step).
-  await panel.locator('.memo-images__remove').click();
-  await panel.locator('.memo-images__remove--confirm').click();
-  await expect(panel.locator('.memo-images__item')).toHaveCount(0);
+  await panel.getByTestId('memo-image-remove').click();
+  await panel.getByTestId('memo-image-remove').click();
+  await expect(panel.getByTestId('memo-image-item')).toHaveCount(0);
 
   await page.reload();
   await page.getByRole('button', { name: 'Calendar', exact: true }).click();
   panel = await openEditor(page, 'M3-photo');
-  await expect(panel.locator('.memo-images__item')).toHaveCount(0);
+  await expect(panel.getByTestId('memo-image-item')).toHaveCount(0);
 });
 
 test('detail panel becomes a drawer and then a bottom sheet on narrow screens (A58/E64)', async ({
@@ -90,18 +90,18 @@ test('detail panel becomes a drawer and then a bottom sheet on narrow screens (A
 
   // Desktop: no backdrop, panel sits inside the layout.
   await openEditor(page, 'M3-responsive');
-  await expect(page.locator('.detail-panel-backdrop')).toBeHidden();
+  await expect(page.getByTestId('side-panel-backdrop')).toBeHidden();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.detail-panel')).toBeHidden();
+  await expect(page.getByTestId('side-panel-panel')).toBeHidden();
 
   // Tablet (<=900px): right drawer with a visible backdrop; backdrop closes.
   await page.setViewportSize({ width: 800, height: 700 });
   let panel = await openEditor(page, 'M3-responsive');
-  await expect(page.locator('.detail-panel-backdrop')).toBeVisible();
+  await expect(page.getByTestId('side-panel-backdrop')).toBeVisible();
   const drawerBox = await panel.boundingBox();
   expect(drawerBox!.x).toBeGreaterThan(400);
-  await page.locator('.detail-panel-backdrop').click();
-  await expect(page.locator('.detail-panel')).toBeHidden();
+  await page.getByTestId('side-panel-backdrop').click();
+  await expect(page.getByTestId('side-panel-panel')).toBeHidden();
 
   // Phone (<=600px): bottom sheet anchored to the bottom of the viewport.
   await page.setViewportSize({ width: 390, height: 700 });

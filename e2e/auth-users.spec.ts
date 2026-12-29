@@ -111,7 +111,7 @@ test('A33: a second user cannot see the first user\'s calendars', async ({ page 
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Calendar', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Calendar', exact: true }).click();
-  await expect(page.locator('.calendar-list', { hasText: `private-${first}` })).toHaveCount(0);
+  await expect(page.getByTestId('memo-chip').filter({ hasText: `private-${first}` })).toHaveCount(0);
 });
 
 test('A19: a stored session survives reload', async ({ page }) => {

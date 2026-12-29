@@ -45,24 +45,24 @@ test('full-text search across title, body and tags (A76)', async ({ page }) => {
 
   // Title hit.
   await page.getByLabel('Search title, body, tags…').fill('grocery');
-  const grocery = page.locator('.notes-home__card', { hasText: 'Grocery list' });
+  const grocery = page.getByTestId('note-card').filter({ hasText: 'Grocery list' });
   await expect(grocery).toBeVisible();
   await expect(grocery.locator('mark')).toContainText('Grocery');
-  await expect(page.locator('.notes-home__card', { hasText: 'Alpha hub' })).toHaveCount(0);
+  await expect(page.getByTestId('note-card').filter({ hasText: 'Alpha hub' })).toHaveCount(0);
 
   // Body hit (case-insensitive).
   await page.getByLabel('Search title, body, tags…').fill('CORE');
-  const alpha = page.locator('.notes-home__card', { hasText: 'Alpha hub' });
+  const alpha = page.getByTestId('note-card').filter({ hasText: 'Alpha hub' });
   await expect(alpha).toBeVisible();
   await expect(alpha.locator('mark').first()).toContainText('core');
-  await expect(page.locator('.notes-home__card', { hasText: 'Grocery list' })).toHaveCount(0);
+  await expect(page.getByTestId('note-card').filter({ hasText: 'Grocery list' })).toHaveCount(0);
 
   // Tag hit.
   await page.getByLabel('Search title, body, tags…').fill('personal');
-  const personal = page.locator('.notes-home__card', { hasText: 'Grocery list' });
+  const personal = page.getByTestId('note-card').filter({ hasText: 'Grocery list' });
   await expect(personal).toBeVisible();
   await expect(personal.locator('mark')).toContainText('personal');
-  await expect(page.locator('.notes-home__card', { hasText: 'Alpha hub' })).toHaveCount(0);
+  await expect(page.getByTestId('note-card').filter({ hasText: 'Alpha hub' })).toHaveCount(0);
 });
 
 test('wiki link navigation and backlinks panel (A77/A78)', async ({ page }) => {
@@ -70,7 +70,7 @@ test('wiki link navigation and backlinks panel (A77/A78)', async ({ page }) => {
   await openNotes(page);
 
   // Preview renders [[id]] as the target's title; clicking opens it.
-  await page.locator('.notes-home__card', { hasText: 'Beta pointer' }).click();
+  await page.getByTestId('note-card').filter({ hasText: 'Beta pointer' }).click();
   await page.getByRole('tab', { name: 'Preview', exact: true }).click();
   const link = page.getByTestId('preview').getByRole('button', { name: 'Alpha hub' });
   await expect(link).toBeVisible();
@@ -89,7 +89,7 @@ test('version history: edits create versions; restore rolls back as a new revisi
   await seed(page);
   await openNotes(page);
 
-  await page.locator('.notes-home__card', { hasText: 'Alpha hub' }).click();
+  await page.getByTestId('note-card').filter({ hasText: 'Alpha hub' }).click();
   const bodyOnServer = () =>
     page.request
       .get('/api/notes', { headers: { Authorization: `Bearer ${authToken}` } })
@@ -144,27 +144,27 @@ test('version history: edits create versions; restore rolls back as a new revisi
 test('image attachments upload, persist and delete (A80)', async ({ page }) => {
   await seed(page);
   await openNotes(page);
-  await page.locator('.notes-home__card', { hasText: 'Alpha hub' }).click();
+  await page.getByTestId('note-card').filter({ hasText: 'Alpha hub' }).click();
   await page.getByRole('button', { name: 'Images' }).click();
-  await expect(page.locator('.note-editor__drawer')).toBeVisible();
+  await expect(page.getByTestId('side-panel-panel')).toBeVisible();
 
   const buffer = Buffer.from(PNG_BASE64, 'base64');
-  await page.locator('.note-images__input').setInputFiles({
+  await page.getByTestId('note-image-input').setInputFiles({
     name: 'note-img.png',
     mimeType: 'image/png',
     buffer,
   });
-  await expect(page.locator('.note-images__item')).toHaveCount(1);
+  await expect(page.getByTestId('note-image-item')).toHaveCount(1);
 
   // Reload: the attachment survives (the drawer starts closed after reload).
   await page.reload();
   await page.getByRole('button', { name: 'Notes', exact: true }).click();
-  await page.locator('.notes-home__card', { hasText: 'Alpha hub' }).click();
+  await page.getByTestId('note-card').filter({ hasText: 'Alpha hub' }).click();
   await page.getByRole('button', { name: 'Images' }).click();
-  await expect(page.locator('.note-images__item')).toHaveCount(1);
+  await expect(page.getByTestId('note-image-item')).toHaveCount(1);
 
   // Two-step delete.
-  await page.locator('.note-images__remove').click();
-  await page.locator('.note-images__remove--confirm').click();
-  await expect(page.locator('.note-images__item')).toHaveCount(0);
+  await page.getByTestId('note-image-remove').click();
+  await page.getByTestId('note-image-remove').click();
+  await expect(page.getByTestId('note-image-item')).toHaveCount(0);
 });

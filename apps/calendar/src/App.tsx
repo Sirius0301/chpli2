@@ -890,7 +890,7 @@ export default function CalendarApp() {
       )}
 
       {toast && (
-        <div className="cal-toast" role="status">
+        <div className="cal-toast" data-testid="calendar-toast" role="status">
           {toast}
         </div>
       )}

@@ -105,7 +105,7 @@ export default function MemoImages({ memoId }: MemoImagesProps) {
       {images === null ? null : images.length === 0 ? null : (
         <div className="memo-images__grid">
           {images.map((image) => (
-            <div key={image.id} className="memo-images__item" data-image-id={image.id}>
+            <div key={image.id} className="memo-images__item" data-image-id={image.id} data-testid="memo-image-item">
               {thumbs.get(image.id) ? (
                 <img src={thumbs.get(image.id)} alt={image.fileName} />
               ) : (
@@ -116,6 +116,7 @@ export default function MemoImages({ memoId }: MemoImagesProps) {
                 className={
                   confirming === image.id ? 'memo-images__remove memo-images__remove--confirm' : 'memo-images__remove'
                 }
+                data-testid="memo-image-remove"
                 onClick={() => void handleDelete(image.id)}
               >
                 {confirming === image.id ? t('memo.imageDeleteConfirm') : '×'}
@@ -130,6 +131,7 @@ export default function MemoImages({ memoId }: MemoImagesProps) {
         multiple
         accept={MEMO_IMAGE_MIME_TYPES.join(',')}
         className="memo-images__input"
+        data-testid="memo-image-input"
         onChange={(event) => void handleFiles(event.target.files)}
         aria-label={t('memo.addImages')}
       />

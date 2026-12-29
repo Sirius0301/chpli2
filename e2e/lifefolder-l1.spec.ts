@@ -34,13 +34,13 @@ test('built-in taxonomy, PDF upload with sensitive default and recommendation fu
   await openLifeFolder(page);
 
   // Seven built-in categories; recommendations show the ID card template.
-  await expect(page.locator('.lf-cat__name')).toHaveCount(7);
+  await expect(page.getByTestId('lf-category-name')).toHaveCount(7);
   const recs = page.getByTestId('recommendations');
   await expect(recs).toContainText('身份证');
 
   // Upload via the recommendation shortcut.
-  await recs.locator('.lf-rec', { hasText: '身份证' }).getByRole('button', { name: 'Add from template' }).click();
-  const dialog = page.locator('.lf-upload');
+  await recs.locator('[data-template-id]').filter({ hasText: '身份证' }).getByRole('button', { name: 'Add from template' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Upload file' });
   await expect(dialog).toBeVisible();
   await dialog.getByPlaceholder('Document title').fill('E2E 我的身份证');
   // Sensitive defaults to on.
@@ -50,10 +50,10 @@ test('built-in taxonomy, PDF upload with sensitive default and recommendation fu
     mimeType: 'application/pdf',
     buffer: Buffer.from(PDF_BASE64, 'base64'),
   });
-  await dialog.locator('.lf-upload__actions').getByRole('button', { name: 'Upload file' }).click();
+  await dialog.locator('button').filter({ hasText: 'Upload file' }).click();
 
   // The document appears with the sensitive badge; the recommendation is gone.
-  const row = page.locator('.lf-doc', { hasText: 'E2E 我的身份证' });
+  const row = page.locator('[data-doc-id]').filter({ hasText: 'E2E 我的身份证' });
   await expect(row).toBeVisible();
   await expect(row).toContainText('Sensitive');
   await expect(page.getByTestId('recommendations')).not.toContainText('身份证');
@@ -71,32 +71,32 @@ test('move with confirmation and guarded category deletion (A109/E109/E112)', as
   await page.getByRole('button', { name: 'New category' }).click();
   await page.getByPlaceholder('Category name').fill('E2E Temp');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('.lf-cat__name', { hasText: 'E2E Temp' })).toBeVisible();
+  await expect(page.getByTestId('lf-category-name').filter({ hasText: 'E2E Temp' })).toBeVisible();
 
-  await page.locator('.lf-cat__name', { hasText: 'E2E Temp' }).click();
+  await page.getByTestId('lf-category-name').filter({ hasText: 'E2E Temp' }).click();
   await page.getByRole('button', { name: 'Upload file' }).click();
-  const dialog = page.locator('.lf-upload');
+  const dialog = page.getByRole('dialog', { name: 'Upload file' });
   await dialog.getByPlaceholder('Document title').fill('E2E Movable');
   await dialog.locator('input[type=file]').setInputFiles({
     name: 'doc.pdf',
     mimeType: 'application/pdf',
     buffer: Buffer.from(PDF_BASE64, 'base64'),
   });
-  await dialog.locator('.lf-upload__actions').getByRole('button', { name: 'Upload file' }).click();
-  const row = page.locator('.lf-doc', { hasText: 'E2E Movable' });
+  await dialog.locator('button').filter({ hasText: 'Upload file' }).click();
+  const row = page.locator('[data-doc-id]').filter({ hasText: 'E2E Movable' });
   await expect(row).toBeVisible();
 
   // Move with an explicit confirm step (the select first asks to confirm).
   await row.getByRole('button', { name: 'Move to…' }).click();
   await row.locator('select').selectOption({ label: '其他' });
-  await expect(page.locator('.lf-docs__empty')).toBeVisible();
+  await expect(page.getByTestId('lf-docs-empty')).toBeVisible();
 
   // The now-empty custom category can be deleted (two-step).
-  const catRow = page.locator('.lf-cat', { hasText: 'E2E Temp' });
+  const catRow = page.getByTestId('lf-category-row').filter({ hasText: 'E2E Temp' });
   await catRow.getByRole('button', { name: '×' }).click();
   await catRow.getByRole('button', { name: 'Click again to confirm deleting the category' }).click();
-  await expect(page.locator('.lf-cat__name', { hasText: 'E2E Temp' })).toHaveCount(0);
+  await expect(page.getByTestId('lf-category-name').filter({ hasText: 'E2E Temp' })).toHaveCount(0);
 
   // Built-in categories are locked (no delete button at all).
-  await expect(page.locator('.lf-cat__name', { hasText: '身份与证件' }).getByRole('button')).toHaveCount(0);
+  await expect(page.getByTestId('lf-category-name').filter({ hasText: '身份与证件' }).getByRole('button')).toHaveCount(0);
 });

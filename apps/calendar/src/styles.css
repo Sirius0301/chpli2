@@ -59,7 +59,7 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .cal-toolbar {
     flex-wrap: wrap;
     gap: 8px;

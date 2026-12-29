@@ -22,6 +22,8 @@ export default function MemoChip({ instance, onToggle, onOpen }: MemoChipProps) 
       className={classes}
       data-memo-id={instance.memoId}
       data-date={instance.date}
+      data-priority={instance.priority}
+      data-completed={instance.completed ? 'true' : 'false'}
       data-testid="memo-chip"
       onClick={(event) => event.stopPropagation()}
     >
@@ -40,7 +42,7 @@ export default function MemoChip({ instance, onToggle, onOpen }: MemoChipProps) 
         {instance.title}
       </button>
       {instance.repeat !== 'none' && (
-        <span className="memo-chip__repeat" title={t('memo.repeatBadge')} aria-hidden>
+        <span className="memo-chip__repeat" data-testid="memo-chip-repeat" title={t('memo.repeatBadge')} aria-hidden>
           ↻
         </span>
       )}
