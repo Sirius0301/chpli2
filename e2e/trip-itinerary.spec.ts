@@ -20,7 +20,7 @@ async function createTripWithThreeDays(request: APIRequestContext, title: string
 
 async function openTrip(page: Page, title: string): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();

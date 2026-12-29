@@ -27,7 +27,7 @@ test('OCRs an image import and turns it into a trip note', async ({ page }) => {
   await createTrip(http(page), title);
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await page.getByRole('tab', { name: 'Import / export', exact: true }).click();
   await page
@@ -49,7 +49,7 @@ test('falls back to OCR for a scanned PDF import', async ({ page }) => {
   await createTrip(http(page), title);
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await page.getByRole('tab', { name: 'Import / export', exact: true }).click();
   await page

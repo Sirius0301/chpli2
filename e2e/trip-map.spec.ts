@@ -101,7 +101,7 @@ test('map switches layers and keeps nodes and routes aligned to TripPlace', asyn
     .then((response) => expect(response.status()).toBe(201));
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
@@ -149,7 +149,7 @@ test('falls back to offline tiles when online tiles fail', async ({ page }) => {
   });
   await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
   await page.getByRole('tab', { name: 'Online', exact: true }).click();

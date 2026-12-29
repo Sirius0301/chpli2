@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function openNotes(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Notes', exact: true })).toBeVisible();
 }
 
@@ -69,7 +69,7 @@ test('create, preview, autosave and persist a Markdown note (A70/A71)', async ({
 
   // Reload: the note persists in the list and keeps its content.
   await page.reload();
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.getByTestId('note-card').filter({ hasText: 'E2E markdown note' })).toBeVisible();
   await page.getByTestId('note-card').filter({ hasText: 'E2E markdown note' }).click();
   await page.getByRole('tab', { name: 'Preview', exact: true }).click();
@@ -117,7 +117,7 @@ test('another user cannot see my notes (E80)', async ({ page, browser }) => {
   await pageB.addInitScript(() => localStorage.setItem('chpli2-language', 'en'));
   await signIn(pageB, `e2e-n1-b-${Date.now()}`);
   await pageB.goto('/');
-  await pageB.getByRole('button', { name: 'Notes', exact: true }).click();
+  await pageB.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(pageB.getByTestId('note-card').filter({ hasText: 'N1-work-home' })).toHaveCount(0);
   await expect(pageB.getByText('No notes yet').first()).toBeVisible();
   await ctxB.close();

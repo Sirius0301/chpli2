@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function openNewNote(page: Page, title: string) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByRole('button', { name: 'New note' }).click();
   await page.getByPlaceholder('Enter a title', { exact: true }).fill(title);
 }
@@ -149,7 +149,7 @@ test('localStorage draft backup restores unsaved content after a failed autosave
 
   // Reload: the stranded draft is restored from localStorage, still dirty.
   await page.reload();
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByTestId('note-card').filter({ hasText: 'N3 backup' }).click();
   await expect(page.getByPlaceholder('Write in Markdown…')).toHaveValue(
     'offline content that never reaches the server',
@@ -379,13 +379,25 @@ test('NotesHome: load more pages through a large list', async ({ page }) => {
     expect(res.ok(), await res.text()).toBeTruthy();
   }
   await page.goto('/');
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   const home = page.getByTestId('notes-home');
   const cards = home.getByTestId('notes-home-list').getByTestId('note-card');
   await expect.poll(async () => cards.count(), { timeout: 20_000 }).toBeGreaterThanOrEqual(20);
   const loadMore = home.getByRole('button', { name: 'Load more' });
-  if (await loadMore.count()) await loadMore.click();
-  await expect(cards).toHaveCount(23, { timeout: 20_000 });
+  // Scrolling to the button can trip the IntersectionObserver auto-load; treat
+  // the button as a fallback instead of racing it against the observer.
+  await expect
+    .poll(
+      async () => {
+        const count = await cards.count();
+        if (count < 23 && (await loadMore.isVisible())) {
+          await loadMore.click({ timeout: 1_500 }).catch(() => undefined);
+        }
+        return count;
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(23);
   await expect(home.getByRole('button', { name: 'Load more' })).toHaveCount(0);
 });
 
@@ -408,7 +420,7 @@ test('NotesHome toolbar: count badge, card/list views and three sorts', async ({
     void i;
   }
   await page.goto('/');
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   const home = page.getByTestId('notes-home');
   await expect(home).toBeVisible();
 
@@ -435,6 +447,6 @@ test('NotesHome toolbar: count badge, card/list views and three sorts', async ({
 
   // 视图偏好持久化
   await page.reload();
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.getByTestId('notes-home-list').getByTestId('note-row').first()).toBeVisible();
 });

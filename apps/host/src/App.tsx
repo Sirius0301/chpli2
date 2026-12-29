@@ -243,7 +243,7 @@ export default function App() {
             <img src="/favicon-96x96.png" alt="" />
             <span>CHPLI</span>
           </div>
-          <nav className="sidebar__nav">
+          <nav className="sidebar__nav" data-testid="host-nav">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.view}

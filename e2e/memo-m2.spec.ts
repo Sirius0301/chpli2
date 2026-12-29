@@ -45,7 +45,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function openCalendar(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Week', exact: true })).toBeVisible();
 }
 

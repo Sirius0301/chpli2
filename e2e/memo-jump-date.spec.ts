@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 test('date picker jumps the calendar to the chosen day (M-04)', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(page.getByTestId('calendar-toolbar-title')).toBeVisible();
 
   const jump = page.getByLabel('Jump to date');
@@ -30,7 +30,7 @@ test('toolbar controls stay inside the header at desktop and narrow widths (M-04
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   const toolbar = page.getByTestId('calendar-toolbar');
   const title = page.getByTestId('calendar-toolbar-title');
   const date = page.getByLabel('Jump to date');
@@ -73,7 +73,7 @@ test('narrow screens default to a full-width calendar and open filters on demand
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
 
   const main = page.getByTestId('workspace-main');
   await expect(page.getByRole('button', { name: 'Filters' })).toBeVisible();

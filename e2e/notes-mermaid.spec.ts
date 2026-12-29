@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function openNewNote(page: Page, title: string) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByRole('button', { name: 'New note' }).click();
   await page.getByPlaceholder('Enter a title', { exact: true }).fill(title);
   return page.getByPlaceholder('Write in Markdown…');

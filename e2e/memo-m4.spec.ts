@@ -35,7 +35,7 @@ async function createDueTodayMemo(page: Page, title: string, token: string): Pro
 
 async function openCalendar(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Week', exact: true })).toBeVisible();
 }
 
@@ -145,7 +145,7 @@ test('browser notification fires once per due instance per session (A61/E68, sim
 
   // Reload (same session): no duplicate notification (E68).
   await page.reload();
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(chipStable(page)).toBeVisible();
   await page.waitForTimeout(1500);
   expect((await notifiedShows(page)).length).toBe(1);
@@ -210,7 +210,7 @@ test('notification click returns from another module and opens the memo (M-03)',
     .toBe(1);
 
   // Calendar unmounts; the pending notification must still navigate back.
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.getByTestId('notes-sidebar')).toBeVisible();
   await page.evaluate(() => {
     const notice = (window as unknown as { __m4_last_notification: { onclick: (() => void) | null } })

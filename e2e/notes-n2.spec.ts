@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function openNotes(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Notes', exact: true })).toBeVisible();
 }
 
@@ -168,7 +168,7 @@ test('image attachments upload, persist and delete (A80)', async ({ page }) => {
 
   // Reload: the attachment survives (the drawer starts closed after reload).
   await page.reload();
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByTestId('note-card').filter({ hasText: 'Alpha hub' }).click();
   await page.getByRole('button', { name: 'Images' }).click();
   await expect(page.getByTestId('note-image-item')).toHaveCount(1);

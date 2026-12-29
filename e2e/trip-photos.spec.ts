@@ -33,7 +33,7 @@ test('queues photos, edits the latest, deletes one and shows the album/home caro
   await createTrip(http(page), title);
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
@@ -70,7 +70,7 @@ test('queues photos, edits the latest, deletes one and shows the album/home caro
   await expect(page.getByText('Photo album')).toBeVisible();
   await expect(page.getByText('Second photo')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await expect(page.getByText('Recent memories')).toBeVisible();
   await expect(page.getByText(title).first()).toBeVisible();
   await expect(

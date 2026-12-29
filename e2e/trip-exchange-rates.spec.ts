@@ -47,7 +47,7 @@ test('converts an expense into the trip budget currency and manages manual rates
   expect(expense.status()).toBe(201);
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await page.getByRole('tab', { name: 'Notes & expenses', exact: true }).click();
   await expect(page.getByText('€90.00').first()).toBeVisible();

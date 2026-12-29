@@ -27,7 +27,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function openGrowth(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Growth', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Growth', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Growth & Career' })).toBeVisible();
 }
 
@@ -44,7 +44,7 @@ test('skill with proficiency, owning goal and evidence link (A102/A103)', async 
   });
   expect(note.ok()).toBeTruthy();
   await page.reload();
-  await page.getByRole('button', { name: 'Growth', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Growth', exact: true }).click();
 
   // Create the skill through the UI.
   await page.getByRole('tab', { name: 'Skills', exact: true }).click();
@@ -73,7 +73,7 @@ test('skill with proficiency, owning goal and evidence link (A102/A103)', async 
   // Deleting the owning goal frees the skill (goalId nulled, card stays).
   await http(page).delete(`/api/goals/${(await goal.json()).id}`);
   await page.reload();
-  await page.getByRole('button', { name: 'Growth', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Growth', exact: true }).click();
   await page.getByRole('tab', { name: 'Skills', exact: true }).click();
   const freed = page.locator('[data-skill-id]').filter({ hasText: 'E2E Postgres' });
   await expect(freed).toBeVisible();
@@ -91,7 +91,7 @@ test('review, memo link, schedule-next idempotency and calendar hand-off (A104/A
   });
   expect(memo.ok()).toBeTruthy();
   await page.reload();
-  await page.getByRole('button', { name: 'Growth', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Growth', exact: true }).click();
 
   // Create the review through the UI.
   await page.getByRole('tab', { name: 'Reviews', exact: true }).click();

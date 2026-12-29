@@ -61,7 +61,7 @@ async function waitForTravelEvents(
 
 async function openTravel(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
 }
 
 async function createTripViaUi(page: Page, title: string): Promise<void> {
@@ -395,7 +395,7 @@ test('language switcher updates navigation in zh-CN, English and Deutsch', async
 
   await page.getByLabel('语言').selectOption('en');
   await expect(page.getByRole('button', { name: 'Travel', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
 
   await page.getByLabel('Language').selectOption('de');

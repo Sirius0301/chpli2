@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function openCalendar(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Week', exact: true })).toBeVisible();
 }
 
@@ -84,7 +84,7 @@ test('truncated memo and note titles expose a tooltip with the full text', async
   await tagLabel.hover();
   await expect(page.getByRole('tooltip')).toContainText(longTag);
 
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   const noteTitle = page.getByText(longNote).first();
   await expect(noteTitle).toBeVisible();
   await noteTitle.hover();
@@ -101,7 +101,7 @@ test('memo and notes rails/panels can be resized and remember the width', async 
   // Reload: the width was persisted through the debounced storage hook.
   await page.waitForTimeout(350);
   await page.reload();
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(page.getByTestId('memo-sidebar')).toBeVisible();
   const persisted = await page.getByTestId('memo-sidebar').boundingBox();
   expect(persisted!.width).toBeGreaterThan(sideBefore!.width + 40);
@@ -117,7 +117,7 @@ test('memo and notes rails/panels can be resized and remember the width', async 
   await page.keyboard.press('Escape');
 
   // Notes sidebar + drawer.
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByRole('button', { name: 'New note', exact: false }).click();
   await expect(page.getByTestId('notes-sidebar')).toBeVisible();
   const notesSideBefore = await page.getByTestId('notes-sidebar').boundingBox();

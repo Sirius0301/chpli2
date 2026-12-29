@@ -737,3 +737,129 @@ body {
   border-radius: 999px;
   padding: 0 8px;
 }
+
+/* -- R10: mobile Host shell (390px) -----------------------------------------
+   The shell becomes a top module strip + compact topbar; home tiles wrap into
+   readable rows instead of squeezing six modules into one. */
+
+@media (max-width: 720px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .topbar__spacer {
+    display: none;
+  }
+
+  .topbar__user {
+    flex: 1 1 90px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .language-switcher {
+    margin-left: 0;
+  }
+
+  .language-switcher__label {
+    display: none;
+  }
+
+  .sidebar {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .sidebar__nav {
+    flex: 1;
+    min-width: 0;
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .sidebar__nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 620px) {
+  .home__hero {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .home__hero-title {
+    gap: 10px;
+  }
+
+  .home__logo {
+    height: 42px;
+  }
+
+  .home__hero h1 {
+    font-size: 26px;
+    line-height: 1.15;
+  }
+
+  .home__value-row {
+    gap: 6px;
+  }
+
+  .home__hero .home__value-card {
+    padding: 8px 4px;
+    align-items: center;
+    text-align: center;
+    gap: 3px;
+  }
+
+  .home__hero .home__value-letter {
+    font-size: 20px;
+  }
+
+  .home__hero .home__value-name {
+    font-size: 10px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .home__module-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .home__module-card {
+    grid-template-columns: auto 1fr;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .home__module-arrow {
+    display: none;
+  }
+
+  .home__module-name {
+    font-size: 13px;
+  }
+
+  .home__module-desc {
+    display: none;
+  }
+
+  .home__note-grid {
+    grid-template-columns: 1fr;
+  }
+}

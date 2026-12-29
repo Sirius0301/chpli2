@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function openGrowth(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Growth', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Growth', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Growth & Career' })).toBeVisible();
 }
 
@@ -57,7 +57,7 @@ test('goal, milestones and derived progress (A97/A98)', async ({ page }) => {
 
   // Reload: everything persists (A19).
   await page.reload();
-  await page.getByRole('button', { name: 'Growth', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Growth', exact: true }).click();
   await expect(page.locator('[data-goal-id]')).toContainText('Progress 100%');
   await expect(page.getByRole('checkbox', { name: 'Finish RFC' })).toBeChecked();
 });
@@ -77,7 +77,7 @@ test('linking a note and opening it across modules (A99/A100)', async ({ page })
 
   // The list was fetched before the seeding: reload to see the new goal.
   await page.reload();
-  await page.getByRole('button', { name: 'Growth', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Growth', exact: true }).click();
 
   // Link the note through the UI picker.
   await page.getByRole('button', { name: /E2E Linked goal/ }).click();

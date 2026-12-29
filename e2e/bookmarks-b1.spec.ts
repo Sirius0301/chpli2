@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function openBookmarks(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Bookmarks', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Bookmarks', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Bookmarks' })).toBeVisible();
 }
 
@@ -51,7 +51,7 @@ test('create, view, persist and click a bookmark (A82/A94)', async ({ page, cont
 
   // Reload keeps everything (A19).
   await page.reload();
-  await page.getByRole('button', { name: 'Bookmarks', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Bookmarks', exact: true }).click();
   await expect(page.locator('[data-bookmark-id]').filter({ hasText: 'E2E Example' })).toBeVisible();
 
   // Clicking opens the URL in a new tab and records the click (A94).
@@ -93,7 +93,7 @@ test('cover upload and replace (A83)', async ({ page }) => {
 
   // Reopen after reload: the cover is still served from object storage.
   await page.reload();
-  await page.getByRole('button', { name: 'Bookmarks', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Bookmarks', exact: true }).click();
   await page.getByRole('button', { name: 'Edit', exact: true }).first().click();
   await expect(page.getByRole('complementary', { name: 'Edit' }).locator('img')).toBeVisible();
 });
@@ -133,7 +133,7 @@ test('30-day inactive bookmarks drop into the gray compact list (A96)', async ({
   ]);
 
   await page.reload();
-  await page.getByRole('button', { name: 'Bookmarks', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Bookmarks', exact: true }).click();
 
   const section = page.getByTestId('inactive-section');
   await expect(section).toContainText('Inactive (1)');

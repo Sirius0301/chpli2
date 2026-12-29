@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function openLifeFolder(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Life Folder', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Life Folder', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Life Folder' })).toBeVisible();
 }
 

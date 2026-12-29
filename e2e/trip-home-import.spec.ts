@@ -29,7 +29,7 @@ test('imports a JSON backup from home into a new trip', async ({ page }) => {
   };
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Import trip', exact: true })).toBeVisible();
   await page
     .getByLabel('Import trip')
@@ -45,7 +45,7 @@ test('imports a Markdown file into a new trip with preview and confirmation', as
   await page.addInitScript(() => localStorage.setItem('chpli2-language', 'en'));
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page
     .getByLabel('Import trip')
     .setInputFiles({

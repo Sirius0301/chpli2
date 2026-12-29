@@ -50,7 +50,7 @@ test('display shows stay overview and Plan/Recall day grouping, then opens the e
   });
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Overview', exact: true })).toBeVisible();

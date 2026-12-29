@@ -49,7 +49,7 @@ test('upload an image through the panel, persists across reload, delete with con
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Week', exact: true })).toBeVisible();
 
   await createMemoViaUi(page, 'M3-photo');
@@ -65,7 +65,7 @@ test('upload an image through the panel, persists across reload, delete with con
 
   // Reload and reopen: the image metadata and object both persist (A19).
   await page.reload();
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   panel = await openEditor(page, 'M3-photo');
   await expect(panel.getByTestId('memo-image-item')).toHaveCount(1);
 
@@ -75,7 +75,7 @@ test('upload an image through the panel, persists across reload, delete with con
   await expect(panel.getByTestId('memo-image-item')).toHaveCount(0);
 
   await page.reload();
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   panel = await openEditor(page, 'M3-photo');
   await expect(panel.getByTestId('memo-image-item')).toHaveCount(0);
 });
@@ -85,7 +85,7 @@ test('detail panel becomes a drawer and then a bottom sheet on narrow screens (A
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await createMemoViaUi(page, 'M3-responsive');
 
   // Desktop: no backdrop, panel sits inside the layout.

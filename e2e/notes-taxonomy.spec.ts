@@ -18,7 +18,7 @@ async function createNote(
 
 async function openNotes(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.getByTestId('notes-sidebar')).toBeVisible();
 }
 

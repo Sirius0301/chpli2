@@ -32,7 +32,7 @@ test('exports PDF and PNG documents from the SVG itinerary renderer', async ({ p
     .then((response) => expect(response.status()).toBe(201));
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await page.getByRole('tab', { name: 'Import / export', exact: true }).click();
 

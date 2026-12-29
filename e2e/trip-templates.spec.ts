@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
 test('creates a trip from a template with activity and note skeletons', async ({ page }) => {
   const title = `E2E-Template-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: 'New trip', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'New trip' });
   await expect(dialog).toBeVisible();

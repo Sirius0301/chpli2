@@ -201,6 +201,8 @@
 
 | 2026-12-29 | Notes N-05 出链/反链上下文 | 反链只有标题、无法判断链接所在段落；出链不可见；Markdown 纯文本剥离逻辑只服务摘要 | 共享纯函数 `notePlainText`/`noteWikiLinkIds`/`countNoteWikiLinks`/`noteLinkSnippet` 复用 Markdown 剥离并生成上下文；反链 DTO 增加 `snippet`/`occurrences`；编辑器新增“出链”面板（解析正文、标题解析/失效标注、片段与计数），反链抽屉复用片段渲染；中英德文案；OpenAPI 快照更新 | `pnpm verify:test` 530；`notes-n2` e2e 4 项；`check:i18n` OK；`check:e2e-selectors` 0 | 单一事实源、DRY、模块边界、可测试性 |
 
+| 2026-12-29 | Host R10 移动端壳层 | 390px 下七模块导航溢出到 773px、顶栏过长、首页模块卡 6 列挤压重叠 | 模块条横向滚动（隐藏滚动条）、顶栏换行/隐藏语言标签/截断用户、首页 2 列模块卡与价值行收窄、`host-nav` 稳定钩子、导航点击统一经 `host-nav` 作用域；新增 `host-mobile` e2e | `pnpm verify:test` 530；`pnpm test:e2e:test` 110；`trip-mobile` 仍通过 | 响应式、可访问性、可测试性 |
+
 验证口径（2026-12-21）：`pnpm verify:test` 已在独立 `chpli2_test` 库通过（526 tests，未触碰开发库）；另运行 `pnpm check:e2e-selectors`、`pnpm check:i18n`、`pnpm typecheck`。Travel 相关目标 e2e 27 通过（`trip-calendar` 4、`trip-display` 1、`trip-map` 2、`trip-itinerary` 1、`trip-photos` 1、`trip-transfer` 1、`trip-expenses` 1、`trip-mobile` 1、`trip-home-import` 2、`trip-import-ocr` 2、`trip-import-undo` 1、`trip-import-spreadsheet` 1、`trip-exchange-rates` 1、`trip-templates` 1、`trip-export-render` 1、`user-journey` 6，复用了正在运行的本地 dev 服务）；未重新跑全量 e2e，具体数字以命令输出为准。
 
 ---

@@ -48,7 +48,7 @@ test('Travel module content fits 390px even though Host chrome stays desktop-fir
   });
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await expect(page.getByRole('button', { name: `Open ${title}` })).toBeVisible();
   await noTravelOverflow(page);
 

@@ -61,7 +61,7 @@ test('Portal handshake grants the session and isolates data per user (A64/A68)',
   await createMemo(page, bob, 'M5-bob-memo');
 
   const { app } = await openSimulatorWithSession(page, alice);
-  await app.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await app.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(app.getByTestId('memo-chip').filter({ hasText: 'M5-alice-memo' })).toHaveCount(1);
   await expect(app.getByTestId('memo-chip').filter({ hasText: 'M5-bob-memo' })).toHaveCount(0);
   // No local login card, and the Portal-mode home button is present.
@@ -76,7 +76,7 @@ test('Portal handshake grants the session and isolates data per user (A64/A68)',
     );
   }, bob);
   await expect(app.getByText(`Hello, ${bob.user.username}`)).toBeVisible();
-  await app.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await app.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(app.getByTestId('memo-chip').filter({ hasText: 'M5-bob-memo' })).toHaveCount(1);
   await expect(app.getByTestId('memo-chip').filter({ hasText: 'M5-alice-memo' })).toHaveCount(0);
 });

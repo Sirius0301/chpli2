@@ -18,7 +18,7 @@ function dayKey(date: Date): string {  const pad = (v: number) => String(v).padS
 
 async function openCalendar(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Week', exact: true })).toBeVisible();
 }
 
@@ -52,7 +52,7 @@ test('create, persist across reload, edit and delete a memo (A41, A19)', async (
   // Reload: the memo persists and renders again (the host resets to home;
   // the calendar module reopens with the persisted view preference).
   await page.reload();
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(page.getByTestId('memo-chip').filter({ hasText: 'E2E buy milk' })).toHaveCount(1);
 
   // Edit the title through the detail panel.
@@ -78,7 +78,7 @@ test('week view is default and the view preference survives reload (A42)', async
   await expect(page.getByTestId('month-cell')).toHaveCount(42);
 
   await page.reload();
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(page.getByTestId('month-cell')).toHaveCount(42);
 });
 
@@ -118,7 +118,7 @@ test('custom weekday repeat expands across the month; per-instance completion pe
   ).toHaveCount(1);
 
   await page.reload();
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(
     page.getByTestId('memo-chip').filter({ hasText: 'E2E weekly sync' }).filter({ has: page.getByRole('checkbox', { checked: true }) }),
   ).toHaveCount(1);

@@ -6,6 +6,8 @@
 
 ## 当前状态（2026-12-29）
 
+- **Host R10 移动端壳层（2026-12-29）**：390px 下 Host 侧栏改为可横向滚动的模块条（隐藏滚动条）、顶栏隐藏语言标签并截断用户名、顶栏允许换行；首页价值行收窄、模块卡改为 2 列并隐藏描述与箭头；新增 `host-mobile` e2e 验证首页与六个模块在 390px 无页面级横向溢出；所有 e2e 的 Host 导航点击统一经 `host-nav` 作用域；顺带修复 `notes-n3` 大列表分页 e2e 与 IntersectionObserver 自动加载的竞态（轮询等待加载完成，按钮仅作回退）。验证：`pnpm verify:test` 530、`pnpm test:e2e:test` 110（新增 `host-mobile`）；`trip-mobile` 仍通过。
+
 - **Notes N-05 出链/反链上下文（2026-12-29）**：反链 API 返回 `snippet` 与 `occurrences`（共享纯函数 `notePlainText`/`noteWikiLinkIds`/`countNoteWikiLinks`/`noteLinkSnippet`）；Notes 编辑器新增“出链”面板，从当前正文解析 `[[id]]`、解析标题（失效链接标注）并展示上下文片段；反链抽屉同样展示片段与多处引用计数；中英德文案；OpenAPI 快照已更新。验证：`pnpm verify:test` 530（shared 71、ui 34、API 271、bookmarks 5、calendar 35、growth 8、host 23、lifefolder 4、notes 46、travel 33）；`notes-n2` e2e 4 项通过。
 
 - **e2e 选择器全量迁移与 800px 日历工具栏修复（2026-12-29）**：223 处存量私有 class 定位全部迁移为 role/label/text/`data-testid` 或 `data-*` 业务键，`e2e/legacy-class-selectors.json` 基线清零（守卫 0）；为 Calendar、Notes、Host、LifeFolder 与共享 `SidePanel` 补充稳定测试钩子（含 `data-priority`/`data-completed`/`data-today` 状态属性）；修复 800px 下宿主侧栏挤压日历工具栏导致标题竖排、详情面板入口不可达的真实响应式缺陷（工具栏换行断点 720→900）。验证：`pnpm verify:test` 526 全绿、`pnpm test:e2e:test` 109 全绿、`check:e2e-selectors` OK(0)。
@@ -184,4 +186,5 @@
 
 ## 待决策事项
 
+- Life Folder L2 对话协助设计已出（[LifeFolder-L2-Design.md](.kimi-code/agents/docs/LifeFolder-L2-Design.md)）：待确认单轮/上下文、是否把分类/模板名发给模型、限流与上游协议后实现。
 - Portal 平台接口规范——CHPLI 侧最小约定已出（见 `packages/shared/src/portal.ts` 与 `apps/host/src/portal/bridge.ts`，含消息格式与 origin 白名单），**待与 Portal 方核对**生产来源清单、login-request 后的登录呈现流程与 navigate 路由语义。

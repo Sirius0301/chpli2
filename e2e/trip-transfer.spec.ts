@@ -28,7 +28,7 @@ test('imports a markdown preview and exports a JSON backup', async ({ page }) =>
   await createTrip(http(page), title);
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await page.getByTestId('host-nav').getByRole('button', { name: 'Travel', exact: true }).click();
   await page.getByRole('button', { name: `Open ${title}` }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await page.getByRole('tab', { name: 'Import / export', exact: true }).click();
