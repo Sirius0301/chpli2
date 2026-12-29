@@ -8,7 +8,7 @@
 - 主流程：Trip / Day / TripPlace / Transport / Activity / Meal / TripNote / Stay / Photo / ImportBatch / Expense。
 - 主要页面：B 首页、只读展示页（日程/地图/住宿/照片/笔记费用/导入导出）、路线与日程编辑器。
 - 离线地图：z0–4 低清等距圆柱瓦片（171 张、约 1.1MB），按当前行程视口裁剪，不请求在线瓦片。
-- 现有约束：不迁移旧 Travel 数据；Host 仍冻结；Travel 桌面优先，390px 仅做模块级评估；金额不浮点、多币种不换算。
+- 现有约束：不迁移旧 Travel 数据；Host 于 2026-12-29 按用户指令解冻（R10 移动端壳层）；Travel 桌面优先，390px 仅做模块级评估；金额不浮点，多币种按 R9 以 Trip 预算币种为基准换算（见 4.10）。
 
 ## 2. 待补口与优先级
 

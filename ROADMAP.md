@@ -4,8 +4,9 @@
 >
 > 2026-12-18：已完成的切片任务书与过期走查记录已从仓库清理；决策要点保留在本文「已决策事项」，实现以代码为准。
 
-## 当前状态（2026-12-21）
+## 当前状态（2026-12-29）
 
+- **文档基线修复与 TripEditor 首帧空日程修复（2026-12-29）**：恢复被 Travel 任务书覆盖的根 `README.md` 并更新到 R9；修正 Travel 任务书“多币种不换算”的过期基线、ROADMAP 日期、`.env.example`/`apps/host/.env.example` 中未实现的 `LIFE_ASSIST_*` 说明；按用户指令解冻 Host（R10）与 LifeFolder（L2）。全量复核时 `TripEditor` 单测偶发失败：`selectedDate` 仅由 effect 在 trip 加载后设置，首帧以空日期渲染日程；改为渲染期派生 `activeDate`（state 无效时回退 `initialDay`），Travel 单测连续 5 次 33 通过。验证：`pnpm verify:test` 526（shared 67、ui 34、API 271、bookmarks 5、calendar 35、growth 8、host 23、lifefolder 4、notes 46、travel 33）；`check:e2e-selectors` 223 未增加、`check:i18n` OK；e2e 待选择器迁移后统一复跑。
 - **Travel R6 高清离线瓦片包（2026-12-21 决定不做）**：用户决定不做高分辨率离线瓦片包；保留 z0–4 低清离线底图与 R5 在线底图。原因：高 zoom 数据量增长、OSM 公共瓦片禁止批量/离线下载、商业/自建源的许可与分发条款需逐项确认。
 - **Travel R9 多币种费用（2026-12-22）**：Trip 预算币种为基准；默认在线当前汇率（6 小时内存缓存），Trip 级手动汇率优先；费用保存原币与 `baseCurrency/baseAmountMinor/exchangeRate/rateSource/rateAt` 快照；展示页基准币种合计与汇率管理弹窗；预算币种变更清空快照和手动汇率。验证：API 271、Travel 33、`pnpm verify:test` 526、目标 e2e 27。
 - **Travel R7b-3 CSV/Excel 费用导入（2026-12-22）**：新增 `xlsx` 依赖，支持 `.csv/.xls/.xlsx` 第一张工作表；中英文字段别名、Trip 币种回退、类别映射、日期/金额校验、1000 行上限与行号错误；每行写入 Expense 并复用 ImportBatch 预览/确认/撤销。验证：API 269、Travel 32、`pnpm verify:test` 523、目标 e2e 26。
@@ -125,6 +126,7 @@
 
 ## 已决策事项
 
+- 2026-12-29 **文档基线修复与迭代解冻**：恢复被 Travel 任务书覆盖的根 `README.md`；修正 Travel 任务书“多币种不换算”的过期基线、ROADMAP 当前状态日期、`.env.example` 中未实现的 `LIFE_ASSIST_*` 说明；按用户明确指令解冻 Host（R10 移动端壳层）与 LifeFolder（L2 对话协助），Bookmarks/Growth 仍冻结；后续按“文档基线 → e2e 选择器迁移（截止 2027-01-31）→ Notes N-05”顺序推进。
 - 2026-12-21 **Travel R6 决策**：高清离线瓦片包不做，保留低清离线与在线底图。
 - 2026-12-22 **Travel R9 多币种费用**：在线/手动汇率与费用换算快照已交付；验证 526 tests、目标 e2e 27。
 - 2026-12-22 **Travel R7b-3 CSV/Excel 费用导入**：CSV/Excel 费用导入已交付；验证 523 tests、目标 e2e 26。

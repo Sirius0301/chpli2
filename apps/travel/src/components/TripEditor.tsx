@@ -121,6 +121,14 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
     );
   }, [trip]);
 
+  // Derive the visible day during render: the first frame after the trip
+  // loads must already show that day's entries instead of flashing empty.
+  const activeDate = useMemo(() => {
+    if (!trip) return '';
+    if (selectedDate && trip.days.some((day) => day.date === selectedDate)) return selectedDate;
+    return initialDay(trip);
+  }, [selectedDate, trip]);
+
   const entries = useMemo(
     () => (trip ? buildScheduleEntries(trip, viewMode) : []),
     [trip, viewMode],
@@ -291,7 +299,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
         <div className="travel-editor-grid travel-editor-grid--schedule">
           <DayRail
             days={trip.days}
-            selectedDate={selectedDate}
+            selectedDate={activeDate}
             counts={dayCounts}
             onSelect={(date) => {
               setSelectedDate(date);
@@ -301,7 +309,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
           <SchedulePanel
             trip={trip}
             entries={entries}
-            selectedDate={selectedDate}
+            selectedDate={activeDate}
             selectedKey={selectedKey}
             mode={viewMode}
             onSelect={(entry) => setSelectedKey(entry.key)}
@@ -372,7 +380,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
         <ActivityModal
           trip={trip}
           activity={activityModal.mode === 'edit' ? activityModal.activity : undefined}
-          defaultDate={selectedDate}
+          defaultDate={activeDate}
           onClose={() => setActivityModal(null)}
           onSaved={() => {
             setActivityModal(null);
@@ -384,7 +392,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
         <MealModal
           trip={trip}
           meal={mealModal.mode === 'edit' ? mealModal.meal : undefined}
-          defaultDate={selectedDate}
+          defaultDate={activeDate}
           onClose={() => setMealModal(null)}
           onSaved={() => {
             setMealModal(null);
@@ -395,7 +403,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
       {expenseModal && (
         <ExpenseManagerModal
           trip={trip}
-          defaultDate={selectedDate}
+          defaultDate={activeDate}
           onClose={() => {
             setExpenseModal(false);
             reload();
@@ -415,7 +423,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
         <StayModal
           trip={trip}
           stay={stayModal.mode === 'edit' ? stayModal.stay : undefined}
-          defaultDate={selectedDate}
+          defaultDate={activeDate}
           onClose={() => setStayModal(null)}
           onSaved={() => {
             setStayModal(null);
@@ -427,7 +435,7 @@ export default function TripEditor({ tripId, onBack }: TripEditorProps) {
         <TripNoteModal
           trip={trip}
           note={tripNoteModal.mode === 'edit' ? tripNoteModal.note : undefined}
-          defaultDate={selectedDate}
+          defaultDate={activeDate}
           onClose={() => setTripNoteModal(null)}
           onSaved={() => {
             setTripNoteModal(null);
